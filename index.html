@@ -3119,10 +3119,10 @@ function geParamsOf(p) {
 }
 
 // --- What each scanner's console actually allows (2026-12-03, Otis) --------
-// Matrix steps the GE Signa Excite HDx console offers, for frequency and phase
-// (Otis: "128, 160, 192, 224, 256, 288, 320, 352, 384 and 512"). The optimizer only
-// suggests these on GE, so a suggestion is always something you can dial in.
-const GE_MATRIX_STEPS = [128, 160, 192, 224, 256, 288, 320, 352, 384, 512];
+// Matrix steps the GE Signa Excite HDx console offers, for frequency and phase:
+// every 32 from 128 to 512 (Otis, 2026-12-03). The optimizer only suggests
+// these on GE, so a suggestion is always something you can dial in.
+const GE_MATRIX_STEPS = Array.from({ length: 13 }, (_, i) => 128 + 32 * i);
 // GE receive bandwidth menu (±kHz) = 250 / n — every value on Gila's protocols
 // (31.25, 27.78, 25, 22.73, 20.83) fits this pattern. Highest first.
 const GE_BW_STEPS = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(n => Math.round(25000 / n) / 100);
@@ -8927,7 +8927,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     const prof = scannerProfileOf(start);
     const scannerNote = prof && prof.parallelImaging === false
       ? `${prof.name}: no ${vendorTerms(start.vendor).sense} on this scanner, so it's never suggested. Matrix only uses the steps this console offers.`
-      : (start.vendor === 'GE' ? `GE: matrix only uses the console's steps (${GE_MATRIX_STEPS.join(', ')}).${accelLocked ? ' ASSET is off on this protocol, so it isn\'t switched on for you.' : ''}` : '');
+      : (start.vendor === 'GE' ? `GE: matrix only uses the console's steps (every 32, 128 to 512).${accelLocked ? ' ASSET is off on this protocol, so it isn\'t switched on for you.' : ''}` : '');
     return { ok: true, trRange, nsaStep, scannerNote, csCapped: csCapped ? { from: nsaBase.sense, to: CS_2D_MAX } : null, aggressiveRequested: Boolean(aggressiveMode), role: role || '', tiers: { fastest, balanced, quality, aggressive } };
   }
 
