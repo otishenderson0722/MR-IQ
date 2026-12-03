@@ -3394,11 +3394,30 @@ function applyMriqRenames(text) {
 }
 // Spine name tags (2026-12-03, Otis): CS/TS/LS read as CSP/TSP/LSP so they
 // can't be mistaken for anything else. Only whole words in Spine protocols
-// and Spine exam lists change (e.g. "SAG T2 LS HW" -> "SAG T2 LSP HW").
+// and Spine exam lists change (e.g. "SAG T2 LS" -> "SAG T2 LSP").
 const SPINE_TAG_RE = /(^|\s)(CS|TS|LS)(?=\s|$)/g;
 const spineTagName = n => String(n).replace(SPINE_TAG_RE, (m, sp, t) => sp + t + 'P');
+// Metal tag (2026-12-03, Otis): "HW" (hardware) reads as "METAL" in every
+// protocol name, exam name and exam list, e.g. "Knee HW" -> "Knee METAL".
+const HW_TAG_RE = /(^|[\s(])HW(?=[\s)]|$)/g;
+const metalTagName = n => String(n).replace(HW_TAG_RE, (m, sp) => sp + 'METAL');
 function renameSpineTags(protocolsArr, examSetsArr) {
   let changed = false;
+  (Array.isArray(protocolsArr) ? protocolsArr : []).forEach(p => {
+    if (!p || typeof p.name !== 'string') return;
+    const n = metalTagName(p.name);
+    if (n !== p.name) { p.name = n; changed = true; }
+  });
+  (Array.isArray(examSetsArr) ? examSetsArr : []).forEach(e => {
+    if (!e) return;
+    if (typeof e.name === 'string') { const n = metalTagName(e.name); if (n !== e.name) { e.name = n; changed = true; } }
+    if (Array.isArray(e.protocols)) e.protocols = e.protocols.map(x => {
+      if (typeof x !== 'string') return x;
+      const m = metalTagName(x);
+      if (m !== x) changed = true;
+      return m;
+    });
+  });
   (Array.isArray(protocolsArr) ? protocolsArr : []).forEach(p => {
     if (!p || p.region !== 'Spine' || typeof p.name !== 'string') return;
     const n = spineTagName(p.name);

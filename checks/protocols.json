@@ -1458,7 +1458,7 @@
   },
   {
    "id": "1d809b4c-f3d7-57b4-abf9-176275477806",
-   "name": "SAG T2 HW",
+   "name": "SAG T2 METAL",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "St. Anne's/Fall River",
@@ -1521,7 +1521,7 @@
   },
   {
    "id": "8154cc4a-8398-50e2-83c1-46c983368e52",
-   "name": "SAG T1 HW",
+   "name": "SAG T1 METAL",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "St. Anne's/Fall River",
@@ -1584,7 +1584,7 @@
   },
   {
    "id": "380f1fe8-0492-5275-84a6-daed01bf2f60",
-   "name": "SAG STIR HW",
+   "name": "SAG STIR METAL",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "St. Anne's/Fall River",
@@ -1647,7 +1647,7 @@
   },
   {
    "id": "00b054eb-fb44-5a66-bed2-52f5a94ce65f",
-   "name": "AX T2 MultiVane HW",
+   "name": "AX T2 MultiVane METAL",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "St. Anne's/Fall River",
@@ -1710,7 +1710,7 @@
   },
   {
    "id": "f11ae089-e03f-5434-a72d-30ff2530c2ec",
-   "name": "AX T2 GRE HW",
+   "name": "AX T2 GRE METAL",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "St. Anne's/Fall River",
@@ -1773,7 +1773,7 @@
   },
   {
    "id": "541d72a0-e665-58d7-a35c-c51ae72f3853",
-   "name": "AXIAL T1 HW",
+   "name": "AXIAL T1 METAL",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "St. Anne's/Fall River",
@@ -1836,7 +1836,7 @@
   },
   {
    "id": "b2b640c6-7d47-5b35-93bf-db0bebe03cfe",
-   "name": "+C AXIAL T1 HW",
+   "name": "+C AXIAL T1 METAL",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "St. Anne's/Fall River",
@@ -1899,7 +1899,7 @@
   },
   {
    "id": "3b75260b-372e-557d-9568-b00a64dd2264",
-   "name": "+C SAG T1 HW",
+   "name": "+C SAG T1 METAL",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "St. Anne's/Fall River",
@@ -2990,7 +2990,7 @@
   },
   {
    "id": "7ae31e3b-10e4-5121-be04-6a600a528f22",
-   "name": "SAG T2 LSP HW",
+   "name": "SAG T2 LSP METAL",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -3053,7 +3053,7 @@
   },
   {
    "id": "973f65ec-274f-52b3-ac54-3c1fd2cfe29e",
-   "name": "SAG T1 LSP HW",
+   "name": "SAG T1 LSP METAL",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -3116,7 +3116,7 @@
   },
   {
    "id": "694d4a10-f9cf-5217-81f1-4423553520b5",
-   "name": "SAG STIR LSP HW",
+   "name": "SAG STIR LSP METAL",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -3179,7 +3179,7 @@
   },
   {
    "id": "702f9488-70c5-5698-8ac5-491abb94723f",
-   "name": "Ax T1 1 Stck LSP HW",
+   "name": "Ax T1 1 Stck LSP METAL",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -3242,7 +3242,7 @@
   },
   {
    "id": "fbbc60e5-db0f-544d-bdb5-7cbec17c6e14",
-   "name": "Ax T2 2 Stck LSP HW",
+   "name": "Ax T2 2 Stck LSP METAL",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -3309,7 +3309,7 @@
   },
   {
    "id": "6d15913d-f463-5c82-a858-c443c851be0f",
-   "name": "SAG T1 C+ LSP HW",
+   "name": "SAG T1 C+ LSP METAL",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -3372,7 +3372,7 @@
   },
   {
    "id": "28892038-658d-5b51-994f-17c725cb75c5",
-   "name": "AX T1 C+ LSP HW",
+   "name": "AX T1 C+ LSP METAL",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -4360,7 +4360,7 @@
   },
   {
    "id": "d450924e-dca2-554d-a928-0229037d317d",
-   "name": "AX PD FS SHLD HW",
+   "name": "AX PD FS SHLD METAL",
    "region": "Upper extremity",
    "subRegion": "Shoulder",
    "facility": "St. Anne's/Fall River",
@@ -4398,7 +4398,7 @@
   },
   {
    "id": "7100b477-7d6b-5d6a-8d54-6e0333aaa8a5",
-   "name": "COR PD FS SHLD HW",
+   "name": "COR PD FS SHLD METAL",
    "region": "Upper extremity",
    "subRegion": "Shoulder",
    "facility": "St. Anne's/Fall River",
@@ -4436,7 +4436,7 @@
   },
   {
    "id": "2094ee23-51bb-5099-be70-2e1184865d18",
-   "name": "COR T2 FS SHLD HW",
+   "name": "COR T2 FS SHLD METAL",
    "region": "Upper extremity",
    "subRegion": "Shoulder",
    "facility": "St. Anne's/Fall River",
@@ -4474,7 +4474,7 @@
   },
   {
    "id": "d9954c62-74db-586b-912e-8e9876f121f7",
-   "name": "COR T1 SHLD HW",
+   "name": "COR T1 SHLD METAL",
    "region": "Upper extremity",
    "subRegion": "Shoulder",
    "facility": "St. Anne's/Fall River",
@@ -4512,7 +4512,7 @@
   },
   {
    "id": "7279868b-e023-505d-a823-18d6a6e92d96",
-   "name": "SAG T2 FS SHLD HW",
+   "name": "SAG T2 FS SHLD METAL",
    "region": "Upper extremity",
    "subRegion": "Shoulder",
    "facility": "St. Anne's/Fall River",
@@ -4550,7 +4550,7 @@
   },
   {
    "id": "1f47dbf5-838b-5e67-8850-f319d60541db",
-   "name": "SAG T1 SHLD HW",
+   "name": "SAG T1 SHLD METAL",
    "region": "Upper extremity",
    "subRegion": "Shoulder",
    "facility": "St. Anne's/Fall River",
@@ -4588,7 +4588,7 @@
   },
   {
    "id": "37e3846f-118d-5519-acba-bb57f24dca01",
-   "name": "AX PD STIR SHLD HW (SUGGESTED)",
+   "name": "AX PD STIR SHLD METAL (SUGGESTED)",
    "region": "Upper extremity",
    "subRegion": "Shoulder",
    "facility": "St. Anne's/Fall River",
@@ -4626,7 +4626,7 @@
   },
   {
    "id": "a60ed66b-ba13-50b1-87e4-237dc654ba55",
-   "name": "COR PD STIR SHLD HW (SUGGESTED)",
+   "name": "COR PD STIR SHLD METAL (SUGGESTED)",
    "region": "Upper extremity",
    "subRegion": "Shoulder",
    "facility": "St. Anne's/Fall River",
@@ -4664,7 +4664,7 @@
   },
   {
    "id": "1b672cda-be06-534c-a608-405b192f2693",
-   "name": "COR T2 STIR SHLD HW (SUGGESTED)",
+   "name": "COR T2 STIR SHLD METAL (SUGGESTED)",
    "region": "Upper extremity",
    "subRegion": "Shoulder",
    "facility": "St. Anne's/Fall River",
@@ -4702,7 +4702,7 @@
   },
   {
    "id": "8e4efe74-1192-5b17-a80e-1d13bae9eb63",
-   "name": "SAG T2 STIR SHLD HW (SUGGESTED)",
+   "name": "SAG T2 STIR SHLD METAL (SUGGESTED)",
    "region": "Upper extremity",
    "subRegion": "Shoulder",
    "facility": "St. Anne's/Fall River",
@@ -12644,7 +12644,7 @@
   },
   {
    "id": "510611c9-d0d7-5a68-8f3b-48b1ce85a4a1",
-   "name": "COR PD MARS HIP HW",
+   "name": "COR PD MARS HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -12682,7 +12682,7 @@
   },
   {
    "id": "9766e090-78a8-5149-9e6e-6f3a0c229732",
-   "name": "COR MARS PD IR HIP HW",
+   "name": "COR MARS PD IR HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -12720,7 +12720,7 @@
   },
   {
    "id": "38408e92-108d-5f43-b5c9-eb9149a9ddb3",
-   "name": "COR T1 MARS MDIXON HIP HW",
+   "name": "COR T1 MARS MDIXON HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -12758,7 +12758,7 @@
   },
   {
    "id": "cb8489b6-04dd-5386-b5a8-576945700ab6",
-   "name": "AX STIR HIP HW",
+   "name": "AX STIR HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -12796,7 +12796,7 @@
   },
   {
    "id": "72b4ebf9-f217-5718-805a-269719c474b0",
-   "name": "AX PD MARS HIP HW",
+   "name": "AX PD MARS HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -12834,7 +12834,7 @@
   },
   {
    "id": "04afd1f2-68a0-5902-ad92-45d1d017290b",
-   "name": "SAG STIR HIP HW",
+   "name": "SAG STIR HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -12872,7 +12872,7 @@
   },
   {
    "id": "8601c9d4-55ce-5aa3-a35e-657c36bfe010",
-   "name": "SAG T1 MARS HIP HW",
+   "name": "SAG T1 MARS HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -12910,7 +12910,7 @@
   },
   {
    "id": "8e0ac8de-b1cf-5dfa-826a-17cabf4f6d0e",
-   "name": "C+COR T1 MARS MDIXON HIP HW",
+   "name": "C+COR T1 MARS MDIXON HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -12948,7 +12948,7 @@
   },
   {
    "id": "48ce58cd-f5db-5691-9467-19621124cd72",
-   "name": "C+SAG T1 MARS MDIXON HIP HW",
+   "name": "C+SAG T1 MARS MDIXON HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -12986,7 +12986,7 @@
   },
   {
    "id": "c7d64e47-566c-5a3f-8b6e-f2dca7b51988",
-   "name": "C+AX T1 MARS MDIXON HIP HW",
+   "name": "C+AX T1 MARS MDIXON HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13024,7 +13024,7 @@
   },
   {
    "id": "b692d768-8060-5675-a895-8ff29d509704",
-   "name": "COR PD MARS HIP HW (SUGGESTED)",
+   "name": "COR PD MARS HIP METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13062,7 +13062,7 @@
   },
   {
    "id": "87addd93-1a70-5d33-9a3a-75817b3f2a2c",
-   "name": "COR MARS PD IR HIP HW (SUGGESTED)",
+   "name": "COR MARS PD IR HIP METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13100,7 +13100,7 @@
   },
   {
    "id": "c08eaf99-3b05-5d90-b0b2-e5b6e2be865b",
-   "name": "AX STIR HIP HW (SUGGESTED)",
+   "name": "AX STIR HIP METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13138,7 +13138,7 @@
   },
   {
    "id": "ecc1a355-590a-521d-8d32-fc3d393098eb",
-   "name": "SAG STIR HIP HW (SUGGESTED)",
+   "name": "SAG STIR HIP METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13176,7 +13176,7 @@
   },
   {
    "id": "de56834d-e4d0-57ee-b357-31e3c3a4571c",
-   "name": "AX PD MARS HIP HW (SUGGESTED)",
+   "name": "AX PD MARS HIP METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13214,7 +13214,7 @@
   },
   {
    "id": "62166a97-0b7e-5e39-9d54-1849b2e079ac",
-   "name": "COR T1 MARS MDIXON HIP HW (SUGGESTED)",
+   "name": "COR T1 MARS MDIXON HIP METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13252,7 +13252,7 @@
   },
   {
    "id": "d1b37f6a-bd19-50b1-9c87-a99a48ff3d10",
-   "name": "SAG T1 MARS HIP HW (SUGGESTED)",
+   "name": "SAG T1 MARS HIP METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13290,7 +13290,7 @@
   },
   {
    "id": "ad651163-ba74-5cf0-9a22-14b15e094069",
-   "name": "C+COR T1 MARS MDIXON HIP HW (SUGGESTED)",
+   "name": "C+COR T1 MARS MDIXON HIP METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13328,7 +13328,7 @@
   },
   {
    "id": "109d9a52-dab3-54c2-a6c5-897cf0baae69",
-   "name": "C+SAG T1 MARS MDIXON HIP HW (SUGGESTED)",
+   "name": "C+SAG T1 MARS MDIXON HIP METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13366,7 +13366,7 @@
   },
   {
    "id": "5e1bb220-dd45-518a-9c76-7738dc820170",
-   "name": "C+AX T1 MARS MDIXON HIP HW (SUGGESTED)",
+   "name": "C+AX T1 MARS MDIXON HIP METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13404,7 +13404,7 @@
   },
   {
    "id": "0c367c5f-2c8f-56b7-9cdf-29dee5545993",
-   "name": "COR T2 FS MARS LG FOV HIP HW",
+   "name": "COR T2 FS MARS LG FOV HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13442,7 +13442,7 @@
   },
   {
    "id": "68d54453-4c91-55e7-baf7-a7af7fe4570f",
-   "name": "COR T2 MARS LG FOV HIP HW",
+   "name": "COR T2 MARS LG FOV HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -13480,7 +13480,7 @@
   },
   {
    "id": "d00eb66f-ef8e-5fa4-a69d-6a0e3d53c4a8",
-   "name": "COR STIR MARS LG FOV HIP HW",
+   "name": "COR STIR MARS LG FOV HIP METAL",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "facility": "St. Anne's/Fall River",
@@ -14316,7 +14316,7 @@
   },
   {
    "id": "465b14a1-4fec-5c1a-876b-a89eb3157baa",
-   "name": "AX PD KNEE HW",
+   "name": "AX PD KNEE METAL",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "facility": "St. Anne's/Fall River",
@@ -14354,7 +14354,7 @@
   },
   {
    "id": "01868897-bd86-5f1b-bf63-fd04bc12f433",
-   "name": "COR PD KNEE HW",
+   "name": "COR PD KNEE METAL",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "facility": "St. Anne's/Fall River",
@@ -14392,7 +14392,7 @@
   },
   {
    "id": "419317c5-4071-5b4c-81a1-74e070b847d5",
-   "name": "SAG PD KNEE HW",
+   "name": "SAG PD KNEE METAL",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "facility": "St. Anne's/Fall River",
@@ -14430,7 +14430,7 @@
   },
   {
    "id": "6bb98d45-9fb5-594f-83bc-7521ad214b75",
-   "name": "AX STIR KNEE HW",
+   "name": "AX STIR KNEE METAL",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "facility": "St. Anne's/Fall River",
@@ -14468,7 +14468,7 @@
   },
   {
    "id": "d272b366-c6a9-5cc7-bfa1-a2acfaee30e5",
-   "name": "COR PD MARS MDIXON KNEE HW",
+   "name": "COR PD MARS MDIXON KNEE METAL",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "facility": "St. Anne's/Fall River",
@@ -14506,7 +14506,7 @@
   },
   {
    "id": "d873ba59-dedf-569b-90ea-fede1653519a",
-   "name": "SAG T1 KNEE HW",
+   "name": "SAG T1 KNEE METAL",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "facility": "St. Anne's/Fall River",
@@ -14544,7 +14544,7 @@
   },
   {
    "id": "4e861802-77a4-5465-adf0-ddaeedf5f948",
-   "name": "COR PD IR MARS KNEE HW",
+   "name": "COR PD IR MARS KNEE METAL",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "facility": "St. Anne's/Fall River",
@@ -14582,7 +14582,7 @@
   },
   {
    "id": "6930245a-7fc1-54cb-889d-15ceb4983a18",
-   "name": "SAG PD KNEE HW (SUGGESTED)",
+   "name": "SAG PD KNEE METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "facility": "St. Anne's/Fall River",
@@ -14620,7 +14620,7 @@
   },
   {
    "id": "df13c62f-4d5c-562e-b0cc-25d2421d5d75",
-   "name": "C+ AX T1 KNEE HW",
+   "name": "C+ AX T1 KNEE METAL",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "facility": "St. Anne's/Fall River",
@@ -14658,7 +14658,7 @@
   },
   {
    "id": "efa0f102-cb7f-5f10-982d-4d0c8f1f10ac",
-   "name": "C+ COR T1 KNEE HW",
+   "name": "C+ COR T1 KNEE METAL",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "facility": "St. Anne's/Fall River",
@@ -14696,7 +14696,7 @@
   },
   {
    "id": "12eb337f-b4b3-500e-866a-d068945f401c",
-   "name": "C+ SAG T1 KNEE HW",
+   "name": "C+ SAG T1 KNEE METAL",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "facility": "St. Anne's/Fall River",
@@ -14734,7 +14734,7 @@
   },
   {
    "id": "c8a8465a-099c-53ec-8f6f-190121e733c4",
-   "name": "C+ COR T1 KNEE HW (SUGGESTED)",
+   "name": "C+ COR T1 KNEE METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "facility": "St. Anne's/Fall River",
@@ -15304,7 +15304,7 @@
   },
   {
    "id": "cc0c2f09-900e-52d3-9b6b-1d0c4e0a91fa",
-   "name": "AX STIR ANK HW ALT",
+   "name": "AX STIR ANK METAL ALT",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15342,7 +15342,7 @@
   },
   {
    "id": "523df94b-d469-5d70-a7f2-7eee227540b6",
-   "name": "SAG STIR ANK HW ALT",
+   "name": "SAG STIR ANK METAL ALT",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15380,7 +15380,7 @@
   },
   {
    "id": "9f8d0a51-1ab7-57e2-ab1d-ee8c4ef4e051",
-   "name": "COR PD ANK HW ALT",
+   "name": "COR PD ANK METAL ALT",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15418,7 +15418,7 @@
   },
   {
    "id": "3f7128dd-0ffe-5d79-807a-27c503c9e336",
-   "name": "COR STIR ANK HW",
+   "name": "COR STIR ANK METAL",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15456,7 +15456,7 @@
   },
   {
    "id": "cf4f0bed-c19d-5c51-88d1-b25fb590ca8a",
-   "name": "COR PD MARS MDIXON ANK HW",
+   "name": "COR PD MARS MDIXON ANK METAL",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15494,7 +15494,7 @@
   },
   {
    "id": "3bf712cd-5b9f-5740-b488-418b17b60fea",
-   "name": "AX PD ANK HW",
+   "name": "AX PD ANK METAL",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15532,7 +15532,7 @@
   },
   {
    "id": "a3b645b5-d68c-5aaf-802a-f1905f923e76",
-   "name": "AX T1 ANK HW",
+   "name": "AX T1 ANK METAL",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15570,7 +15570,7 @@
   },
   {
    "id": "4ae63b0c-06b5-5af5-9f66-eadb910fcc11",
-   "name": "AX T2 ANK HW",
+   "name": "AX T2 ANK METAL",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15608,7 +15608,7 @@
   },
   {
    "id": "ac2bc294-b53c-5f42-96fd-9016efbb77ea",
-   "name": "SAG STIR ANK HW",
+   "name": "SAG STIR ANK METAL",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15646,7 +15646,7 @@
   },
   {
    "id": "2ec23332-82e0-5bcd-8798-5d6832bb8821",
-   "name": "AX STIR ANK HW",
+   "name": "AX STIR ANK METAL",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15684,7 +15684,7 @@
   },
   {
    "id": "4134d801-2880-5ef3-af91-3e7cadc824f8",
-   "name": "COR PD ANK HW",
+   "name": "COR PD ANK METAL",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15722,7 +15722,7 @@
   },
   {
    "id": "6e0ae314-692c-5ee9-a8fb-58ca09e52185",
-   "name": "AX T1 C+ ANK HW",
+   "name": "AX T1 C+ ANK METAL",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15760,7 +15760,7 @@
   },
   {
    "id": "9b738821-68d5-5ba0-bfd3-1ab2239c2696",
-   "name": "COR T1 C+ ANK HW",
+   "name": "COR T1 C+ ANK METAL",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15798,7 +15798,7 @@
   },
   {
    "id": "c8f3537f-2a52-56f9-927f-0e53d26368cd",
-   "name": "SAG T1 C+ ANK HW",
+   "name": "SAG T1 C+ ANK METAL",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15836,7 +15836,7 @@
   },
   {
    "id": "7d768534-9d3a-51b7-83a1-ecc697c5bb85",
-   "name": "COR PD ANK HW (SUGGESTED)",
+   "name": "COR PD ANK METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15874,7 +15874,7 @@
   },
   {
    "id": "9bdca64d-da46-5588-9810-d61464b1a0c4",
-   "name": "COR STIR ANK HW (SUGGESTED)",
+   "name": "COR STIR ANK METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15912,7 +15912,7 @@
   },
   {
    "id": "cf69d857-df3a-5ada-acef-9466b02ab060",
-   "name": "COR PD MARS MDIXON ANK HW (SUGGESTED)",
+   "name": "COR PD MARS MDIXON ANK METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -15950,7 +15950,7 @@
   },
   {
    "id": "c3c3d970-685d-5493-af30-956a9739f8fe",
-   "name": "AX T1 C+ ANK HW (SUGGESTED)",
+   "name": "AX T1 C+ ANK METAL (SUGGESTED)",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "facility": "St. Anne's/Fall River",
@@ -23045,12 +23045,12 @@
    "region": "Spine",
    "subRegion": "C-spine",
    "protocols": [
-    "SAG T2 HW",
-    "SAG T1 HW",
-    "SAG STIR HW",
-    "AX T2 MultiVane HW",
-    "AX T2 GRE HW",
-    "AXIAL T1 HW"
+    "SAG T2 METAL",
+    "SAG T1 METAL",
+    "SAG STIR METAL",
+    "AX T2 MultiVane METAL",
+    "AX T2 GRE METAL",
+    "AXIAL T1 METAL"
    ],
    "protocolIds": [
     "1d809b4c-f3d7-57b4-abf9-176275477806",
@@ -23069,14 +23069,14 @@
    "region": "Spine",
    "subRegion": "C-spine",
    "protocols": [
-    "SAG T2 HW",
-    "SAG T1 HW",
-    "SAG STIR HW",
-    "AX T2 MultiVane HW",
-    "AX T2 GRE HW",
-    "AXIAL T1 HW",
-    "+C AXIAL T1 HW",
-    "+C SAG T1 HW"
+    "SAG T2 METAL",
+    "SAG T1 METAL",
+    "SAG STIR METAL",
+    "AX T2 MultiVane METAL",
+    "AX T2 GRE METAL",
+    "AXIAL T1 METAL",
+    "+C AXIAL T1 METAL",
+    "+C SAG T1 METAL"
    ],
    "protocolIds": [
     "1d809b4c-f3d7-57b4-abf9-176275477806",
@@ -23225,11 +23225,11 @@
    "region": "Spine",
    "subRegion": "L-spine",
    "protocols": [
-    "SAG T2 LSP HW",
-    "SAG T1 LSP HW",
-    "SAG STIR LSP HW",
-    "Ax T1 1 Stck LSP HW",
-    "Ax T2 2 Stck LSP HW"
+    "SAG T2 LSP METAL",
+    "SAG T1 LSP METAL",
+    "SAG STIR LSP METAL",
+    "Ax T1 1 Stck LSP METAL",
+    "Ax T2 2 Stck LSP METAL"
    ],
    "protocolIds": [
     "7ae31e3b-10e4-5121-be04-6a600a528f22",
@@ -23247,13 +23247,13 @@
    "region": "Spine",
    "subRegion": "L-spine",
    "protocols": [
-    "SAG T2 LSP HW",
-    "SAG T1 LSP HW",
-    "SAG STIR LSP HW",
-    "Ax T1 1 Stck LSP HW",
-    "Ax T2 2 Stck LSP HW",
-    "SAG T1 C+ LSP HW",
-    "AX T1 C+ LSP HW"
+    "SAG T2 LSP METAL",
+    "SAG T1 LSP METAL",
+    "SAG STIR LSP METAL",
+    "Ax T1 1 Stck LSP METAL",
+    "Ax T2 2 Stck LSP METAL",
+    "SAG T1 C+ LSP METAL",
+    "AX T1 C+ LSP METAL"
    ],
    "protocolIds": [
     "7ae31e3b-10e4-5121-be04-6a600a528f22",
@@ -23355,12 +23355,12 @@
    "region": "Upper extremity",
    "subRegion": "Shoulder",
    "protocols": [
-    "AX PD FS SHLD HW",
-    "COR PD FS SHLD HW",
-    "COR T2 FS SHLD HW",
-    "COR T1 SHLD HW",
-    "SAG T2 FS SHLD HW",
-    "SAG T1 SHLD HW"
+    "AX PD FS SHLD METAL",
+    "COR PD FS SHLD METAL",
+    "COR T2 FS SHLD METAL",
+    "COR T1 SHLD METAL",
+    "SAG T2 FS SHLD METAL",
+    "SAG T1 SHLD METAL"
    ],
    "protocolIds": [
     "d450924e-dca2-554d-a928-0229037d317d",
@@ -23379,12 +23379,12 @@
    "region": "Upper extremity",
    "subRegion": "Shoulder",
    "protocols": [
-    "AX PD STIR SHLD HW (SUGGESTED)",
-    "COR PD STIR SHLD HW (SUGGESTED)",
-    "COR T2 STIR SHLD HW (SUGGESTED)",
-    "COR T1 SHLD HW",
-    "SAG T2 STIR SHLD HW (SUGGESTED)",
-    "SAG T1 SHLD HW"
+    "AX PD STIR SHLD METAL (SUGGESTED)",
+    "COR PD STIR SHLD METAL (SUGGESTED)",
+    "COR T2 STIR SHLD METAL (SUGGESTED)",
+    "COR T1 SHLD METAL",
+    "SAG T2 STIR SHLD METAL (SUGGESTED)",
+    "SAG T1 SHLD METAL"
    ],
    "protocolIds": [
     "37e3846f-118d-5519-acba-bb57f24dca01",
@@ -24753,19 +24753,19 @@
    "note": "St. Anne's Rt Hip Feet 1st ExamCard, in Otis's run order (same as the Hip card; the console card lists them in a different order). Only COR T2 FS LG FOV was photographed as different (CS 2, L/R 56, 3:30 vs 7:42); the other 5 scans match the Hip card (Otis confirmed 2026-10-29). Total 22:40."
   },
   {
-   "name": "Hip HW",
+   "name": "Hip METAL",
    "facility": "St. Anne's/Fall River",
    "scannerModel": "Philips Ingenia 1.5T",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "protocols": [
-    "COR PD MARS HIP HW",
-    "COR MARS PD IR HIP HW",
-    "COR T1 MARS MDIXON HIP HW",
-    "AX STIR HIP HW",
-    "AX PD MARS HIP HW",
-    "SAG STIR HIP HW",
-    "SAG T1 MARS HIP HW"
+    "COR PD MARS HIP METAL",
+    "COR MARS PD IR HIP METAL",
+    "COR T1 MARS MDIXON HIP METAL",
+    "AX STIR HIP METAL",
+    "AX PD MARS HIP METAL",
+    "SAG STIR HIP METAL",
+    "SAG T1 MARS HIP METAL"
    ],
    "protocolIds": [
     "510611c9-d0d7-5a68-8f3b-48b1ce85a4a1",
@@ -24779,22 +24779,22 @@
    "note": "St. Anne's Hip Replacement MARS ExamCard (metal hip), the 7 non-contrast scans in Otis's run order. AX STIR, SAG STIR and SAG T1 MARS open as coronal: re-plan. COR PD MARS (TE30) is the first scan (Otis confirmed). Total 24:23."
   },
   {
-   "name": "Hip HW w/wo",
+   "name": "Hip METAL w/wo",
    "facility": "St. Anne's/Fall River",
    "scannerModel": "Philips Ingenia 1.5T",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "protocols": [
-    "COR PD MARS HIP HW",
-    "COR MARS PD IR HIP HW",
-    "COR T1 MARS MDIXON HIP HW",
-    "AX STIR HIP HW",
-    "AX PD MARS HIP HW",
-    "SAG STIR HIP HW",
-    "SAG T1 MARS HIP HW",
-    "C+COR T1 MARS MDIXON HIP HW",
-    "C+SAG T1 MARS MDIXON HIP HW",
-    "C+AX T1 MARS MDIXON HIP HW"
+    "COR PD MARS HIP METAL",
+    "COR MARS PD IR HIP METAL",
+    "COR T1 MARS MDIXON HIP METAL",
+    "AX STIR HIP METAL",
+    "AX PD MARS HIP METAL",
+    "SAG STIR HIP METAL",
+    "SAG T1 MARS HIP METAL",
+    "C+COR T1 MARS MDIXON HIP METAL",
+    "C+SAG T1 MARS MDIXON HIP METAL",
+    "C+AX T1 MARS MDIXON HIP METAL"
    ],
    "protocolIds": [
     "510611c9-d0d7-5a68-8f3b-48b1ce85a4a1",
@@ -24811,19 +24811,19 @@
    "note": "St. Anne's Hip Replacement MARS ExamCard, all 10 scans (7 pre + 3 C+ T1 MARS MDIXON). The C+ SAG and AX open as coronal: re-plan. Optional Below scans not included. Total 29:08."
   },
   {
-   "name": "Hip HW (suggested)",
+   "name": "Hip METAL (suggested)",
    "facility": "St. Anne's/Fall River",
    "scannerModel": "Philips Ingenia 1.5T",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "protocols": [
-    "COR PD MARS HIP HW (SUGGESTED)",
-    "COR MARS PD IR HIP HW (SUGGESTED)",
-    "COR T1 MARS MDIXON HIP HW (SUGGESTED)",
-    "AX STIR HIP HW (SUGGESTED)",
-    "AX PD MARS HIP HW (SUGGESTED)",
-    "SAG STIR HIP HW (SUGGESTED)",
-    "SAG T1 MARS HIP HW (SUGGESTED)"
+    "COR PD MARS HIP METAL (SUGGESTED)",
+    "COR MARS PD IR HIP METAL (SUGGESTED)",
+    "COR T1 MARS MDIXON HIP METAL (SUGGESTED)",
+    "AX STIR HIP METAL (SUGGESTED)",
+    "AX PD MARS HIP METAL (SUGGESTED)",
+    "SAG STIR HIP METAL (SUGGESTED)",
+    "SAG T1 MARS HIP METAL (SUGGESTED)"
    ],
    "protocolIds": [
     "b692d768-8060-5675-a895-8ff29d509704",
@@ -24837,22 +24837,22 @@
    "note": "SUGGESTED, not a St. Anne's card: oversampling cut to 60 each side on every scan (COR MARS PD IR L/R 200, STIRs L/R 165, PDs 130, T1 MDIXONs 100). Not yet run on the console. Total 15:51."
   },
   {
-   "name": "Hip HW w/wo (suggested)",
+   "name": "Hip METAL w/wo (suggested)",
    "facility": "St. Anne's/Fall River",
    "scannerModel": "Philips Ingenia 1.5T",
    "region": "Lower extremity",
    "subRegion": "Hip",
    "protocols": [
-    "COR PD MARS HIP HW (SUGGESTED)",
-    "COR MARS PD IR HIP HW (SUGGESTED)",
-    "COR T1 MARS MDIXON HIP HW (SUGGESTED)",
-    "AX STIR HIP HW (SUGGESTED)",
-    "AX PD MARS HIP HW (SUGGESTED)",
-    "SAG STIR HIP HW (SUGGESTED)",
-    "SAG T1 MARS HIP HW (SUGGESTED)",
-    "C+COR T1 MARS MDIXON HIP HW (SUGGESTED)",
-    "C+SAG T1 MARS MDIXON HIP HW (SUGGESTED)",
-    "C+AX T1 MARS MDIXON HIP HW (SUGGESTED)"
+    "COR PD MARS HIP METAL (SUGGESTED)",
+    "COR MARS PD IR HIP METAL (SUGGESTED)",
+    "COR T1 MARS MDIXON HIP METAL (SUGGESTED)",
+    "AX STIR HIP METAL (SUGGESTED)",
+    "AX PD MARS HIP METAL (SUGGESTED)",
+    "SAG STIR HIP METAL (SUGGESTED)",
+    "SAG T1 MARS HIP METAL (SUGGESTED)",
+    "C+COR T1 MARS MDIXON HIP METAL (SUGGESTED)",
+    "C+SAG T1 MARS MDIXON HIP METAL (SUGGESTED)",
+    "C+AX T1 MARS MDIXON HIP METAL (SUGGESTED)"
    ],
    "protocolIds": [
     "b692d768-8060-5675-a895-8ff29d509704",
@@ -24997,19 +24997,19 @@
    "note": "SUGGESTED, not a St. Anne's card: sagittal oversampling cut to 30 each side on SAG PD, SAG T2 FS and SAG T2 FS WWO; CS-SENSE 2 on AX T1 FS, AX T1 FS C+ and SAG T1 FS C+. Not yet run on the console. Total 48:07."
   },
   {
-   "name": "Knee HW",
+   "name": "Knee METAL",
    "facility": "St. Anne's/Fall River",
    "scannerModel": "Philips Ingenia 1.5T",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "protocols": [
-    "AX PD KNEE HW",
-    "COR PD KNEE HW",
-    "SAG PD KNEE HW",
-    "AX STIR KNEE HW",
-    "COR PD MARS MDIXON KNEE HW",
-    "SAG T1 KNEE HW",
-    "COR PD IR MARS KNEE HW"
+    "AX PD KNEE METAL",
+    "COR PD KNEE METAL",
+    "SAG PD KNEE METAL",
+    "AX STIR KNEE METAL",
+    "COR PD MARS MDIXON KNEE METAL",
+    "SAG T1 KNEE METAL",
+    "COR PD IR MARS KNEE METAL"
    ],
    "protocolIds": [
     "465b14a1-4fec-5c1a-876b-a89eb3157baa",
@@ -25023,19 +25023,19 @@
    "note": "St. Anne's Knee metal ExamCard, 7 scans in Otis's run order. Slice counts below the photo edge on 5 scans are assumed from coverage. SAG T1 runs a low 128 Hz bandwidth: check at the console. Total 22:52."
   },
   {
-   "name": "Knee HW (suggested)",
+   "name": "Knee METAL (suggested)",
    "facility": "St. Anne's/Fall River",
    "scannerModel": "Philips Ingenia 1.5T",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "protocols": [
-    "AX PD KNEE HW",
-    "COR PD KNEE HW",
-    "SAG PD KNEE HW (SUGGESTED)",
-    "AX STIR KNEE HW",
-    "COR PD MARS MDIXON KNEE HW",
-    "SAG T1 KNEE HW",
-    "COR PD IR MARS KNEE HW"
+    "AX PD KNEE METAL",
+    "COR PD KNEE METAL",
+    "SAG PD KNEE METAL (SUGGESTED)",
+    "AX STIR KNEE METAL",
+    "COR PD MARS MDIXON KNEE METAL",
+    "SAG T1 KNEE METAL",
+    "COR PD IR MARS KNEE METAL"
    ],
    "protocolIds": [
     "465b14a1-4fec-5c1a-876b-a89eb3157baa",
@@ -25049,22 +25049,22 @@
    "note": "SUGGESTED, not a St. Anne's card: SAG PD oversampling P/A 80 -> 30. Other 6 scans unchanged. Not yet run on the console. Total 21:31."
   },
   {
-   "name": "Knee HW w/wo",
+   "name": "Knee METAL w/wo",
    "facility": "St. Anne's/Fall River",
    "scannerModel": "Philips Ingenia 1.5T",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "protocols": [
-    "AX PD KNEE HW",
-    "COR PD KNEE HW",
-    "SAG PD KNEE HW",
-    "AX STIR KNEE HW",
-    "COR PD MARS MDIXON KNEE HW",
-    "SAG T1 KNEE HW",
-    "COR PD IR MARS KNEE HW",
-    "C+ AX T1 KNEE HW",
-    "C+ COR T1 KNEE HW",
-    "C+ SAG T1 KNEE HW"
+    "AX PD KNEE METAL",
+    "COR PD KNEE METAL",
+    "SAG PD KNEE METAL",
+    "AX STIR KNEE METAL",
+    "COR PD MARS MDIXON KNEE METAL",
+    "SAG T1 KNEE METAL",
+    "COR PD IR MARS KNEE METAL",
+    "C+ AX T1 KNEE METAL",
+    "C+ COR T1 KNEE METAL",
+    "C+ SAG T1 KNEE METAL"
    ],
    "protocolIds": [
     "465b14a1-4fec-5c1a-876b-a89eb3157baa",
@@ -25081,22 +25081,22 @@
    "note": "St. Anne's knee metal w/wo ExamCard: the 7 Knee HW scans (same on both metal cards, Otis confirmed) then 3 post-contrast T1s. Total 34:38."
   },
   {
-   "name": "Knee HW w/wo (suggested)",
+   "name": "Knee METAL w/wo (suggested)",
    "facility": "St. Anne's/Fall River",
    "scannerModel": "Philips Ingenia 1.5T",
    "region": "Lower extremity",
    "subRegion": "Knee",
    "protocols": [
-    "AX PD KNEE HW",
-    "COR PD KNEE HW",
-    "SAG PD KNEE HW (SUGGESTED)",
-    "AX STIR KNEE HW",
-    "COR PD MARS MDIXON KNEE HW",
-    "SAG T1 KNEE HW",
-    "COR PD IR MARS KNEE HW",
-    "C+ AX T1 KNEE HW",
-    "C+ COR T1 KNEE HW (SUGGESTED)",
-    "C+ SAG T1 KNEE HW"
+    "AX PD KNEE METAL",
+    "COR PD KNEE METAL",
+    "SAG PD KNEE METAL (SUGGESTED)",
+    "AX STIR KNEE METAL",
+    "COR PD MARS MDIXON KNEE METAL",
+    "SAG T1 KNEE METAL",
+    "COR PD IR MARS KNEE METAL",
+    "C+ AX T1 KNEE METAL",
+    "C+ COR T1 KNEE METAL (SUGGESTED)",
+    "C+ SAG T1 KNEE METAL"
    ],
    "protocolIds": [
     "465b14a1-4fec-5c1a-876b-a89eb3157baa",
@@ -25217,23 +25217,23 @@
    "note": "SUGGESTED, not a St. Anne's card: Ankle (suggested) changes plus matched AX T1 FS pre/post (post geometry, CS 2). Not yet run on the console. Total 18:50."
   },
   {
-   "name": "Ankle HW w/wo",
+   "name": "Ankle METAL w/wo",
    "facility": "St. Anne's/Fall River",
    "scannerModel": "Philips Ingenia 1.5T",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "protocols": [
-    "SAG STIR ANK HW",
-    "AX PD ANK HW",
-    "COR STIR ANK HW",
-    "AX T1 ANK HW",
-    "COR PD MARS MDIXON ANK HW",
-    "AX T2 ANK HW",
-    "COR PD ANK HW",
-    "AX STIR ANK HW",
-    "AX T1 C+ ANK HW",
-    "COR T1 C+ ANK HW",
-    "SAG T1 C+ ANK HW"
+    "SAG STIR ANK METAL",
+    "AX PD ANK METAL",
+    "COR STIR ANK METAL",
+    "AX T1 ANK METAL",
+    "COR PD MARS MDIXON ANK METAL",
+    "AX T2 ANK METAL",
+    "COR PD ANK METAL",
+    "AX STIR ANK METAL",
+    "AX T1 C+ ANK METAL",
+    "COR T1 C+ ANK METAL",
+    "SAG T1 C+ ANK METAL"
    ],
    "protocolIds": [
     "ac2bc294-b53c-5f42-96fd-9016efbb77ea",
@@ -25251,23 +25251,23 @@
    "note": "St. Anne's metal ankle w/wo ExamCard, 11 scans, slower duplicate Ax STIR / Sag STIR / COR PD dropped (in the bank as ALT). Otis's order: rounds of sag, ax, cor pre-contrast; post-contrast in console order. Total 25:00."
   },
   {
-   "name": "Ankle HW w/wo (suggested)",
+   "name": "Ankle METAL w/wo (suggested)",
    "facility": "St. Anne's/Fall River",
    "scannerModel": "Philips Ingenia 1.5T",
    "region": "Lower extremity",
    "subRegion": "Ankle",
    "protocols": [
-    "SAG STIR ANK HW",
-    "AX PD ANK HW",
-    "COR STIR ANK HW (SUGGESTED)",
-    "AX T1 ANK HW",
-    "COR PD MARS MDIXON ANK HW (SUGGESTED)",
-    "AX T2 ANK HW",
-    "COR PD ANK HW (SUGGESTED)",
-    "AX STIR ANK HW",
-    "AX T1 C+ ANK HW (SUGGESTED)",
-    "COR T1 C+ ANK HW",
-    "SAG T1 C+ ANK HW"
+    "SAG STIR ANK METAL",
+    "AX PD ANK METAL",
+    "COR STIR ANK METAL (SUGGESTED)",
+    "AX T1 ANK METAL",
+    "COR PD MARS MDIXON ANK METAL (SUGGESTED)",
+    "AX T2 ANK METAL",
+    "COR PD ANK METAL (SUGGESTED)",
+    "AX STIR ANK METAL",
+    "AX T1 C+ ANK METAL (SUGGESTED)",
+    "COR T1 C+ ANK METAL",
+    "SAG T1 C+ ANK METAL"
    ],
    "protocolIds": [
     "ac2bc294-b53c-5f42-96fd-9016efbb77ea",
