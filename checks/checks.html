@@ -286,7 +286,7 @@ async function check9(w) {
 // uses ETL and bandwidth as levers.
 async function check10(w) {
   const T = w.__mriqTest;
-  const STEPS = [128, 160, 192, 224, 256, 288, 320, 384, 512];
+  const STEPS = [128, 160, 192, 224, 256, 288, 320, 352, 384, 512];
   const data = await (await fetch('protocols.json', { cache: 'no-store' })).json();
   const typeOf = n => { n = n.toUpperCase();
     if (/DWI/.test(n)) return 'DWI';
