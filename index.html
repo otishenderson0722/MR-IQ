@@ -3376,6 +3376,35 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
   };
 }
 
+// Site/scanner renames (2026-12-03, Otis): the NM site is Gila Regional NM and
+// its scanner is a GE Signa Excite HDx. Old names are rewritten in every saved
+// MR IQ record (protocols, exams, lists, checklists, picks) before anything
+// loads, and in any backup file being imported, so nothing is duplicated.
+const MRIQ_RENAMES = [
+  ['NM site (GE)', 'Gila Regional NM'],
+  ['GE (model TBD)', 'GE Signa Excite HDx'],
+];
+function applyMriqRenames(text) {
+  let out = String(text);
+  MRIQ_RENAMES.forEach(([from, to]) => {
+    out = out.split(from).join(to);
+    out = out.split(from.toLowerCase()).join(to.toLowerCase());
+  });
+  return out;
+}
+(function renameSavedData() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('mriq.')) continue;
+      const v = localStorage.getItem(k);
+      if (typeof v !== 'string') continue;
+      const nv = applyMriqRenames(v);
+      if (nv !== v) localStorage.setItem(k, nv);
+    }
+  } catch (e) { /* storage unavailable: nothing saved to rename */ }
+})();
+
 (function () {
   const ids = ['tr', 'nsa', 'sense', 'freq', 'phase', 'te', 'etl', 'slices', 'thickness'];
   // Stays false until the saved Calculator inputs have been restored at the
@@ -7522,7 +7551,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(reader.result);
+        const parsed = JSON.parse(applyMriqRenames(reader.result));
 
         // Support both the bundled format and a bare array of protocols
         // (older exports, from before ACR/TR-range data was included).
