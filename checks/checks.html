@@ -34,7 +34,7 @@
 // Then each check calls the app's real code. Results also go to
 // window.__checkResults for the command-line runner (run-checks.mjs).
 // ------------------------------------------------------------------------
-const EXPORTS = 'computeProtocolHealth, quickSequenceInfo, resolveSequenceRole, quickEffectiveType, findTrRange, trRangeStatus, setNsaHint, isValid, optimizeProtocolTiers, paramsFromProtocol, resolveExamMembers';
+const EXPORTS = 'computeProtocolHealth, quickSequenceInfo, resolveSequenceRole, quickEffectiveType, findTrRange, trRangeStatus, setNsaHint, isValid, optimizeProtocolTiers, paramsFromProtocol, resolveExamMembers, optimizeDwi, dwiSetupFrom';
 const HOOK = `\n  window.__mriqTest = { ${EXPORTS}, getNsaExceptions: () => nsaExceptions };\n`;
 const STORAGE_STUB = `<script>(function(){var d={};var s={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null;},setItem:function(k,v){d[k]=String(v);},removeItem:function(k){delete d[k];},clear:function(){d={};},key:function(i){return Object.keys(d)[i]||null;},get length(){return Object.keys(d).length;}};Object.defineProperty(window,'localStorage',{value:s,configurable:true});window.__storageIsStub=(window.localStorage===s);})();<\/script>`;
 
@@ -331,6 +331,48 @@ async function check10(w) {
     problems.length ? problems.slice(0, 12).join('\n') : `${runs} suggestions on ${list.length} GE protocols: ASSET never suggested, every matrix is a console step. ETL changed in ${etlMoved}, bandwidth in ${bwMoved}. ${f2}`);
 }
 
+// Check 11 (2026-12-03, DWI model): every DWI gets options; time comes from
+// b-values x directions x NEX; Fastest is faster, Quality-first raises SNR;
+// no ASSET on the Excite HDx, GE matrix only on console steps, no CS on DWI.
+async function check11(w) {
+  const T = w.__mriqTest;
+  const STEPS = Array.from({ length: 13 }, (_, i) => 128 + 32 * i);
+  const data = await (await fetch('protocols.json', { cache: 'no-store' })).json();
+  const dwis = data.protocols.filter(p => /dwi|diffusion/i.test(`${p.name} ${p.sequenceType || ''}`));
+  const problems = [];
+  const lines = [];
+  for (const p of dwis) {
+    const out = T.optimizeDwi(p);
+    if (!out.ok) { problems.push(`${p.name}: no DWI options (${out.reason})`); continue; }
+    const f = out.tiers.fastest, q = out.tiers.quality;
+    if (f && !(f.timeSec < out.timeSec)) problems.push(`${p.name}: Fastest is not faster`);
+    if (q && !(q.snrRatio > 1)) problems.push(`${p.name}: Quality-first doesn't raise SNR`);
+    const text = out.levers.map(l => l.text).join(' | ');
+    if (/excite\s*hdx/i.test(p.scannerModel || '') && /Turn on (ASSET|SENSE)/.test(text)) problems.push(`${p.name}: suggests ASSET on the Excite HDx`);
+    if (/CS-SENSE/.test(text) && p.accelType !== 'cs-sense') problems.push(`${p.name}: mentions CS-SENSE`);
+    const mm = /phase matrix \d+ → (\d+)/.exec(text);
+    if (p.vendor === 'GE' && mm && !STEPS.includes(Number(mm[1]))) problems.push(`${p.name}: GE matrix ${mm[1]} not a console step`);
+    lines.push(`${p.name}: ${out.setup.bValues.join('/')} NEX ${out.setup.nex.join('/')} ${out.setup.dirs} dir, ${out.shots} images, ${Math.round(out.timeSec)}s${f ? `, Fastest ${Math.round(f.timeSec)}s` : ''}${q ? `, Quality SNR +${Math.round((q.snrRatio - 1) * 100)}%` : ''}`);
+  }
+  // Time formula: b 0/50/800, NEX 1/2/6, 3 dirs = 1 + 6 + 18 = 25 images.
+  const rc = dwis.find(p => p.name === 'DWI RECTCA');
+  const s = rc && T.dwiSetupFrom(rc);
+  if (!s || s.bValues.join('/') !== '0/50/800' || s.nex.join('/') !== '1/2/6') problems.push(`DWI RECTCA: read b ${s && s.bValues.join('/')} NEX ${s && s.nex.join('/')}, expected 0/50/800 NEX 1/2/6`);
+  else if (T.optimizeDwi(rc).shots !== 25) problems.push(`DWI RECTCA: ${T.optimizeDwi(rc).shots} images, expected 25`);
+  const fp = dwis.find(p => p.name === 'DWI FPELV');
+  const s2 = fp && T.dwiSetupFrom(fp);
+  if (!s2 || s2.bValues.join('/') !== '0/100/600') problems.push(`DWI FPELV: read b ${s2 && s2.bValues.join('/')}, expected 0/100/600`);
+  // Fewer directions = less time.
+  const ge = dwis.find(p => /excite/i.test(p.scannerModel || ''));
+  if (ge) {
+    const six = T.optimizeDwi(ge, { bValues: [0, 1000], nex: [1, 2], dirs: 6 });
+    if (!(six.tiers.fastest && six.tiers.fastest.setup.dirs === 3 && six.tiers.fastest.timeSec < six.timeSec)) problems.push('6 directions: Fastest did not drop to 3');
+  }
+  if (!dwis.length) problems.push('No DWI protocols in protocols.json');
+  record(11, 'DWI model: options for every DWI, time from b-values × directions × NEX, scanner limits kept', problems.length === 0,
+    problems.length ? problems.slice(0, 12).join('\n') : lines.join('\n'));
+}
+
 function show() {
   const passed = results.filter(r => r.pass).length;
   document.getElementById('summary').textContent = `${passed} of ${results.length} checks passed`;
@@ -351,6 +393,7 @@ function show() {
     }
     try { await check9(w); } catch (e) { record(9, 'Seizure/MS brain exams', false, 'The check itself crashed: ' + e.message); }
     try { await check10(w); } catch (e) { record(10, 'GE Signa Excite HDx optimizer', false, 'The check itself crashed: ' + e.message); }
+    try { await check11(w); } catch (e) { record(11, 'DWI model', false, 'The check itself crashed: ' + e.message); }
     try { await check6(w); } catch (e) { record(6, 'Quality-first never lowers SNR', false, 'The check itself crashed: ' + e.message); }
   } catch (e) {
     record(0, 'Load the app', false, e.message);

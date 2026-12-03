@@ -64,6 +64,14 @@ Keep a small set of automatic checks for the rules above. Run them after every c
 8. Gradient echo T1s use the T1 GRE range; T2*/3D gradient echo gets no spin echo TR warning.
 9. Seizure brain and MS brain find all their brain protocols (exam names match inside the exam's own region).
 10. GE Signa Excite HDx (Gila): the optimizer never suggests ASSET, only suggests matrix values the console offers (every 32 from 128 to 512), and uses ETL and bandwidth as levers.
+11. DWI: every DWI gets options from its own rough model (time = TR x (b0 + each b-value x directions x NEX)); Fastest is faster, Quality-first raises SNR, no ASSET suggested on the Excite HDx, GE matrix only on console steps, CS-SENSE never suggested on DWI.
+
+## DWI model (added 2026-12-03, Otis approved)
+- DWI (single-shot EPI) has its own simple model, separate from the TSE model. Every DWI number is marked "Rough estimate: check at console".
+- Time = TR x (b0 NEX + each other b-value x directions x NEX). With a console time, scale it by that image count. The matrix does not change DWI time.
+- SNR is judged on the top-b trace image: voxel area x sqrt(top-b NEX x directions).
+- Levers: trim b0 / low-b NEX first, 3 directions for trace, extra NEX goes on the top b-value. Dropping a b-value is only mentioned (changes the ADC, radiologist's call). DWI is the exception to the NSA 2 preference.
+- Parallel imaging on DWI is suggested only where the scanner has it (never on the Excite HDx, never switched on for GE with ASSET off). CS-SENSE is never suggested on DWI.
 
 ## Scanner rules (set by Otis, 2026-12-03)
 - GE Signa Excite HDx has NO ASSET. Never suggest it there. On any GE protocol with ASSET off, never switch it on.

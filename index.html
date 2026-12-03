@@ -292,6 +292,23 @@
   #quick-role select { min-height: 34px; font-size: 16px; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 2px 8px; max-width: 100%; }
   .quick-unmodeled { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.85rem; background: var(--panel-2); }
   .quick-unmodeled.role-key { border-color: var(--warn-border); }
+  /* DWI options panel (own rough model). Phone-first: stacks, no sideways scroll. */
+  .dwi-panel { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--panel-2); font-size: 0.9rem; text-align: left; overflow-wrap: anywhere; }
+  .empty-state:has(> .dwi-panel) { padding: 0; border: 0; color: var(--text); font-size: 1rem; }
+  .dwi-panel { color: var(--text); }
+  .dwi-head { font-weight: 700; font-size: 1rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+  .dwi-check { font-weight: 800; color: var(--warn-text); background: var(--warn-bg, transparent); border: 2px solid var(--warn-border); border-radius: 6px; padding: 1px 6px; font-size: 0.85rem; }
+  .dwi-now { margin: 6px 0; }
+  .dwi-note { color: var(--text-dim); font-size: 0.85rem; margin: 6px 0; }
+  .dwi-setup { display: grid; grid-template-columns: 1fr 1fr 5.5em; gap: 6px; margin: 6px 0; }
+  .dwi-setup label { display: flex; flex-direction: column; font-size: 0.78rem; color: var(--text-dim); min-width: 0; }
+  .dwi-setup input, .dwi-setup select { width: 100%; min-width: 0; box-sizing: border-box; min-height: 40px; font-size: 16px; }
+  .dwi-tier { border-top: 1px solid var(--border); padding: 8px 0 4px; }
+  .dwi-tier-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+  .dwi-tier-ch { color: var(--text-dim); font-size: 0.85rem; margin-top: 2px; }
+  .dwi-levers { margin: 8px 0 0; padding-left: 18px; }
+  .dwi-levers li { margin: 4px 0; }
+  .dwi-levers li.dwi-flag { font-weight: 800; color: var(--warn-text); }
   .quick-bh { font-size: 0.72rem; color: var(--text-dim); margin-top: 4px; }
   .quick-protocols {
     display: grid;
@@ -4637,6 +4654,20 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     const priority = effectivePriority(priorityEl.value, roleInfo);
     const start = readSet(curInputs, 'cur');
 
+    if (isDwiRole(roleInfo)) {
+      calcOptimizerOutcome = null;
+      calcOptimizerSelectedTier = null;
+      const saved = protocols.find(x => x.id === calcLoadedProtocolId) || {};
+      const fovFreq = parseFloat(document.getElementById('cur-fov-freq').value);
+      const fovPhase = parseFloat(document.getElementById('cur-fov-phase').value);
+      const p = { ...saved, ...start, vendor: vendorSelectEl.value || saved.vendor, scannerModel: saved.scannerModel || calcLoadedScannerModel,
+        fovFreq: fovFreq || saved.fovFreq, fovPhase: fovPhase || saved.fovPhase,
+        consoleTimeSec: saved.tr === start.tr && saved.nsa === start.nsa ? saved.consoleTimeSec : null };
+      calcOptimizerEmptyEl.innerHTML = dwiPanelHtml(p) + (roleInfo.breathHold ? `<div class="dwi-note">${escapeHtml(BREATH_HOLD_NOTE)}</div>` : '');
+      calcOptimizerEmptyEl.style.display = 'block';
+      calcOptimizerBodyEl.style.display = 'none';
+      return;
+    }
     if (roleInfo.recognized && !roleInfo.modeled) {
       calcOptimizerOutcome = null;
       calcOptimizerSelectedTier = null;
@@ -5989,6 +6020,193 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     };
   }
 
+  // --- DWI (single-shot EPI) model, 2026-12-03 ------------------------------
+  // Diffusion doesn't fit the TSE time/SNR model, so it has its own simple one.
+  // Single-shot EPI reads a whole slice in one shot, so time is set by how many
+  // images you ask for, not by the matrix:
+  //   shots = b0 NEX + (each other b-value: NEX x directions)
+  //   time  ~ TR x shots (+ prep). With a console time it's scaled by shots.
+  // SNR is judged on the top-b trace image (the one the radiologist reads):
+  //   voxel area x sqrt(top-b NEX x directions).
+  // Rougher than the TSE model on purpose: every DWI number says "check at console".
+  const DWI_NEX_CAP = 8;
+  function dwiParseList(s) {
+    return String(s || '').split(/[\s,\/;]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+  }
+  // b-values / NEX per b / directions read from the protocol's notes, or a
+  // usual default for the region (marked assumed).
+  function dwiSetupFrom(p) {
+    const text = `${p.notes || ''} ${p.planningNotes || ''} ${p.name || ''}`;
+    let bValues = null;
+    const re = /\bb[- ]?(?:values?|factors?)?\b[^0-9\n]{0,40}?(\d{1,4}(?:\s*[\/,]\s*\d{1,4}){1,5})/gi;
+    let m;
+    while ((m = re.exec(text))) {
+      const list = dwiParseList(m[1]);
+      if (list.length >= 2 && list[0] === 0 && list.every((v, i) => i === 0 || v > list[i - 1]) && list[list.length - 1] <= 3000) { bValues = list; break; }
+    }
+    const assumed = !bValues;
+    if (!bValues) {
+      const where = `${p.region || ''} ${p.subRegion || ''} ${p.name || ''}`;
+      bValues = /pelv|abd|rect|prost|liver|kidney/i.test(where) ? [0, 50, 800] : [0, 1000];
+    }
+    const nsa = Number.isFinite(p.nsa) && p.nsa > 0 ? p.nsa : 1;
+    let nex = null;
+    const nm = /\b(?:NSA|NEX)\s*([\d.]+(?:\s*\/\s*[\d.]+){1,5})/i.exec(text);
+    if (nm) { const l = dwiParseList(nm[1]); if (l.length === bValues.length && l.every(v => v > 0)) nex = l; }
+    // Philips' NSA field applies to every b-value; GE's NEX is per b-value on
+    // the DWI screen (b0 usually 1).
+    if (!nex) nex = bValues.map(b => (p.vendor === 'GE' && b === 0 ? 1 : nsa));
+    const dm = /\b(\d{1,2})\s*(?:diffusion\s*)?directions?\b/i.exec(text);
+    const dirs = dm && [1, 3, 6].includes(Number(dm[1])) ? Number(dm[1]) : 3;
+    return { bValues, nex, dirs, assumed };
+  }
+  function dwiShots(s) {
+    return s.bValues.reduce((sum, b, i) => sum + (b === 0 ? s.nex[i] : s.nex[i] * s.dirs), 0);
+  }
+  function dwiTopNex(s) { return s.nex[s.nex.length - 1]; }
+  function dwiVoxelArea(p) {
+    const ff = p.fovFreq > 0 ? p.fovFreq : 1, fp = p.fovPhase > 0 ? p.fovPhase : ff;
+    return (ff / p.freqMatrix) * (fp / p.phaseMatrix);
+  }
+  function dwiSnr(p, s) { return dwiVoxelArea(p) * Math.sqrt(dwiTopNex(s) * s.dirs); }
+  function dwiSetupText(s) {
+    return `b ${s.bValues.join(' / ')} · NEX ${s.nex.join(' / ')} · ${s.dirs} dir`;
+  }
+  function dwiChanges(a, b) {
+    const out = [];
+    if (a.dirs !== b.dirs) out.push(`directions ${a.dirs} → ${b.dirs}`);
+    b.bValues.forEach((bv, i) => { if (a.nex[i] !== b.nex[i]) out.push(`b${bv} NEX ${a.nex[i]} → ${b.nex[i]}`); });
+    return out;
+  }
+  // p: protocol-like (tr, nsa, freq/phaseMatrix, fov, vendor, scannerModel,
+  // accelType, sense, consoleTimeSec, notes, region). setup: optional override.
+  function optimizeDwi(p, setupIn) {
+    if (!(p && p.tr > 0 && p.freqMatrix > 0 && p.phaseMatrix > 0)) {
+      return { ok: false, reason: 'Fill in TR and matrix to see DWI options.' };
+    }
+    const parsed = dwiSetupFrom(p);
+    const setup = setupIn || parsed;
+    // The console time belongs to the protocol's own setup (parsed), so edits scale from it.
+    const baseShots = dwiShots(parsed);
+    const consoleSec = Number.isFinite(p.consoleTimeSec) && p.consoleTimeSec > 0 ? p.consoleTimeSec : null;
+    // TR-only estimate: shots x TR, plus 2 dummy TRs. Packages unknown, so rough.
+    const timeOf = s => consoleSec ? consoleSec * dwiShots(s) / baseShots : (p.tr / 1000) * (dwiShots(s) + 2);
+    const snr0 = dwiSnr(p, setup);
+    const shots0 = dwiShots(setup);
+    const top = setup.bValues.length - 1;
+    const make = (s, why) => {
+      const changes = dwiChanges(setup, s);
+      if (!changes.length) return null;
+      return { setup: s, shots: dwiShots(s), timeSec: timeOf(s), snrRatio: dwiSnr(p, s) / snr0, changes, why };
+    };
+    const clone = s => ({ bValues: s.bValues.slice(), nex: s.nex.slice(), dirs: s.dirs });
+    // Balanced: b0 and middle b-values to NEX 1 (they're bright; they don't need averaging).
+    const bal = clone(setup);
+    bal.nex = bal.nex.map((n, i) => (i < top ? Math.min(n, 1) : n));
+    // Fastest: balanced + 3 directions for trace + trim top-b NEX by a third (not below 2).
+    const fast = clone(bal);
+    if (fast.dirs > 3) fast.dirs = 3;
+    const tn = dwiTopNex(fast);
+    if (tn > 2) fast.nex[top] = Math.max(2, Math.ceil(tn * 2 / 3));
+    // Quality-first: spend what the balanced trim saves on top-b NEX (same time
+    // or less); if nothing is saved, +1 top-b NEX (time goes up).
+    const qual = clone(bal);
+    const saved = shots0 - dwiShots(bal);
+    const add = saved >= qual.dirs ? Math.floor(saved / qual.dirs) : 1;
+    qual.nex[top] = Math.min(DWI_NEX_CAP, qual.nex[top] + add);
+    const tiers = {
+      fastest: make(fast, 'Single-shot EPI time is just the number of images: b0 + each b-value × directions × NEX. Fewer directions and less averaging = fewer images. 3 directions is all a trace (the image the radiologist reads) needs.'),
+      balanced: make(bal, 'b0 and low b-values are bright, so averaging them adds little. Trimming their NEX saves time without touching the high-b image, which is the noisy one.'),
+      quality: make(qual, saved >= qual.dirs
+        ? 'High b is the weakest signal, so that is where averaging pays. The time saved on b0 / low b goes into more NEX on the top b-value.'
+        : 'High b is the weakest signal, so that is where averaging pays. Nothing to trim on b0 / low b here, so this one adds time.'),
+    };
+    if (tiers.quality && tiers.quality.snrRatio <= 1) tiers.quality = null;
+    const levers = [];
+    const prof = scannerProfileOf(p);
+    const locked = parallelImagingLocked(p);
+    if (p.accelType === 'cs-sense') {
+      levers.push({ kind: 'flag', text: `CS-SENSE on a DWI${p.sense > 3 ? ` at ${p.sense} (over 3)` : ''}: DWI normally uses plain SENSE. Check at console.`, why: 'Compressed sense is built for TSE/3D. EPI diffusion gets its speed-up from SENSE, which shortens the echo train.' });
+    } else if (!locked && !(p.sense > 1)) {
+      levers.push({ kind: 'lever', text: `Turn on ${p.vendor === 'GE' ? 'ASSET' : 'SENSE'} 2 (phase): same time, less warping, shorter TE.`, why: 'In single-shot EPI parallel imaging doesn’t save time. It shortens the echo train, so less stretching at air/bone edges and a shorter TE (more signal).' });
+    } else if (prof && prof.parallelImaging === false) {
+      levers.push({ kind: 'info', text: `${prof.name}: no ASSET on this scanner, so warping is controlled with matrix and FOV only.`, why: 'Without parallel imaging, a smaller phase matrix is the main way to shorten the EPI echo train.' });
+    }
+    // Coarser phase matrix: bigger voxel, shorter echo train, same time.
+    let lower = null;
+    if (prof && prof.matrixSteps) {
+      const steps = prof.matrixSteps.filter(v => v < p.phaseMatrix);
+      lower = steps.length ? steps[steps.length - 1] : null;
+    } else if (p.phaseMatrix >= 80) lower = Math.round(p.phaseMatrix * 0.8 / 2) * 2;
+    if (lower) {
+      const gain = Math.round((p.phaseMatrix / lower - 1) * 100);
+      levers.push({ kind: 'lever', text: `If the high b is noisy: phase matrix ${p.phaseMatrix} → ${lower} (+${gain}% SNR, same time, less warping; a bit softer).`, why: 'Fewer phase lines = bigger voxel (more signal) and a shorter echo train. Time doesn’t change in single-shot EPI.' });
+    } else if (prof && prof.matrixSteps) {
+      levers.push({ kind: 'info', text: `Phase matrix ${p.phaseMatrix} is already the smallest GE step (128).`, why: 'The Excite console only offers matrix in steps of 32, from 128 up.' });
+    }
+    if (setup.bValues.length >= 3) {
+      const mid = setup.bValues.slice(1, -1);
+      const drop = { bValues: [setup.bValues[0], setup.bValues[top]], nex: [setup.nex[0], setup.nex[top]], dirs: setup.dirs };
+      levers.push({ kind: 'info', text: `Dropping b ${mid.join(' / ')} would save about ${formatConsoleTime(timeOf(setup) - timeOf(drop))}, but it changes the ADC. Radiologist’s call.`, why: 'The ADC map is calculated from all the b-values. Removing one changes the numbers the radiologist may measure.' });
+    }
+    return { ok: true, setup, parsed, assumed: !setupIn && parsed.assumed, shots: shots0, timeSec: timeOf(setup), consoleBased: !!consoleSec, tiers, levers };
+  }
+
+  // Panel shown wherever the optimizer would be (Calculator, Library, Quick).
+  // Inputs for b-values / NEX / directions re-run it in place.
+  const dwiPanelStore = new Map();
+  let dwiPanelSeq = 0;
+  function dwiPanelHtml(p, setupIn, keyIn) {
+    const key = keyIn || `dwi${++dwiPanelSeq}`;
+    dwiPanelStore.set(key, p);
+    const out = optimizeDwi(p, setupIn);
+    if (!out.ok) return `<div class="dwi-panel" data-dwi-key="${key}"><div class="dwi-note">${escapeHtml(out.reason)}</div></div>`;
+    const s = out.setup;
+    const t = sec => `≈${formatConsoleTime(sec)}`;
+    const pct = r => { const v = Math.round((r - 1) * 100); return v === 0 ? 'SNR same' : `SNR ${v > 0 ? '+' : ''}${v}%`; };
+    const tierMeta = { fastest: 'Fastest', balanced: 'Balanced', quality: 'Quality-first' };
+    const tiersHtml = Object.entries(out.tiers).map(([k, d]) => d ? `<div class="dwi-tier">
+        <div class="dwi-tier-top"><b>${tierMeta[k]}</b><span>${t(d.timeSec)} (${d.timeSec <= out.timeSec ? '−' : '+'}${formatConsoleTime(Math.abs(out.timeSec - d.timeSec))}) · ${pct(d.snrRatio)}</span></div>
+        <div class="dwi-tier-ch">${escapeHtml(d.changes.join(', '))}</div>
+        <div class="learn-hint">${escapeHtml(d.why)}</div>
+      </div>` : '').join('') || '<div class="dwi-note">Already lean: nothing to trim without changing the b-values.</div>';
+    const leversHtml = out.levers.map(l => `<li class="dwi-${l.kind}">${escapeHtml(l.text)}<div class="learn-hint lh-param">${escapeHtml(l.why)}</div></li>`).join('');
+    return `<div class="dwi-panel" data-dwi-key="${key}">
+      <div class="dwi-head">DWI options <span class="dwi-check">⚠ Rough estimate: check at console</span></div>
+      <div class="dwi-now">Now: ${escapeHtml(dwiSetupText(s))} · ${out.shots} images per slice · ${t(out.timeSec)}${out.consoleBased ? ' (from console time)' : ' (from TR, rough)'}</div>
+      ${out.assumed ? '<div class="dwi-note">b-values / NEX not in this protocol’s notes, so usual values are assumed. Fix them below to match the DWI screen.</div>' : ''}
+      <div class="dwi-setup">
+        <label>b-values<input type="text" inputmode="decimal" data-dwi="b" value="${escapeHtml(s.bValues.join(', '))}"></label>
+        <label>NEX per b<input type="text" inputmode="decimal" data-dwi="nex" value="${escapeHtml(s.nex.join(', '))}"></label>
+        <label>Directions<select data-dwi="dirs">${[1, 3, 6].map(d => `<option value="${d}"${d === s.dirs ? ' selected' : ''}>${d}</option>`).join('')}</select></label>
+      </div>
+      <div class="learn-hint">DWI time = TR × (b0 + each b-value × directions × NEX). The matrix doesn’t change the time in single-shot EPI. DWI is the exception to “NSA 2 or less”: the high b is weak, so it often needs more.</div>
+      ${tiersHtml}
+      ${leversHtml ? `<ul class="dwi-levers">${leversHtml}</ul>` : ''}
+    </div>`;
+  }
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (!el || !el.dataset || !el.dataset.dwi) return;
+    const panel = el.closest('.dwi-panel');
+    if (!panel || !panel.isConnected) return;
+    e.stopPropagation();
+    const p = panel && dwiPanelStore.get(panel.dataset.dwiKey);
+    if (!p) return;
+    const bValues = dwiParseList(panel.querySelector('[data-dwi="b"]').value).filter(v => v >= 0);
+    let nex = dwiParseList(panel.querySelector('[data-dwi="nex"]').value).filter(v => v > 0);
+    const dirs = Number(panel.querySelector('[data-dwi="dirs"]').value) || 3;
+    if (!bValues.length) return;
+    bValues.sort((a, b) => a - b);
+    if (nex.length !== bValues.length) nex = bValues.map((_, i) => nex[Math.min(i, nex.length - 1)] || 1);
+    const wrap = document.createElement('div');
+    wrap.innerHTML = dwiPanelHtml(p, { bValues, nex, dirs }, panel.dataset.dwiKey);
+    panel.replaceWith(wrap.firstElementChild);
+  }, true); // capture: runs first, and the stop keeps the page's own change handlers from re-rendering over it
+  function isDwiRole(roleInfo) {
+    return !!(roleInfo && roleInfo.recognized && roleInfo.keys.length === 1 && roleInfo.keys[0] === 'dwi');
+  }
+
   const BREATH_HOLD_NOTE = 'Abdomen/Pelvis: scan time is limited by breath-hold — the percentages here don’t account for it, so confirm the breath-hold length at the console before trading anything for time.';
 
   function unmodeledText(roleInfo, withLabel = true) {
@@ -5996,6 +6214,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     const lead = roleInfo.role === 'key'
       ? `${withLabel ? roleInfo.label + ' — d' : 'D'}on’t reduce quality on this sequence. `
       : (roleInfo.role === 'supporting' && withLabel ? `${roleInfo.label}. ` : '');
+    if (isDwiRole(roleInfo)) return `${lead}DWI uses its own rougher model (b-values × directions × NEX). Check times at console.`;
     return `${lead}The time/SNR model doesn’t cover ${what}, so no parameter suggestions are generated for it.`;
   }
 
@@ -6077,7 +6296,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
   }
   function roleCategoryOptionsHtml(blankLabel) {
     return `<option value="">${escapeHtml(blankLabel)}</option>` + ROLE_CATEGORIES
-      .map(c => `<option value="${c.key}">${escapeHtml(c.label)}${c.modeled ? '' : ' (no suggestions)'}</option>`).join('');
+      .map(c => `<option value="${c.key}">${escapeHtml(c.label)}${c.modeled ? '' : (c.key === 'dwi' ? ' (rough DWI model)' : ' (no suggestions)')}</option>`).join('');
   }
 
   // ---------------------------------------------------------------------
@@ -9579,6 +9798,11 @@ function renameSpineTags(protocolsArr, examSetsArr) {
 
   document.getElementById('optimizer-run-btn').addEventListener('click', () => {
     const roleInfo = optRoleInfo();
+    if (isDwiRole(roleInfo)) {
+      optimizerErrorEl.innerHTML = dwiPanelHtml(optimizerProtocol);
+      optimizerErrorEl.style.display = 'block';
+      return;
+    }
     if (roleInfo.recognized && !roleInfo.modeled) {
       optimizerErrorEl.textContent = unmodeledText(roleInfo);
       optimizerErrorEl.style.display = 'block';
@@ -10794,7 +11018,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     const text = roleInfo.role
       ? (roleInfo.modeled ? roleInfo.label : `${roleInfo.label} · ${roleInfo.cats[0].group}`)
       : `${roleInfo.categoryText}`;
-    quickEls.role.innerHTML = `<button type="button" class="quick-rolechip${roleInfo.role ? ' role-' + roleInfo.role : ''}" data-action="edit-role" title="Matched as: ${escapeHtml(roleInfo.categoryText)} — tap to change" aria-label="Role and sequence category — tap to change">${escapeHtml(text)}${roleInfo.modeled ? '' : ' · no suggestions'} ✎</button>`;
+    quickEls.role.innerHTML = `<button type="button" class="quick-rolechip${roleInfo.role ? ' role-' + roleInfo.role : ''}" data-action="edit-role" title="Matched as: ${escapeHtml(roleInfo.categoryText)} — tap to change" aria-label="Role and sequence category — tap to change">${escapeHtml(text)}${roleInfo.modeled ? '' : (isDwiRole(roleInfo) ? ' · rough model' : ' · no suggestions')} ✎</button>`;
   }
 
   function renderQuickSeq() {
@@ -11004,6 +11228,13 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     const roleInfo = quickRoleInfo(p, info);
     autoAggressive(quickEls.aggressive, roleInfo);
     const bhHtml = roleInfo.breathHold ? `<div class="quick-bh">⏱ ${escapeHtml(BREATH_HOLD_NOTE)}</div>` : '';
+    if (isDwiRole(roleInfo)) {
+      const w = quick.work || {};
+      const p2 = { ...p, tr: w.tr || p.tr, nsa: w.nsa || p.nsa, sense: w.sense || p.sense, freqMatrix: w.freq || p.freqMatrix, phaseMatrix: w.phase || p.phaseMatrix };
+      if (p2.tr !== p.tr || p2.nsa !== p.nsa) p2.consoleTimeSec = null;
+      quickEls.results.innerHTML = dwiPanelHtml(p2) + bhHtml;
+      return;
+    }
     if (roleInfo.recognized && !roleInfo.modeled) {
       quickEls.results.innerHTML = `<div class="quick-unmodeled${roleInfo.role ? ' role-' + roleInfo.role : ''}">${escapeHtml(unmodeledText(roleInfo))}</div>${bhHtml}`;
       return;
@@ -11820,7 +12051,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     const inds = EXAM_INDICATIONS.filter(i => i.region === rolesState.region);
     document.getElementById('roles-table').innerHTML =
       `<thead><tr><th>Sequence category</th>${inds.map(i => `<th>${escapeHtml(i.label)}</th>`).join('')}</tr></thead><tbody>`
-      + ROLE_CATEGORIES.map(c => `<tr><td>${escapeHtml(c.label)}${c.modeled ? '' : '<span class="no-model">no suggestions — model doesn’t cover it</span>'}</td>`
+      + ROLE_CATEGORIES.map(c => `<tr><td>${escapeHtml(c.label)}${c.modeled ? '' : (c.key === 'dwi' ? '<span class="no-model">own rough DWI model: check at console</span>' : '<span class="no-model">no suggestions — model doesn’t cover it</span>')}</td>`
         + inds.map(i => {
           const key = isKeyRow(i.key, c.key);
           return `<td><button type="button" class="role-cell${key ? ' key' : ''}" data-ind="${i.key}" data-cat="${c.key}" aria-pressed="${key}">${key ? 'Key' : 'Supporting'}</button></td>`;
