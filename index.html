@@ -511,6 +511,7 @@
     font-weight: 600;
   }
   .subregion-tabs { margin: -6px 0 14px; }
+  .metal-tabs { margin: -8px 0 14px; padding-left: 10px; border-left: 3px solid var(--warn-border, #d29922); }
 
   .lib-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .lib-search {
@@ -2019,6 +2020,7 @@
     </div>
 
     <div class="tabs-row subregion-tabs" id="subregion-tabs" style="display:none"></div>
+    <div class="tabs-row subregion-tabs metal-tabs" id="metal-tabs" style="display:none" aria-label="Metal spine level"></div>
 
     <div class="lib-actions" style="margin-bottom: 14px;">
       <button type="button" class="btn-secondary" id="export-btn">Export backup</button>
@@ -5067,7 +5069,23 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     const subs = subregionsFor(region);
     if (!subs.length) return [];
     const general = region === 'Brain' || (protocols.some(p => p.region === region && !p.subRegion));
-    return ['All', ...(general ? ['General'] : []), ...subs];
+    const metal = region === 'Spine' || protocols.some(p => p.region === region && isMetalProtocol(p));
+    return ['All', ...(general ? ['General'] : []), ...subs, ...(metal ? ['Metal'] : [])];
+  }
+  // "Metal" tab (2026-12-03, Otis): in every region, METAL sequences live under
+  // their own tab with one level per body part inside it (Spine: CSP / TSP / LSP),
+  // and stay out of the regular sub-tabs. Only the Library view changes; the saved
+  // sub-region (C-spine, Knee...) stays, so exams are unaffected.
+  const isMetalProtocol = p => /(^|[\s(])METAL(?=[\s)]|$)/.test(String(p && p.name || ''));
+  const SPINE_METAL_LEVELS = [['CSP', 'C-spine'], ['TSP', 'T-spine'], ['LSP', 'L-spine']];
+  function metalLevelsFor(region) {
+    const used = new Set(protocols.filter(p => p.region === region && isMetalProtocol(p)).map(p => p.subRegion || ''));
+    let levels = subregionsFor(region).filter(sr => used.has(sr)).map(sr => [sr, sr]);
+    if (region === 'Spine') {
+      const spine = SPINE_METAL_LEVELS.map(x => x[1]);
+      levels = SPINE_METAL_LEVELS.concat(levels.filter(l => !spine.includes(l[1])));
+    }
+    return [['All', ''], ...levels];
   }
   // Name suffixes the St. Anne's sets use, for records saved before they carried a sub-region.
   const SUFFIX_SUBREGIONS = [
@@ -6110,7 +6128,9 @@ function renameSpineTags(protocolsArr, examSetsArr) {
   // ---------------------------------------------------------------------
   // Protocol library: filter state + tabs
   // ---------------------------------------------------------------------
-  const libState = { region: 'All', subRegion: 'All', search: '', scanner: '', facility: '' };
+  const libState = { region: 'All', subRegion: 'All', metalLevel: 'All', search: '', scanner: '', facility: '' };
+  const metalTabsEl = document.getElementById('metal-tabs');
+  const metalMode = () => libState.region !== 'All' && libState.subRegion === 'Metal';
 
   const regionTabsEl = document.getElementById('region-tabs');
   const subregionTabsEl = document.getElementById('subregion-tabs');
@@ -6154,10 +6174,23 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     subregionTabsEl.style.display = subTabs.length ? 'flex' : 'none';
     if (subTabs.length) {
       subregionTabsEl.innerHTML = subTabs.map(sr =>
-        `<button type="button" data-subregion="${escapeHtml(sr)}" class="${sr === libState.subRegion ? 'active' : ''}">${escapeHtml(sr)}</button>`
+        `<button type="button" data-subregion="${escapeHtml(sr)}" class="${sr === libState.subRegion ? 'active' : ''}">${escapeHtml(sr === 'Metal' ? '🔩 Metal' : sr)}</button>`
+      ).join('');
+    }
+    metalTabsEl.style.display = metalMode() ? 'flex' : 'none';
+    if (metalMode()) {
+      metalTabsEl.innerHTML = metalLevelsFor(libState.region).map(([label]) =>
+        `<button type="button" data-metal="${label}" class="${label === libState.metalLevel ? 'active' : ''}">${label}</button>`
       ).join('');
     }
   }
+  metalTabsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-metal]');
+    if (!btn) return;
+    libState.metalLevel = btn.dataset.metal;
+    renderRegionTabs();
+    renderProtocolGrid();
+  });
 
   regionTabsEl.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-region]');
@@ -6172,6 +6205,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     const btn = e.target.closest('button[data-subregion]');
     if (!btn) return;
     libState.subRegion = btn.dataset.subregion;
+    libState.metalLevel = 'All';
     renderRegionTabs();
     renderProtocolGrid();
   });
@@ -6185,8 +6219,15 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     return orderedProtocols().filter(p => {
       if (libState.region !== 'All' && p.region !== libState.region) return false;
       if (!(opts && opts.ignoreSubRegion) && subregionTabsFor(libState.region).length && libState.subRegion !== 'All') {
-        const want = libState.subRegion === 'General' ? '' : libState.subRegion;
-        if ((p.subRegion || '') !== want) return false;
+        if (metalMode()) {
+          if (!isMetalProtocol(p)) return false;
+          const lvl = metalLevelsFor(libState.region).find(([label]) => label === libState.metalLevel);
+          if (lvl && lvl[1] && (p.subRegion || '') !== lvl[1]) return false;
+        } else {
+          const want = libState.subRegion === 'General' ? '' : libState.subRegion;
+          if ((p.subRegion || '') !== want) return false;
+          if (isMetalProtocol(p)) return false;
+        }
       }
       if (libState.scanner && scannerLabel(p) !== libState.scanner) return false;
       if (libState.facility && p.facility !== libState.facility) return false;
@@ -6855,12 +6896,13 @@ function renameSpineTags(protocolsArr, examSetsArr) {
       compliancePanelEl.innerHTML = '';
       return;
     }
-    if (region === 'Spine' && subRegion === 'All') {
+    if (region === 'Spine' && (subRegion === 'All' || (subRegion === 'Metal' && libState.metalLevel === 'All'))) {
       compliancePanelEl.innerHTML = `<div class="compliance-panel-inner muted">Select a specific spine sub-region (C-spine / T-spine / L-spine) to see ACR compliance.</div>`;
       return;
     }
 
-    const effectiveSubRegion = region === 'Spine' ? subRegion : '';
+    const metalLvl = metalLevelsFor('Spine').find(([label]) => label === libState.metalLevel);
+    const effectiveSubRegion = region === 'Spine' ? (subRegion === 'Metal' ? (metalLvl ? metalLvl[1] : '') : subRegion) : '';
     const label = region + (effectiveSubRegion ? ' · ' + effectiveSubRegion : '');
     const ref = findAcrReference(region, effectiveSubRegion);
 
