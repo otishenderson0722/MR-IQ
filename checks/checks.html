@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MR IQ checks</title>
+<style>
+  :root { --bg:#fff; --fg:#111; --muted:#555; --pass:#0a7a2f; --fail:#c00; --card:#f4f4f4; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111; --fg:#eee; --muted:#aaa; --pass:#4cd27a; --fail:#ff5a5a; --card:#1e1e1e; } }
+  body { background:var(--bg); color:var(--fg); font:16px/1.4 -apple-system, system-ui, sans-serif; margin:0; padding:16px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  #summary { font-size:20px; font-weight:800; margin:12px 0; }
+  .check { background:var(--card); border-radius:10px; padding:12px; margin:10px 0; border-left:8px solid var(--muted); }
+  .check.pass { border-left-color:var(--pass); }
+  .check.fail { border-left-color:var(--fail); }
+  .verdict { font-weight:800; font-size:18px; }
+  .pass .verdict { color:var(--pass); }
+  .fail .verdict { color:var(--fail); }
+  .detail { color:var(--muted); font-size:14px; margin-top:6px; white-space:pre-wrap; word-break:break-word; }
+  iframe { display:none; }
+</style>
+</head>
+<body>
+<h1>MR IQ automatic checks</h1>
+<div class="detail">Tests the app in this folder (index.html). It uses a private copy of browser storage, so your saved protocols are never touched.</div>
+<div id="summary">Running…</div>
+<div id="results"></div>
+<iframe id="app"></iframe>
+<script>
+// ------------------------------------------------------------------------
+// How this works: load ../index.html as text, add one line at the end of
+// the app's script that hands the app's own functions to this page, and run
+// it in a hidden frame with an in-memory storage (so real data is safe).
+// Then each check calls the app's real code. Results also go to
+// window.__checkResults for the command-line runner (run-checks.mjs).
+// ------------------------------------------------------------------------
+const EXPORTS = 'computeProtocolHealth, quickSequenceInfo, resolveSequenceRole, quickEffectiveType, findTrRange, trRangeStatus, setNsaHint, isValid, optimizeProtocolTiers, paramsFromProtocol, resolveExamMembers';
+const HOOK = `\n  window.__mriqTest = { ${EXPORTS}, getNsaExceptions: () => nsaExceptions };\n`;
+const STORAGE_STUB = `<script>(function(){var d={};var s={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null;},setItem:function(k,v){d[k]=String(v);},removeItem:function(k){delete d[k];},clear:function(){d={};},key:function(i){return Object.keys(d)[i]||null;},get length(){return Object.keys(d).length;}};Object.defineProperty(window,'localStorage',{value:s,configurable:true});window.__storageIsStub=(window.localStorage===s);})();<\/script>`;
+
+const results = [];
+function record(num, title, pass, detail) { results.push({ num, title, pass, detail }); }
+
+async function loadApp() {
+  const html = await (await fetch('../index.html', { cache: 'no-store' })).text();
+  const marker = '\n  render();\n})();\n<\/script>';
+  const at = html.lastIndexOf(marker);
+  if (at < 0) throw new Error('Could not find the end of the app script in index.html, so the checks cannot hook in.');
+  const hooked = html.slice(0, at) + '\n  render();' + HOOK + '})();\n<\/script>' + html.slice(at + marker.length);
+  const withStub = hooked.replace(/<head([^>]*)>/i, m => m + STORAGE_STUB);
+  const frame = document.getElementById('app');
+  await new Promise((resolve, reject) => {
+    frame.onload = resolve;
+    frame.onerror = reject;
+    frame.srcdoc = withStub;
+  });
+  const w = frame.contentWindow;
+  if (!w.__storageIsStub) throw new Error('Could not protect browser storage, so the checks stopped (to keep your saved data safe).');
+  if (!w.__mriqTest) throw new Error('The app loaded but its functions could not be reached (the app script may have an error).');
+  return w;
+}
+
+function healthFlags(T, p) {
+  const h = T.computeProtocolHealth(p);
+  return h ? h.bullets.filter(b => b.type === 'flag').map(b => b.text) : [];
+}
+function quickType(T, p) {
+  const info = T.quickSequenceInfo(p);
+  const role = T.resolveSequenceRole({ indicationKey: '', name: p.name, sequenceType: info.type, categoryKey: p.roleCategory });
+  return T.quickEffectiveType(info, role).type;
+}
+const knee = (name, tr, extra = {}) => ({
+  name, tr, nsa: 1, sense: 2, accelType: 'sense', freqMatrix: 320, phaseMatrix: 256, etl: 10, slices: 24,
+  region: 'Lower extremity', vendor: 'Philips', ...extra,
+});
+
+function check1(w) {
+  const T = w.__mriqTest;
+  const problems = [];
+  const variants = [
+    { label: 'saved as "STIR TSE"', extra: { sequenceType: 'STIR TSE' } },
+    { label: 'no sequence type saved', extra: {} },
+  ];
+  for (const tr of [3000, 4000, 5500]) {
+    for (const v of variants) {
+      const p = knee('COR PD IR MARS KNEE HW', tr, v.extra);
+      const lib = healthFlags(T, p).filter(t => /outside/i.test(t));
+      if (lib.length) problems.push(`Library, TR ${tr} (${v.label}): shows "${lib[0]}"`);
+      const type = quickType(T, p);
+      const st = T.trRangeStatus(tr, type ? T.findTrRange(type) : null);
+      if (st && st.cls === 'outside') problems.push(`Quick tab, TR ${tr} (${v.label}): treats it as ${type} and would warn "${st.text}"`);
+    }
+  }
+  record(1, 'PD IR with TR 3000–5500 shows no range warning', problems.length === 0,
+    problems.length ? 'Expected: no warning. Saw:\n' + problems.join('\n') : 'Tried TR 3000, 4000, 5500 on "COR PD IR MARS KNEE HW" in Library and Quick: no warning.');
+}
+
+function check2(w) {
+  const T = w.__mriqTest;
+  const p = knee('COR PD KNEE', 3000, {});
+  const lib = healthFlags(T, p).filter(t => /outside/i.test(t));
+  const type = quickType(T, p);
+  const st = T.trRangeStatus(3000, type ? T.findTrRange(type) : null);
+  const quickWarns = st && st.cls === 'outside';
+  const pass = lib.length > 0 && quickWarns;
+  record(2, 'Plain PD with TR 3000 shows a range warning', pass,
+    `Expected: a warning in Library and Quick. Saw: Library ${lib.length ? `"${lib[0]}"` : 'NO warning'}; Quick ${quickWarns ? `"${st.text}"` : `NO warning (type read as "${type || 'none'}")`}.`);
+}
+
+function check3(w) {
+  const T = w.__mriqTest;
+  const el = w.document.createElement('div');
+  const base = { tr: 3000, sense: 2, accelType: 'sense', freqMatrix: 256, phaseMatrix: 256 };
+  const problems = [];
+  for (const v of [0.5, 0.75, 1.0, 1.5]) {
+    T.setNsaHint(el, String(v));
+    if (el.classList.contains('error')) problems.push(`NSA ${v} was shown as an error ("${el.textContent}")`);
+    if (!T.isValid({ ...base, nsa: v })) problems.push(`NSA ${v} was not accepted by the calculator`);
+  }
+  for (const v of [0, -1]) {
+    T.setNsaHint(el, String(v));
+    if (!el.classList.contains('error')) problems.push(`NSA ${v} was NOT shown as an error`);
+    if (T.isValid({ ...base, nsa: v })) problems.push(`NSA ${v} was accepted by the calculator`);
+  }
+  // The real Calculator screen: type each value into the NSA box and see
+  // whether it still gives an answer or says the values are invalid.
+  const box = w.document.getElementById('cur-nsa');
+  if (box) {
+    const old = box.value;
+    for (const v of ['0.5', '0.75', '1.0', '1.5', '0', '-1']) {
+      box.value = v;
+      box.dispatchEvent(new w.Event('input', { bubbles: true }));
+      const blocked = /Enter valid positive values/i.test((w.document.getElementById('time-sub') || {}).textContent || '');
+      const shouldWork = parseFloat(v) > 0;
+      if (shouldWork && blocked) problems.push(`Calculator screen: NSA ${v} was blocked`);
+      if (!shouldWork && !blocked) problems.push(`Calculator screen: NSA ${v} was NOT rejected`);
+    }
+    box.value = old;
+    box.dispatchEvent(new w.Event('input', { bubbles: true }));
+  }
+  record(3, 'NSA 0.5 / 0.75 / 1.0 / 1.5 accepted; 0 and negative rejected', problems.length === 0,
+    problems.length ? 'Saw:\n' + problems.join('\n') : 'All four fractional values accepted, 0 and −1 rejected.');
+}
+
+function timeShown(w, cur, prop) {
+  const r = w.compareProtocols(cur, prop);
+  return r.time.comparable ? { kind: 'number', ms: r.time.proposedMs, curMs: r.time.currentMs } : { kind: 'verify' };
+}
+
+function check4(w) {
+  const base = { tr: 3000, nsa: 1, sense: 2, accelType: 'sense', freqMatrix: 256, phaseMatrix: 256, oversamplingPercent: 0, vendor: 'Philips' };
+  const t10 = w.acquisitionTimeMs({ ...base, etl: 10 });
+  const t20 = w.acquisitionTimeMs({ ...base, etl: 20 });
+  const withConsole = timeShown(w, { ...base, etl: 10, consoleTimeSec: 120 }, { ...base, etl: 20 });
+  const sameNumber = withConsole.kind === 'number' && Math.abs(withConsole.ms - withConsole.curMs) < 1;
+  const pass = Math.abs(t10 - t20) > 1 && !sameNumber;
+  record(4, 'Scan time changes when the TSE factor changes', pass,
+    `TSE 10 → ${(t10 / 1000).toFixed(1)} s, TSE 20 → ${(t20 / 1000).toFixed(1)} s. With a console time entered: ${withConsole.kind === 'verify' ? 'app says "Verify at console" (no old number kept)' : `shows ${(withConsole.ms / 1000).toFixed(0)} s`}.`);
+}
+
+function check5(w) {
+  const base = { tr: 3000, nsa: 1, sense: 2, accelType: 'sense', freqMatrix: 256, phaseMatrix: 256, oversamplingPercent: 0, etl: 10, vendor: 'Philips' };
+  const plain = timeShown(w, { ...base, slices: 20 }, { ...base, slices: 40 });
+  const anchored = timeShown(w, { ...base, slices: 20, consoleTimeSec: 120 }, { ...base, slices: 40 });
+  const ge = timeShown(w, { ...base, vendor: 'GE', slices: 20, acqs: 1 }, { ...base, vendor: 'GE', slices: 40, acqs: 2 });
+  const same = s => s.kind === 'number' && Math.abs(s.ms - s.curMs) < 1;
+  const pass = !same(plain) && !same(anchored) && !same(ge);
+  const say = s => s.kind === 'verify' ? '"Verify at console"' : (same(s) ? `SAME time (${(s.ms / 1000).toFixed(0)} s)` : `${(s.curMs / 1000).toFixed(0)} s → ${(s.ms / 1000).toFixed(0)} s`);
+  record(5, 'Scan time changes when the slice count changes', pass,
+    `20 → 40 slices. Philips, no console time: ${say(plain)}. Philips with console time: ${say(anchored)}. GE (Acqs 1 → 2): ${say(ge)}.\n` +
+    'Note: for Philips the app does not guess a new number (it cannot know the packages); it shows "Verify at console" instead of the old time. That follows your rule "the console is the authority."');
+}
+
+async function check6(w) {
+  const T = w.__mriqTest;
+  let protocols = [];
+  try {
+    const data = await (await fetch('protocols.json', { cache: 'no-store' })).json();
+    protocols = Array.isArray(data) ? data : (data.protocols || []);
+  } catch (e) { /* fall back below */ }
+  if (!protocols.length) {
+    protocols = [knee('SAG T1 TEST', 550, { nsa: 2 }), knee('AX T2 TEST', 4000, { nsa: 2 }), knee('COR STIR TEST', 4000, { nsa: 1 }), knee('COR PD TEST', 2500, { nsa: 1 })];
+  }
+  const priorities = ['', 'cord-nerve', 'marrow-alignment', 'enhancement-pathology', 'broad-survey'];
+  const roles = ['', 'key', 'supporting'];
+  const exceptions = T.getNsaExceptions();
+  let runs = 0, changed = 0;
+  const bad = [];
+  for (const p of protocols) {
+    if (![p.tr, p.nsa, p.freqMatrix, p.phaseMatrix].every(Number.isFinite)) continue;
+    const type = quickType(T, p);
+    if (!type) continue;
+    const start = { ...T.paramsFromProtocol(p), consoleTimeSec: p.consoleTimeSec };
+    if (!T.isValid(start)) continue;
+    for (const priority of priorities) {
+      for (const role of roles) {
+        const out = T.optimizeProtocolTiers(start, { sequenceType: type, priority, gFactorK: 0.3, examLabel: [p.name, p.region, p.subRegion].filter(Boolean).join(' '), exceptions, aggressive: false, role, foldOver: null });
+        runs++;
+        const q = out.ok && out.tiers.quality;
+        if (!q) continue;
+        const c = q.candidate;
+        const moved = ['tr', 'nsa', 'sense', 'freqMatrix', 'phaseMatrix', 'oversamplingPercent'].some(k => (c[k] || 0) !== (start[k] || 0));
+        if (!moved) continue;
+        changed++;
+        if (q.result.snr.comparable && q.result.snr.ratio < 1 - 1e-9) {
+          bad.push(`${p.name} (${priority || 'no priority'}${role ? ', ' + role : ''}): SNR ${(q.result.snr.ratio * 100).toFixed(0)}% — NSA ${start.nsa}→${c.nsa}, ${start.accelType === 'cs-sense' ? 'CS' : 'SENSE'} ${start.sense}→${c.sense}, TR ${start.tr}→${c.tr}, matrix ${start.freqMatrix}×${start.phaseMatrix}→${c.freqMatrix}×${c.phaseMatrix}`);
+        }
+      }
+    }
+  }
+  const uniqueNames = new Set(bad.map(b => b.split(' (')[0]));
+  record(6, 'Quality-first never lowers SNR', bad.length === 0,
+    `Tried ${protocols.length} protocols × 5 priorities × 3 roles (${runs} runs); Quality-first changed something in ${changed}.` +
+    (bad.length ? `\nLowered SNR in ${bad.length} runs (${uniqueNames.size} protocols). First ones:\n` + bad.slice(0, 8).join('\n') : ' SNR never went down.'));
+}
+
+function check7(w) {
+  const T = w.__mriqTest;
+  const problems = [];
+  const brain = (name, tr, seq) => ({ name, tr, nsa: 1, sense: 1, accelType: 'none', freqMatrix: 320, phaseMatrix: 224, etl: 9, slices: 24, region: 'Brain', vendor: 'GE', sequenceType: seq });
+  const ok = [brain('SAG T1 FLAIR GE', 2625, 'T1 FLAIR (FSE-IR)'), brain('AX T2 FLAIR GE', 8000, 'T2 FLAIR (FSE-IR)'), brain('Ax Flair', 10000, '')];
+  const bad = [brain('AX T2 FLAIR GE', 4000, 'T2 FLAIR (FSE-IR)'), brain('SAG T1 FLAIR GE', 600, 'T1 FLAIR (FSE-IR)')];
+  for (const p of ok) {
+    const lib = healthFlags(T, p).filter(t => /outside/i.test(t));
+    if (lib.length) problems.push(`${p.name} TR ${p.tr}: Library shows "${lib[0]}"`);
+    const type = quickType(T, p);
+    const st = T.trRangeStatus(p.tr, type ? T.findTrRange(type) : null);
+    if (st && st.cls === 'outside') problems.push(`${p.name} TR ${p.tr}: Quick reads it as ${type} and warns`);
+  }
+  for (const p of bad) {
+    const lib = healthFlags(T, p).filter(t => /outside/i.test(t));
+    if (!lib.length) problems.push(`${p.name} TR ${p.tr}: expected a warning, Library shows none`);
+  }
+  record(7, 'FLAIRs use their own TR range (T1 FLAIR 1800-3000, T2 FLAIR 6000-11000)', problems.length === 0,
+    problems.length ? problems.join('\n') : 'T1 FLAIR 2625, T2 FLAIR 8000 and 10000: no warning. T2 FLAIR 4000 and T1 FLAIR 600: warning shown.');
+}
+
+function check8(w) {
+  const T = w.__mriqTest;
+  const problems = [];
+  const brain = (name, tr, seq) => ({ name, tr, nsa: 1, sense: 1, accelType: 'none', freqMatrix: 200, phaseMatrix: 143, etl: null, slices: 38, region: 'Brain', vendor: 'Philips', sequenceType: seq });
+  // Gradient echo T1s (2D) use the T1 GRE range, not the spin echo T1 range.
+  const ok = [brain('Cor T1 3mm', 600, 'T1 FFE'), brain('IN/OUT PHASE FPELV', 450, 'T1 FFE dual echo (in/out phase)'),
+    // Other gradient echo (T2*, 3D) is not held to a spin echo range at all.
+    brain('Ax T2 GRE', 736, ''), brain('AX T2 GRE HW', 600, 'T2* FFE'), brain('PRE AX THRIVE FPELV', 4.3, '3D T1 THRIVE (FFE TFE, SPAIR)')];
+  for (const p of ok) {
+    const lib = healthFlags(T, p).filter(t => /outside/i.test(t));
+    if (lib.length) problems.push(`${p.name} TR ${p.tr}: Library shows "${lib[0]}"`);
+    const type = quickType(T, p);
+    const st = T.trRangeStatus(p.tr, type ? T.findTrRange(type) : null);
+    if (st && st.cls === 'outside') problems.push(`${p.name} TR ${p.tr}: Quick reads it as ${type} and warns "${st.text}"`);
+  }
+  // Spin echo T1 is still checked against the T1 range.
+  const se = brain('Ax T1', 288, 'T1 TSE');
+  if (!healthFlags(T, se).some(t => /outside/i.test(t))) problems.push('Spin echo "Ax T1" TR 288: expected a T1 range warning, saw none');
+  for (const tr of [288, 900]) {
+    const gre = brain('Cor T1 3mm', tr, 'T1 FFE');
+    const f = healthFlags(T, gre).filter(t => /outside/i.test(t));
+    if (!f.length) problems.push(`Gradient echo "Cor T1 3mm" TR ${tr}: expected a T1 GRE range warning, saw none`);
+    else if (!/T1 GRE/.test(f[0])) problems.push(`Gradient echo "Cor T1 3mm" TR ${tr}: warned against the wrong range: "${f[0]}"`);
+  }
+  record(8, 'Gradient echo T1s use the T1 GRE range (400-800); T2*/3D GRE get no spin echo TR warning', problems.length === 0,
+    problems.length ? problems.join('\n') : 'GRE T1 600 and 450, Ax T2 GRE 736, T2* 600, THRIVE 4.3: no warning. Spin echo T1 288 and GRE T1 288 and 900: T1 GRE warning shown.');
+}
+
+async function check9(w) {
+  const T = w.__mriqTest;
+  const data = await (await fetch('protocols.json', { cache: 'no-store' })).json();
+  const problems = [];
+  // Real-life mix: Otis's old backup copies (scanner "Philips Ingenia") may also be present.
+  for (const name of ['Seizure brain', 'MS brain']) {
+    const set = data.examSets.find(e => e.name === name);
+    if (!set) { problems.push(`${name}: exam set missing from the import file`); continue; }
+    const members = T.resolveExamMembers({ ...set, protocolIds: set.protocolIds || [] }, data.protocols);
+    members.forEach(m => {
+      if (!m.protocol) problems.push(`${name}: "${m.name}" not found`);
+      else if (m.protocol.region !== 'Brain') problems.push(`${name}: "${m.name}" matched "${m.protocol.name}" in ${m.protocol.region}`);
+    });
+  }
+  record(9, 'Seizure brain and MS brain find all their brain protocols', problems.length === 0,
+    problems.length ? problems.join('\n') : 'Every member of Seizure brain (8) and MS brain (7) resolves to a Brain protocol.');
+}
+
+function show() {
+  const passed = results.filter(r => r.pass).length;
+  document.getElementById('summary').textContent = `${passed} of ${results.length} checks passed`;
+  document.getElementById('results').innerHTML = results.map(r => `
+    <div class="check ${r.pass ? 'pass' : 'fail'}">
+      <div class="verdict">${r.pass ? '✅ PASS' : '❌ FAIL'} · Check ${r.num}</div>
+      <div>${r.title}</div>
+      <div class="detail"></div>
+    </div>`).join('');
+  document.querySelectorAll('.check .detail').forEach((el, i) => { el.textContent = results[i].detail; });
+}
+
+(async () => {
+  try {
+    const w = await loadApp();
+    for (const fn of [check1, check2, check3, check4, check5, check7, check8]) {
+      try { fn(w); } catch (e) { record(fn.name.replace('check', ''), fn.name, false, 'The check itself crashed: ' + e.message); }
+    }
+    try { await check9(w); } catch (e) { record(9, 'Seizure/MS brain exams', false, 'The check itself crashed: ' + e.message); }
+    try { await check6(w); } catch (e) { record(6, 'Quality-first never lowers SNR', false, 'The check itself crashed: ' + e.message); }
+  } catch (e) {
+    record(0, 'Load the app', false, e.message);
+  }
+  show();
+  window.__checkResults = results;
+})();
+</script>
+</body>
+</html>

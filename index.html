@@ -236,6 +236,32 @@
     .view-nav button { flex: 0 0 auto; }
   }
 
+  /* Learn mode (2026-12-02): extra teaching for students and new techs.
+     Off = hidden, so the app stays fast at the scanner. Anything with
+     class learn-hint or learn-only shows only while body has .learn-on. */
+  body:not(.learn-on) .learn-hint,
+  body:not(.learn-on) .learn-only { display: none !important; }
+  .view-nav .learn-toggle {
+    position: sticky; left: 0; z-index: 2; flex: 0 0 auto;
+    align-self: center; margin: 0 4px 4px 0; padding: 6px 12px;
+    min-height: 36px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--panel-2);
+    color: var(--text-dim); font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    box-shadow: 6px 0 8px -4px var(--bg, #0f1720);
+  }
+  .view-nav .learn-toggle[aria-pressed="true"] {
+    background: rgba(63, 185, 80, 0.18); border-color: var(--good); color: var(--good);
+  }
+  body.quick-active .view-nav .learn-toggle { padding: 4px 10px; min-height: 32px; }
+  .learn-card {
+    background: rgba(79, 168, 224, 0.10); border: 1px solid var(--accent);
+    border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.9rem; line-height: 1.4;
+  }
+  .learn-card h3 { margin: 0 0 6px; font-size: 0.95rem; color: var(--accent); }
+  .learn-card ol, .learn-card ul { margin: 0; padding-left: 20px; }
+  .learn-card li { margin-bottom: 4px; }
+  .learn-card .learn-foot { margin-top: 6px; color: var(--text-dim); font-size: 0.82rem; }
+
   /* Quick tab — phone-first, one-handed. The page header and the global
      vendor rows are hidden while it's active to keep everything on one screen. */
   body.quick-active { padding: 6px 8px; }
@@ -1288,7 +1314,8 @@
     .optimizer-tier-card { min-width: 0; }
     .optimizer-tier-card .tier-metrics { flex-wrap: wrap; }
     .tr-range-row input[type=text] { min-width: 0; }
-    .tr-range-row input[type=number] { width: 64px; }
+    .tr-range-row input[type=number] { width: 62px; padding: 6px 4px; -moz-appearance: textfield; }
+    .tr-range-row input[type=number]::-webkit-inner-spin-button, .tr-range-row input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     .field { flex-wrap: wrap; }
     .field > * { min-width: 0; max-width: 100%; }
     .optimizer-compare { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); }
@@ -1353,6 +1380,91 @@
   .cc-dot.on { background: var(--accent); width: 20px; border-radius: 4px; }
   .cc-hint { text-align: center; color: var(--text-dim); font-size: 0.85rem; margin-top: 6px; }
   .cs-refused-banner.show { background: rgba(240, 103, 79, 0.18); border-color: var(--bad); color: #ffd2c9; }
+  /* ---- Plain explanations ("why" lines) for flags and parameters ----
+     Every element here has class "learn-hint", so Learn mode can show or
+     hide all of them with one CSS rule. The flag itself stays big and bold;
+     the "why" line sits under it in normal weight. */
+  .learn-hint {
+    display: block;
+    margin: 6px 0 0;
+    padding: 4px 0 4px 10px;
+    border-left: 3px solid currentColor;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  .learn-hint::before { content: '💡 Why: '; font-weight: 700; }
+  .learn-hint.lh-after { margin: 4px 0 8px; color: var(--warn-text); border-left-color: var(--warn-border); }
+  .learn-hint.lh-param { margin: 4px 0 0; color: var(--text-dim); border-left-color: var(--border); font-size: 0.85rem; }
+  .learn-hint.lh-param::before { content: '💡 '; }
+  .qr-row > .learn-hint { margin: 0 12px 12px; }
+
+  /* First Day tab — a checklist for your first shift at a new site or scanner.
+     Phone-first: everything stacks, tap targets are 44px, nothing scrolls sideways. */
+  /* Like Quick: hide the page header and the global vendor rows on this tab (it has its own vendor pick). */
+  body.newsite-active { padding: 8px 10px; }
+  body.newsite-active header.header-row,
+  body.newsite-active .wrap > .settings-row { display: none !important; }
+  .ns-screen { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .ns-screen > * { min-width: 0; }
+  .ns-head h2 { margin-bottom: 4px; }
+  .ns-picks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+  .ns-picks label { display: block; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 3px; }
+  .ns-picks select {
+    width: 100%; min-width: 0; min-height: 40px; font-size: 16px;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 2px 8px;
+    text-overflow: ellipsis;
+  }
+  .ns-picks .ns-vendor { grid-column: 1 / -1; }
+  .ns-progress { margin-top: 12px; }
+  .ns-progress-text { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+  .ns-bar { height: 10px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .ns-bar > span { display: block; height: 100%; background: var(--good); width: 0; transition: width 0.2s; }
+  .ns-empty { color: var(--text-dim); font-size: 0.92rem; padding: 6px 2px; }
+  .ns-sec { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .ns-sec > summary {
+    list-style: none; cursor: pointer; padding: 12px 14px; min-height: 48px;
+    display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem;
+  }
+  .ns-sec > summary::-webkit-details-marker { display: none; }
+  .ns-sec > summary::before { content: '▸'; color: var(--text-dim); flex: 0 0 auto; }
+  .ns-sec[open] > summary::before { content: '▾'; }
+  .ns-sec-title { flex: 1 1 auto; min-width: 0; }
+  .ns-sec-count { flex: 0 0 auto; font-size: 0.82rem; color: var(--text-dim); font-weight: 600; }
+  .ns-sec.done .ns-sec-count { color: var(--good); }
+  .ns-items { border-top: 1px solid var(--border); }
+  .ns-item { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .ns-item:last-child { border-bottom: none; }
+  .ns-row { display: flex; gap: 12px; align-items: flex-start; }
+  .ns-row input[type="checkbox"] { width: 24px; height: 24px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--good); cursor: pointer; }
+  .ns-body { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .ns-text { font-size: 0.95rem; line-height: 1.35; cursor: pointer; display: block; }
+  .ns-item.checked .ns-text { color: var(--text-dim); }
+  .ns-why { font-size: 0.8rem; color: var(--text-dim); margin-top: 3px; line-height: 1.35; }
+  .ns-hint {
+    font-size: 0.82rem; line-height: 1.4; margin-top: 6px; padding: 6px 9px;
+    border-left: 3px solid var(--accent); background: rgba(79, 168, 224, 0.10); border-radius: 0 6px 6px 0;
+  }
+  .ns-hint b { color: var(--accent); }
+  .ns-tools { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .ns-link {
+    background: none; border: none; color: var(--accent); font-size: 0.82rem; padding: 4px 0; min-height: 30px; cursor: pointer;
+  }
+  .ns-link.danger { color: var(--bad); }
+  .ns-note {
+    width: 100%; margin-top: 6px; min-height: 60px; font-size: 16px; font-family: inherit;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; resize: vertical;
+  }
+  .ns-note-show { font-size: 0.85rem; margin-top: 6px; padding: 6px 9px; background: var(--panel-2); border-radius: 6px; white-space: pre-wrap; }
+  .ns-addrow { padding: 8px 14px 12px; }
+  .ns-footer { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ns-footer button { min-height: 44px; flex: 1 1 140px; }
+  .ns-status { font-size: 0.82rem; color: var(--good); min-height: 1.1em; }
 </style>
 </head>
 <body>
@@ -1360,7 +1472,7 @@
   <header class="header-row">
     <div>
       <h1>MR IQ — Scan Time &amp; SNR Trade-off Calculator</h1>
-      <div class="subtitle">Enter current and proposed protocol parameters to estimate the relative impact on scan time and SNR.</div>
+      <div class="subtitle learn-only">Enter current and proposed protocol parameters to estimate the relative impact on scan time and SNR.</div>
     </div>
     <div class="header-actions">
       <button id="converter-open-btn" type="button" class="btn-secondary">🧮 Matrix/Voxel Converter</button>
@@ -1369,9 +1481,12 @@
   </header>
 
   <nav class="view-nav">
+    <button type="button" class="learn-toggle" id="learn-toggle" aria-pressed="false" title="Learn mode: extra explanations for students and new techs">🎓 Learn: Off</button>
     <button type="button" data-view="quick">Quick</button>
+    <button type="button" data-view="newsite">First Day</button>
     <button type="button" class="active" data-view="calculator">Calculator</button>
     <button type="button" data-view="library">Protocol Library</button>
+    <button type="button" data-view="translator">Translator</button>
     <button type="button" data-view="lists">Manage Lists</button>
     <button type="button" data-view="exams">Exams</button>
     <button type="button" data-view="acr">ACR Reference</button>
@@ -1391,7 +1506,7 @@
       <option>Toshiba/Canon</option>
       <option>Hitachi</option>
     </select>
-    <span style="color: var(--text-dim)">— relabels NSA/SENSE/FOV/Matrix/Voxel size (Calculator) and NSA/SENSE/Matrix (Protocol Library) to match your vendor's terminology, everywhere in the app. Math is unchanged.</span>
+    <span class="learn-only" style="color: var(--text-dim)">— relabels NSA/SENSE/FOV/Matrix/Voxel size (Calculator) and NSA/SENSE/Matrix (Protocol Library) to match your vendor's terminology, everywhere in the app. Math is unchanged.</span>
   </div>
 
   <div class="settings-row" id="slice-orientation-row" style="display:none;">
@@ -1401,11 +1516,21 @@
       <option value="sagittal">Sagittal</option>
       <option value="coronal">Coronal</option>
     </select>
-    <span style="color: var(--text-dim)">— Philips shows FOV/Matrix/Voxel size by anatomical axis (AP/RL/FH), not frequency/phase; this picks which pair applies in the Calculator.</span>
+    <span class="learn-only" style="color: var(--text-dim)">— Philips shows FOV/Matrix/Voxel size by anatomical axis (AP/RL/FH), not frequency/phase; this picks which pair applies in the Calculator.</span>
   </div>
 
   <div class="view" id="view-quick">
     <div class="quick-screen">
+      <div class="learn-card learn-hint" id="learn-quick">
+        <h3>🎓 How Quick works</h3>
+        <ol>
+          <li>Pick the site, the scanner and the exam. The sequences show in scan order with their console times and the exam total.</li>
+          <li>If a sequence has a Suggested version, switch it from Orig to Sugg to see the faster or sharper version. The total updates.</li>
+          <li>Tap a sequence name for How to plan (where the slices go), the Console card (only what to change) and Fine-tune.</li>
+          <li>Tap the dot when a sequence is done, so you never lose your place.</li>
+        </ol>
+        <div class="learn-foot">The scanner console is always the final word. If a time or setting here doesn't match the console, trust the console.</div>
+      </div>
       <div class="quick-strip">
         <select id="quick-facility" aria-label="Facility"></select>
         <select id="quick-scanner" aria-label="Scanner"></select>
@@ -1437,6 +1562,18 @@
   </div>
 
   <div class="view active" id="view-calculator">
+    <div class="learn-card learn-hint" id="learn-calc">
+      <h3>🎓 The trade-off in one look</h3>
+      <ul>
+        <li><b>SNR</b> is how clean (not grainy) the image looks. Almost every way to scan faster costs some SNR.</li>
+        <li><b>NSA ×2</b> = time ×2, SNR only ×1.4. Cheap fix for a little noise, expensive in time.</li>
+        <li><b>Bigger voxel</b> (bigger FOV, smaller matrix, thicker slice) = more SNR, but less detail.</li>
+        <li><b>More phase matrix</b> = more detail and more time, with less SNR.</li>
+        <li><b>SENSE 2</b> = about half the time, but SNR drops by at least 1.4×, more at the edges of the coil.</li>
+        <li><b>Longer TR</b> = more time, but more slices fit and T2/PD contrast gets stronger.</li>
+      </ul>
+      <div class="learn-foot">Change one thing at a time in the Proposed column and watch time and SNR move.</div>
+    </div>
 
     <div class="settings-row">
       <label for="exam-indication">Exam indication</label>
@@ -1474,7 +1611,7 @@
       <select id="calc-weight-unit"><option value="kg">kg</option><option value="lb">lb</option></select>
       <span style="color: var(--text-dim); margin-left: 8px;" id="calc-habitus-derived"></span>
     </div>
-    <div class="settings-row" style="margin-top: -10px;">
+    <div class="settings-row learn-only" style="margin-top: -10px;">
       <span style="color: var(--text-dim)">
         Used only by the optimizer below, to judge how much oversampling margin a given patient actually needs — a
         rough habitus estimate (BMI-based, acknowledged as an imperfect proxy for cross-sectional girth), not a
@@ -1487,7 +1624,7 @@
       <label for="gfactor-k">g-factor penalty constant (K)</label>
       <input type="range" id="gfactor-k" min="0" max="1" step="0.05" value="0.3">
       <span class="val" id="gfactor-k-val">0.30</span>
-      <span style="color: var(--text-dim)">— g(R) = 1 + K×(R−1). Higher K = harsher parallel-imaging SNR penalty. Used by both the optimizer and the manual comparison below.</span>
+      <span class="learn-only" style="color: var(--text-dim)">— g(R) = 1 + K×(R−1). Higher K = harsher parallel-imaging SNR penalty. Used by both the optimizer and the manual comparison below.</span>
     </div>
 
     <div class="columns">
@@ -2045,6 +2182,30 @@
     </div>
   </div>
 
+  <div class="view" id="view-newsite">
+    <div class="ns-screen">
+      <div class="panel ns-head">
+        <h2>First day at a new site</h2>
+        <div class="lib-note" style="margin-bottom:0;">
+          What to learn on your first shift at a new site or scanner. Saved for each scanner and kept in Export backup,
+          so don’t type door codes or passwords in notes.
+        </div>
+        <div class="ns-picks">
+          <div><label for="ns-facility">Facility</label><select id="ns-facility" autocomplete="off"></select></div>
+          <div><label for="ns-scanner">Scanner</label><select id="ns-scanner" autocomplete="off"></select></div>
+          <div class="ns-vendor"><label for="ns-vendor">Console vendor (picks the “where to find it” hints)</label><select id="ns-vendor" autocomplete="off"></select></div>
+        </div>
+        <div class="ns-progress" id="ns-progress"></div>
+      </div>
+      <div id="ns-sections"></div>
+      <div class="ns-footer" id="ns-footer">
+        <button type="button" class="btn-secondary" id="ns-copy">Copy as text</button>
+        <button type="button" class="btn-danger" id="ns-reset">Start this site over</button>
+      </div>
+      <div class="ns-status" id="ns-status"></div>
+    </div>
+  </div>
+
   <div class="view" id="view-outcomes">
     <div class="panel" style="margin-bottom: 16px;">
       <h2>Outcome log</h2>
@@ -2096,6 +2257,228 @@
       <div class="lib-note">Vendor-agnostic adjustments known to reduce metal artifact — worth reviewing for any post-arthroplasty, spinal hardware, or other metal-adjacent exam.</div>
       <div class="mar-checklist" id="mar-checklist"></div>
     </div>
+  </div>
+
+  <!-- Scanner Translator: the same setting / sequence named on each vendor's console. Self-contained (own style + script). -->
+  <div class="view" id="view-translator">
+    <style>
+      .tx-wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+      .tx-wrap > * { min-width: 0; }
+      .tx-search { width: 100%; font-size: 1rem; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); }
+      .tx-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .tx-chips button { background: var(--panel-2); color: var(--text-dim); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; cursor: pointer; }
+      .tx-chips button.on { background: var(--accent); border-color: var(--accent); color: #06121c; font-weight: 700; }
+      .tx-chiplabel { font-size: 0.75rem; color: var(--text-dim); width: 100%; margin-bottom: -2px; }
+      .tx-count { font-size: 0.8rem; color: var(--text-dim); }
+      .tx-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+      .tx-card h3 { margin: 0; font-size: 1.02rem; }
+      .tx-cat { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); }
+      .tx-plain { margin: 4px 0 10px; font-size: 0.88rem; color: var(--text-dim); line-height: 1.4; }
+      .tx-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+      .tx-cell { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; min-width: 0; overflow-wrap: anywhere; }
+      .tx-cell .tx-v { display: block; font-size: 0.7rem; color: var(--text-dim); }
+      .tx-cell .tx-n { display: block; font-size: 0.95rem; font-weight: 700; }
+      .tx-cell.mine { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+      .tx-cell.mine .tx-v::after { content: ' · your scanner'; color: var(--accent); }
+      .tx-cell.hit .tx-n { color: var(--good); }
+      .tx-cell.unsure .tx-n { text-decoration: underline dotted var(--warn-border); text-underline-offset: 3px; }
+      .tx-cell.none .tx-n { color: var(--text-dim); font-weight: 400; }
+      .tx-note { margin-top: 8px; font-size: 0.82rem; line-height: 1.4; color: var(--warn-text); background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 8px; padding: 6px 8px; }
+      .tx-key { font-size: 0.8rem; color: var(--text-dim); line-height: 1.4; }
+      .tx-key b { text-decoration: underline dotted var(--warn-border); text-underline-offset: 3px; }
+      .tx-empty { text-align: center; color: var(--text-dim); padding: 24px 8px; }
+      @media (min-width: 700px) { .tx-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+    </style>
+    <div class="tx-wrap">
+      <div class="panel" style="margin-bottom:0;">
+        <h2 style="margin-top:0;">Scanner Translator</h2>
+        <div class="lib-note" style="margin-bottom:8px;">
+          The same setting or sequence, named the way each scanner's console names it. Type any name you see
+          (for example ASSET, NEX, BLADE, Distance factor) to find its match on the scanner you know.
+        </div>
+        <input type="search" class="tx-search" id="tx-search" placeholder="Search, e.g. ASSET or NEX" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="tx-chips" id="tx-cats"></div>
+      <div class="tx-chips" id="tx-vendors"></div>
+      <div class="tx-key">Your scanner (picked in the vendor menu at the top) is outlined in blue. A name with a <b>dotted underline</b> is less certain or differs by software version, so check it at the console. Fujifilm took over Hitachi's MRI scanners in 2021 and kept the Hitachi names, so Fuji and Hitachi share one column.</div>
+      <div class="tx-count" id="tx-count"></div>
+      <div id="tx-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+    <script>
+    (function () {
+      // [category, setting, plain explanation, Philips, GE, Siemens, Canon (Toshiba), Fujifilm / Hitachi (same names: Fujifilm took over Hitachi's MRI line in 2021), note]
+      // A name ending in " ?" is less certain or version-dependent: shown with a dotted underline.
+      // '—' means that vendor has no direct equivalent (or none we can confirm).
+      const TX_VENDORS = ['Philips', 'GE', 'Siemens', 'Toshiba/Canon', 'Hitachi'];
+      const TX_SHORT = { Philips: 'Philips', GE: 'GE', Siemens: 'Siemens', 'Toshiba/Canon': 'Canon', Hitachi: 'Fujifilm / Hitachi' };
+      const TX_CATS = ['Scan settings', 'Speed-ups', 'Sequences', 'Fat & artifacts'];
+      const TX = [
+        // ---- Scan settings -------------------------------------------------
+        ['Scan settings', 'Signal averages', 'How many times each line of data is collected. More averages = less noise (grainy look) but longer scan. Doubling it gives only about 40% more SNR for twice the time.',
+          'NSA', 'NEX', 'Averages (Ave)', 'NAQ', 'NSA ?', 'Philips allows 0.1 steps; GE commonly uses fractional NEX like 0.5 or 0.75 (below 1 is partial Fourier).'],
+        ['Scan settings', 'Echo train length', 'How many echoes are collected per TR in a fast spin echo. Higher = faster scan, but more blurring and a brighter fat signal.',
+          'TSE factor', 'ETL', 'Turbo factor', 'ETL', 'ETL ?', ''],
+        ['Scan settings', 'Slice gap', 'Space between slices. Watch the units: Philips and GE set it in mm, Siemens sets it as a % of the slice thickness.',
+          'Gap (mm)', 'Spacing (mm)', 'Distance factor (%)', 'Gap (mm) ?', 'Gap (mm) ?', 'Siemens 20% on a 5 mm slice = 1 mm gap. Philips allows a negative gap (overlap).'],
+        ['Scan settings', 'Slice groups per scan', 'When all the slices do not fit in one TR, the scanner splits them into groups and runs each group separately. More groups = longer scan.',
+          'Packages', 'Acqs', 'Concatenations', 'Multi-cover ?', '—', ''],
+        ['Scan settings', 'Phase oversampling (no wrap)', 'Collects extra data past the edge of the FOV in the phase direction so anatomy outside the FOV does not wrap (alias) into the picture. Costs time.',
+          'Fold-over suppression', 'No Phase Wrap (NPW)', 'Phase oversampling (%)', 'PWS (phase wrap suppression) ?', 'Anti-wrap ?', 'GE NPW doubles the phase FOV and halves NEX, so time stays about the same.'],
+        ['Scan settings', 'Phase direction', 'Which way the phase encoding runs. Motion and wrap show up along this direction.',
+          'Fold-over direction', 'Freq DIR (phase is the other one)', 'Phase enc. dir.', 'PE direction ?', 'Phase direction ?', 'GE sets the FREQUENCY direction; Philips and Siemens set the PHASE (fold-over) direction. Easy to flip by mistake.'],
+        ['Scan settings', 'Rectangular FOV', 'Shrinks the FOV in the phase direction to save time when the body part is narrower one way.',
+          'FOV per axis (mm), older: RFOV %', 'Phase FOV (PFOV, fraction)', 'FOV phase (%)', 'Rectangular FOV ?', 'Rect. FOV ?', ''],
+        ['Scan settings', 'Partial Fourier (phase)', 'Skips part of the phase lines and fills them in by math. Saves time, costs some SNR.',
+          'Half scan', 'Fractional NEX (NEX below 1)', 'Phase partial Fourier', 'AFI (Asymmetric Fourier Imaging)', 'Half scan ?', ''],
+        ['Scan settings', 'Partial echo', 'Reads only part of each echo so TE can be shorter.',
+          'Partial echo', 'Fractional echo', 'Asymmetric echo', 'Read AFI ?', 'Partial echo ?', ''],
+        ['Scan settings', 'Receiver bandwidth', 'How fast each echo is read. Higher bandwidth = less chemical shift and metal distortion, but lower SNR.',
+          'Water-fat shift (pixels) / BW (Hz/pixel)', 'Bandwidth (±kHz)', 'Bandwidth (Hz/Px)', 'BW (Hz/pixel) ?', 'BW (kHz) ?', 'Philips: a LOWER water-fat shift means a HIGHER bandwidth. GE ±kHz covers the whole image, not per pixel.'],
+        ['Scan settings', 'Scan time shown', 'Where the console shows how long the sequence will take.',
+          'Total scan duration', 'Scan Time', 'TA', 'Acq. time ?', 'Scan time ?', ''],
+        ['Scan settings', 'Zero-fill / interpolation', 'Makes the displayed image matrix bigger than what was scanned. Looks smoother but adds no real detail and no scan time.',
+          'Reconstruction matrix / Recon voxel', 'ZIP 512 (in-plane), ZIP2 (slices)', 'Interpolation', 'Matrix interpolation ?', '—', ''],
+        ['Scan settings', 'Coil intensity correction', 'Evens out brightness so tissue near the coil is not much brighter than deeper tissue.',
+          'CLEAR', 'PURE (newer) / SCIC', 'Prescan Normalize', 'Normalize ?', '—', 'Signa Excite era scanners usually show SCIC, not PURE.'],
+        ['Scan settings', 'Saturation bands', 'Blocks of signal you place over moving tissue (throat, aorta, belly) to stop motion and flow ghosts.',
+          'REST slabs', 'SAT (Sat bands)', 'Saturation regions', 'Presat', 'Presat ?', ''],
+        ['Scan settings', 'Flow compensation', 'Extra gradients that reduce flow artifacts from blood and CSF.',
+          'Flow compensation', 'Flow Comp', 'Flow comp (GMR)', 'Flow comp ?', 'GR (gradient rephasing) ?', ''],
+
+        // ---- Speed-ups -------------------------------------------------------
+        ['Speed-ups', 'Parallel imaging (image based)', 'Uses the coil elements to skip phase lines. Factor 2 roughly halves the time but drops SNR and can add noise in the middle of the image.',
+          'SENSE', 'ASSET', 'mSENSE (iPAT)', 'SPEEDER', 'RAPID', 'Keep ASSET around 2 on an older GE coil.'],
+        ['Speed-ups', 'Parallel imaging (k-space based)', 'Same idea as SENSE, but it fills in the missing data before making the image. Tends to handle a small FOV better.',
+          '— (uses SENSE)', 'ARC', 'GRAPPA (iPAT)', '—', '—', 'ARC is on newer GE software; a Signa Excite may only offer ASSET.'],
+        ['Speed-ups', 'Compressed sensing', 'Skips many more data points in a random pattern and rebuilds the image. Big time savings; very high factors can look smooth or blotchy.',
+          'Compressed SENSE (CS-SENSE)', 'HyperSense', 'Compressed Sensing', 'Compressed SPEEDER', 'IP-RAPID ?', 'Not on a Signa Excite. MR IQ flags CS-SENSE over 3.'],
+        ['Speed-ups', 'Deep learning reconstruction', 'AI image reconstruction that removes noise (and on some scanners sharpens). Lets you scan faster or thinner for the same look. Usually a switch on the recon or parameter page.',
+          'SmartSpeed', 'AIR Recon DL', 'Deep Resolve', 'AiCE', 'Synergy DLR ?', 'Newer scanners only: not on a Signa Excite or older Hitachi models.'],
+        ['Speed-ups', 'Simultaneous multi-slice', 'Excites several slices at once. Mostly used for DWI and fMRI.',
+          'MultiBand SENSE', 'HyperBand', 'SMS (Simultaneous Multi-Slice)', 'MultiBand ?', '—', 'Not on a Signa Excite.'],
+
+        // ---- Sequences -------------------------------------------------------
+        ['Sequences', 'Fast spin echo', 'The everyday T1, T2 and PD sequence. Collects several echoes per TR.',
+          'TSE', 'FSE / FSE-XL / FRFSE', 'TSE', 'FSE', 'FSE', ''],
+        ['Sequences', 'Single-shot fast spin echo', 'Whole image in one shot. Freezes motion (belly, uncooperative patients) but blurrier.',
+          'SSh TSE', 'SSFSE', 'HASTE', 'FASE', 'SSFSE ?', ''],
+        ['Sequences', '3D T2 / PD (variable flip angle)', 'Thin 3D fast spin echo that you can reformat in any plane.',
+          'VISTA', 'CUBE', 'SPACE', '3D MVOX ?', 'isoFSE ?', 'CUBE is not on a Signa Excite.'],
+        ['Sequences', 'Spoiled gradient echo (T1)', 'Fast T1 gradient echo, used a lot after contrast and for 3D.',
+          'T1-FFE', 'SPGR / FSPGR', 'FLASH', 'FFE (Field Echo)', 'RSSG', ''],
+        ['Sequences', 'T2* gradient echo', 'Shows blood products and calcium as dark spots (blooming).',
+          'T2*-FFE (m-FFE multi-echo)', 'GRE / MPGR / MERGE (multi-echo)', 'GRE / MEDIC (multi-echo)', 'FE ?', 'GE ?', ''],
+        ['Sequences', '3D T1 brain (inversion prepared)', 'Thin 3D T1 for the brain, often after contrast.',
+          '3D T1 TFE', 'FSPGR with IR prep / BRAVO', 'MPRAGE', '3D MPRAGE ?', 'MPRAGE ?', 'BRAVO is newer GE; an Excite usually shows FSPGR with IR prep.'],
+        ['Sequences', 'Balanced steady state (bright fluid)', 'Very fast, bright fluid. Used for heart, IACs and fetal imaging.',
+          'Balanced FFE (bFFE)', 'FIESTA', 'TrueFISP', 'True SSFP', 'BASG', ''],
+        ['Sequences', 'Phase-cycled steady state (IAC / cisterns)', 'High-detail fluid sequence for nerves in the IACs and cisterns.',
+          'bFFE / 3D DRIVE (TSE)', 'FIESTA-C', 'CISS', 'CISS ?', 'PBSG ?', ''],
+        ['Sequences', 'STIR (inversion fat suppression)', 'Nulls fat by timing (TI) instead of frequency. Works well near metal and over big FOVs.',
+          'STIR', 'STIR (FSE-IR)', 'STIR / TIRM', 'STIR', 'STIR', ''],
+        ['Sequences', 'FLAIR', 'Inversion recovery that nulls fluid (T2 FLAIR) or boosts gray/white contrast (T1 FLAIR).',
+          'FLAIR', 'T2 FLAIR / T1 FLAIR', 'TIRM dark-fluid / FLAIR', 'FLAIR', 'FLAIR', ''],
+        ['Sequences', 'Diffusion', 'Shows restricted water movement (stroke, abscess, tumor).',
+          'DWI (SE-EPI)', 'DWI', 'DWI (ep2d_diff), RESOLVE', 'DWI', 'DWI', ''],
+        ['Sequences', 'Susceptibility weighted', 'Very sensitive to blood products, calcium and veins.',
+          'SWIp', 'SWAN', 'SWI', 'FSBB', 'BSI ?', 'SWAN is not on a Signa Excite; use the T2* GRE.'],
+        ['Sequences', '3D T1 dynamic (body)', 'Fast 3D T1 with fat sat for liver and body contrast phases.',
+          'THRIVE / eTHRIVE', 'LAVA', 'VIBE', 'Quick 3D ?', 'TIGRE', ''],
+        ['Sequences', 'Time of flight (MRA)', 'Bright blood angiography without contrast.',
+          'Inflow / TOF', 'TOF', 'TOF', 'TOF', 'TOF', ''],
+        ['Sequences', 'Fast gradient echo (turbo)', 'Gradient echo with a prep pulse, collecting many lines per shot.',
+          'TFE', 'FGRE / FSPGR', 'TurboFLASH', 'Fast FE ?', '—', ''],
+
+        // ---- Fat & artifacts --------------------------------------------------
+        ['Fat & artifacts', 'Fat sat (frequency selective)', 'Kills fat by its frequency. Needs a good shim; fails near metal and at the edges of big FOVs.',
+          'SPIR / SPAIR', 'Fat Sat (Chem Sat) / SPECIAL (3D)', 'Fat sat / SPAIR', 'CHESS / SPAIR ?', 'FatSat ?', 'Near metal, switch to STIR.'],
+        ['Fat & artifacts', 'Water-only excitation', 'Excites only water so fat stays dark. Common on 3D cartilage and fast scans.',
+          'ProSet', 'SSRF (spectral spatial) ?', 'Water excitation', 'PASTA ?', 'Water excitation ?', ''],
+        ['Fat & artifacts', 'Dixon (water/fat separation)', 'Makes water-only and fat-only images from one scan. More even fat suppression than fat sat.',
+          'mDIXON', 'IDEAL / FLEX', 'Dixon', 'WFOP ?', 'FatSep ?', 'IDEAL may not be on a Signa Excite.'],
+        ['Fat & artifacts', 'Radial motion correction', 'Rotating blades of k-space that cancel motion. Great for moving patients.',
+          'MultiVane (XD)', 'PROPELLER', 'BLADE', 'JET', 'RADAR', ''],
+        ['Fat & artifacts', 'Metal artifact reduction', 'Special options that shrink the distortion around implants.',
+          'O-MAR / O-MAR XD', 'MAVRIC SL / SMAR', 'WARP / Advanced WARP (SEMAC)', '—', '—', 'Also see the MAR Reference tab. MAVRIC SL is not on a Signa Excite: use STIR, high bandwidth, FSE.'],
+        ['Fat & artifacts', 'Magnetization transfer', 'Suppresses background tissue, mostly to make MRA vessels stand out.',
+          'MTC', 'MT', 'MTC', 'SORS ?', 'MTC ?', ''],
+      ];
+
+      const LS_VENDORS = 'mriq.translator.vendors';
+      let txCat = 'All';
+      let txShow = TX_VENDORS.slice();
+      try { const v = JSON.parse(localStorage.getItem(LS_VENDORS) || 'null'); if (Array.isArray(v) && v.length) txShow = TX_VENDORS.filter(x => v.includes(x)); } catch (e) {}
+
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const norm = s => String(s).toLowerCase().replace(/[^a-z0-9*%]+/g, ' ').trim();
+
+      function render() {
+        const listEl = document.getElementById('tx-list');
+        if (!listEl) return;
+        const qRaw = (document.getElementById('tx-search').value || '').trim();
+        const q = norm(qRaw);
+        const mine = (document.getElementById('vendor-select') || {}).value || '';
+        const vendors = TX_VENDORS.filter(v => txShow.includes(v));
+        // Your scanner first, then Philips / GE order.
+        vendors.sort((a, b) => (b === mine) - (a === mine));
+
+        const rows = TX.filter(r => (txCat === 'All' || r[0] === txCat) && (!q || norm(r.join(' ')).includes(q)));
+        document.getElementById('tx-count').textContent = rows.length === TX.length ? `${rows.length} settings and sequences` : `${rows.length} of ${TX.length} shown`;
+        if (!rows.length) { listEl.innerHTML = `<div class="tx-empty">No match for “${esc(qRaw)}”. Try a shorter name.</div>`; return; }
+
+        listEl.innerHTML = rows.map(r => {
+          const cells = vendors.map(v => {
+            const raw = r[3 + TX_VENDORS.indexOf(v)];
+            const unsure = / \?$/.test(raw);
+            const name = raw.replace(/ \?$/, '');
+            const cls = ['tx-cell'];
+            if (v === mine) cls.push('mine');
+            if (unsure) cls.push('unsure');
+            if (name.startsWith('—')) cls.push('none');
+            if (q && norm(name).includes(q)) cls.push('hit');
+            return `<div class="${cls.join(' ')}"><span class="tx-v">${esc(TX_SHORT[v])}</span><span class="tx-n">${esc(name)}</span></div>`;
+          }).join('');
+          const note = r[8] ? `<div class="tx-note">${esc(r[8])}</div>` : '';
+          return `<section class="tx-card"><div class="tx-cat">${esc(r[0])}</div><h3>${esc(r[1])}</h3><p class="tx-plain learn-hint">${esc(r[2])}</p><div class="tx-grid">${cells}</div>${note}</section>`;
+        }).join('');
+      }
+
+      function renderChips() {
+        const cats = document.getElementById('tx-cats');
+        cats.innerHTML = ['All', ...TX_CATS].map(c => `<button type="button" data-cat="${esc(c)}" class="${c === txCat ? 'on' : ''}">${esc(c)}</button>`).join('');
+        const vs = document.getElementById('tx-vendors');
+        vs.innerHTML = `<div class="tx-chiplabel">Show these scanners</div>` + TX_VENDORS.map(v => `<button type="button" data-vendor="${esc(v)}" class="${txShow.includes(v) ? 'on' : ''}">${esc(TX_SHORT[v])}</button>`).join('');
+      }
+
+      function init() {
+        const search = document.getElementById('tx-search');
+        if (!search) return;
+        search.addEventListener('input', render);
+        document.getElementById('tx-cats').addEventListener('click', e => {
+          const b = e.target.closest('button[data-cat]'); if (!b) return;
+          txCat = b.dataset.cat; renderChips(); render();
+        });
+        document.getElementById('tx-vendors').addEventListener('click', e => {
+          const b = e.target.closest('button[data-vendor]'); if (!b) return;
+          const v = b.dataset.vendor;
+          if (txShow.includes(v)) { if (txShow.length > 1) txShow = txShow.filter(x => x !== v); }
+          else txShow = TX_VENDORS.filter(x => x === v || txShow.includes(x));
+          try { localStorage.setItem(LS_VENDORS, JSON.stringify(txShow)); } catch (e) {}
+          renderChips(); render();
+        });
+        const vendorSel = document.getElementById('vendor-select');
+        if (vendorSel) vendorSel.addEventListener('change', render);
+        // The main switchView() does not know this view, so show/hide it from the same nav clicks.
+        document.querySelectorAll('.view-nav button[data-view]').forEach(btn => btn.addEventListener('click', () => {
+          const on = btn.dataset.view === 'translator';
+          document.getElementById('view-translator').classList.toggle('active', on);
+          if (on) render();
+        }));
+        renderChips(); render();
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    })();
+    </script>
   </div>
 </div>
 
@@ -4512,7 +4895,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
   // ---------------------------------------------------------------------
   // View switching (Calculator / Protocol Library)
   // ---------------------------------------------------------------------
-  const viewNavButtons = document.querySelectorAll('.view-nav button');
+  const viewNavButtons = document.querySelectorAll('.view-nav button[data-view]');
   function switchView(view) {
     viewNavButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.view === view));
     document.getElementById('view-calculator').classList.toggle('active', view === 'calculator');
@@ -4525,6 +4908,9 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     document.getElementById('view-roles').classList.toggle('active', view === 'roles');
     document.getElementById('view-lists').classList.toggle('active', view === 'lists');
     document.getElementById('view-exams').classList.toggle('active', view === 'exams');
+    document.getElementById('view-newsite').classList.toggle('active', view === 'newsite');
+    document.body.classList.toggle('newsite-active', view === 'newsite');
+    if (view === 'newsite') renderNewSite();
     if (view === 'exams') renderExamsView();
     if (view === 'lists') renderManageLists();
     if (view === 'roles') renderRolesView();
@@ -4533,6 +4919,31 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     if (view === 'quick') renderQuick();
   }
   viewNavButtons.forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+
+  // ---------------------------------------------------------------------
+  // Learn mode (2026-12-02): one switch that shows teaching content for
+  // students/new techs (.learn-hint / .learn-only) and hides it for
+  // experienced techs. Saved per browser; default off.
+  // ---------------------------------------------------------------------
+  const LEARN_MODE_KEY = 'mriq.learnMode';
+  function learnModeOn() { return document.body.classList.contains('learn-on'); }
+  window.mriqLearnOn = learnModeOn;
+  function setLearnMode(on, save) {
+    document.body.classList.toggle('learn-on', !!on);
+    const btn = document.getElementById('learn-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? '🎓 Learn: On' : '🎓 Learn: Off';
+    }
+    if (save) { try { localStorage.setItem(LEARN_MODE_KEY, on ? '1' : '0'); } catch (e) { /* convenience only */ } }
+    document.dispatchEvent(new CustomEvent('mriq-learn-change', { detail: { on: !!on } }));
+  }
+  (function initLearnMode() {
+    let on = false;
+    try { on = localStorage.getItem(LEARN_MODE_KEY) === '1'; } catch (e) { /* default off */ }
+    setLearnMode(on, false);
+    document.getElementById('learn-toggle').addEventListener('click', () => setLearnMode(!learnModeOn(), true));
+  })();
 
   // ---------------------------------------------------------------------
   // Protocol library: storage
@@ -5077,6 +5488,14 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     { id: 'seed-pd', sequenceType: 'PD', minTr: 1600, maxTr: 2800 },
     { id: 'seed-stir', sequenceType: 'STIR', minTr: 3000, maxTr: 5500 },
     { id: 'seed-t2', sequenceType: 'T2', minTr: 3000, maxTr: 6500 },
+    // FLAIR has its own long-TR ranges (Otis, 2026-11-25) so a normal FLAIR
+    // isn't held to the plain T1 or T2 range.
+    { id: 'seed-t1-flair', sequenceType: 'T1 FLAIR', minTr: 1800, maxTr: 3000 },
+    { id: 'seed-t2-flair', sequenceType: 'T2 FLAIR', minTr: 6000, maxTr: 11000 },
+    // 2D gradient echo T1 (T1 FFE, SPGR, in/out phase) has its own range,
+    // editable in the TR Ranges tab. Otis (2026-12-02): "I usually use a T1
+    // range of 400-800ms on GRE". Other gradient echo (T2*, SWI, 3D) has no TR check.
+    { id: 'seed-t1-gre', sequenceType: 'T1 GRE', minTr: 400, maxTr: 800 },
     // No confirmed site range given for DWI yet — left blank on purpose;
     // fill it in via the TR Ranges tab rather than guessing a clinical number.
     { id: 'seed-dwi', sequenceType: 'DWI', minTr: null, maxTr: null },
@@ -5087,7 +5506,8 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
       const raw = localStorage.getItem(TR_RANGES_STORAGE_KEY);
       if (!raw) return DEFAULT_TR_RANGES.map(r => ({ ...r }));
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : DEFAULT_TR_RANGES.map(r => ({ ...r }));
+      if (!Array.isArray(parsed)) return DEFAULT_TR_RANGES.map(r => ({ ...r }));
+      return addGreSeedOnce(addFlairSeedsOnce(parsed));
     } catch (e) {
       return DEFAULT_TR_RANGES.map(r => ({ ...r }));
     }
@@ -5104,8 +5524,67 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     }
   }
 
+  // Ranges saved before the FLAIR seeds existed get them added one time
+  // (a flag stops them coming back if they're deleted later).
+  function addFlairSeedsOnce(list) {
+    const FLAG = 'mriq.trRanges.flairSeeded';
+    try { if (localStorage.getItem(FLAG)) return list; } catch (e) { return list; }
+    const have = new Set(list.map(r => String(r.sequenceType || '').toUpperCase()));
+    const add = DEFAULT_TR_RANGES.filter(r => /FLAIR/.test(r.sequenceType) && !have.has(r.sequenceType.toUpperCase())).map(r => ({ ...r }));
+    const out = list.concat(add);
+    try {
+      if (add.length) localStorage.setItem(TR_RANGES_STORAGE_KEY, JSON.stringify(out));
+      localStorage.setItem(FLAG, '1');
+    } catch (e) { /* convenience only */ }
+    return out;
+  }
+
+  // Same one-time add for the T1 GRE range (own flag, so deleting it sticks).
+  function addGreSeedOnce(list) {
+    const FLAG = 'mriq.trRanges.greSeeded';
+    try { if (localStorage.getItem(FLAG)) return list; } catch (e) { return list; }
+    const have = new Set(list.map(r => String(r.sequenceType || '').toUpperCase()));
+    const add = DEFAULT_TR_RANGES.filter(r => r.sequenceType === 'T1 GRE' && !have.has('T1 GRE')).map(r => ({ ...r }));
+    const out = list.concat(add);
+    try {
+      if (add.length) localStorage.setItem(TR_RANGES_STORAGE_KEY, JSON.stringify(out));
+      localStorage.setItem(FLAG, '1');
+    } catch (e) { /* convenience only */ }
+    return out;
+  }
+
+  // Gradient echo, read from the name or saved type (Philips FFE/TFE/THRIVE,
+  // GE GRE/SPGR/MERGE/LAVA, Siemens FLASH/VIBE/MEDIC, T2*, SWI, in/out phase).
+  // 'T1 GRE' for a 2D T1 gradient echo, 'GRE' for any other gradient echo
+  // (T2*, SWI, 3D: no TR range check), '' when it isn't gradient echo.
+  const GRE_RE = /(^|[^a-z0-9])(ffe|t1ffe|t2ffe|gre|spgr|fspgr|flash|tfe|thrive|vibe|lava|merge|medic|bffe|fiesta|ciss|swi|swan|mprage|bravo|gradient|in\/out|in-phase|opposed)([^a-z0-9]|$)|t2\*/i;
+  const GRE_3D_RE = /(^|[^a-z0-9])(3d|tfe|thrive|vibe|lava|mprage|bravo|ciss|bffe|fiesta)([^a-z0-9]|$)/i;
+  function greTrType(name, sequenceType) {
+    const text = `${name || ''} ${sequenceType || ''}`;
+    if (!GRE_RE.test(text)) return '';
+    if (/t1(?!\d)/i.test(text) && !/t2\*/i.test(text) && !GRE_3D_RE.test(text)) return 'T1 GRE';
+    return 'GRE';
+  }
+
+  // FLAIR in the name or saved type: T1 FLAIR if it says T1, else T2 FLAIR.
+  // '' when it isn't a FLAIR.
+  function flairTrType(name, sequenceType) {
+    const text = `${name || ''} ${sequenceType || ''}`;
+    if (!/flair/i.test(text)) return '';
+    return /(^|[^a-z0-9])t1([^a-z0-9]|$)/i.test(text) ? 'T1 FLAIR' : 'T2 FLAIR';
+  }
+
   function findTrRange(sequenceType) {
     return trRanges.find(r => r.sequenceType === sequenceType);
+  }
+
+  // Otis's rule: any sequence with an inversion pulse (PD IR, IR, STIR, TIRM)
+  // uses the STIR TR range, never the PD range. FLAIR is left out on purpose
+  // (it has its own long-TR handling). Reads the name and the saved type text.
+  const INVERSION_RE = /(^|[^a-z0-9])(stir|ir|tirm|inversion)([^a-z0-9]|$)/i;
+  function hasInversionPulse(name, sequenceType) {
+    const text = `${name || ''} ${sequenceType || ''}`;
+    return INVERSION_RE.test(text) && !/flair/i.test(text);
   }
 
   let trRanges = loadTrRanges();
@@ -5179,7 +5658,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     { key: 'pd', label: 'PD (no fat-sat)', group: 'PD', base: 'PD', modeled: true },
     { key: 'fs-pd-t2', label: 'Fat-sat PD / T2', group: 'Fat-sat PD/T2', base: '', modeled: true },
     { key: 'stir', label: 'STIR', group: 'STIR', base: 'STIR', modeled: true },
-    { key: 'flair', label: 'FLAIR', group: 'FLAIR', base: 'T2', modeled: true },
+    { key: 'flair', label: 'FLAIR', group: 'FLAIR', base: 'T2 FLAIR', modeled: true },
     { key: 'post-t1', label: 'Post-contrast T1', group: 'Post-contrast T1', base: 'T1', modeled: true },
     { key: 'post-fs-t1', label: 'Post-contrast fat-sat T1', group: 'Post-contrast fat-sat T1', base: 'T1', modeled: true },
     { key: 'inopp-t1', label: 'In/opposed-phase T1', group: 'In/opposed-phase T1', base: 'T1', modeled: true },
@@ -5276,7 +5755,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     const typeUp = String(sequenceType || '').trim().toUpperCase();
     let base = ['T1', 'T2', 'PD', 'STIR', 'DWI'].includes(typeUp) ? typeUp : '';
     if (!base) {
-      if (has(/\bstir\b/)) base = 'STIR';
+      if (has(/\bstir\b|\bir\b|\btirm\b|\binversion\b/)) base = 'STIR';
       else if (has(/\bt1\w*\b/)) base = 'T1';
       else if (has(/\bt2\w*\b/)) base = 'T2';
       else if (has(/\bpd\w*\b|\bproton\b/)) base = 'PD';
@@ -5321,7 +5800,8 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     let role = null;
     if (ind && recognized) role = keys.some(k => isKeyRow(ind.key, k)) ? 'key' : 'supporting';
     const bases = Array.from(new Set(cats.map(c => c.base)));
-    const baseType = bases.length === 1 ? bases[0] : '';
+    const baseType = bases.length !== 1 ? ''
+      : (bases[0] === 'T2 FLAIR' ? (flairTrType(name, sequenceType) || 'T2 FLAIR') : bases[0]);
     const keyPriority = role === 'key'
       ? ((ind.region === 'Spine' || keys.includes('thin-t2')) ? 'cord-nerve' : 'enhancement-pathology')
       : '';
@@ -5727,10 +6207,20 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     // type can be read unambiguously off the protocol name (matches one,
     // and only one, of the TR Ranges tab's configured types). Same
     // findTrRange()-backed range the Optimizer already enforces.
-    const nameMatches = trRanges.filter(r =>
-      r.sequenceType && Number.isFinite(r.minTr) && Number.isFinite(r.maxTr)
-      && new RegExp(`\\b${r.sequenceType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(p.name)
-    );
+    const stirRange = findTrRange('STIR');
+    const flairRange = findTrRange(flairTrType(p.name, p.sequenceType));
+    const greType = greTrType(p.name, p.sequenceType);
+    const greRange = greType === 'T1 GRE' ? findTrRange('T1 GRE') : null;
+    const nameMatches = greType
+      ? (greRange && Number.isFinite(greRange.minTr) && Number.isFinite(greRange.maxTr) ? [greRange] : [])
+      : flairRange && Number.isFinite(flairRange.minTr) && Number.isFinite(flairRange.maxTr)
+      ? [flairRange]
+      : hasInversionPulse(p.name, p.sequenceType) && stirRange && Number.isFinite(stirRange.minTr) && Number.isFinite(stirRange.maxTr)
+      ? [stirRange]
+      : trRanges.filter(r =>
+        r.sequenceType && Number.isFinite(r.minTr) && Number.isFinite(r.maxTr)
+        && new RegExp(`\\b${r.sequenceType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(p.name)
+      );
     if (nameMatches.length === 1 && Number.isFinite(p.tr)) {
       const { minTr, maxTr, sequenceType } = nameMatches[0];
       const inRange = p.tr >= minTr && p.tr <= maxTr;
@@ -6098,7 +6588,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
         <dt>To</dt><dd>${escapeHtml(guide.to)}</dd>
       </dl>
       ${coverageCheckHtml(p, guide)}
-      <details class="pg-tips"><summary>Tips (${guide.tips.length})</summary><ul>${guide.tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul></details>
+      <details class="pg-tips"${learnModeOn() ? ' open' : ''}><summary>Tips (${guide.tips.length})</summary><ul>${guide.tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul></details>
       ${links.length ? `<div class="pg-links"><div class="pg-links-label">Learn more</div>${links.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.title || l.url)} ↗</a>`).join('')}</div>` : ''}
       <div class="lib-note pg-foot">Generic guide. Always follow your site’s protocol and the radiologist’s request.</div>`;
     planGuideOverlay.classList.add('show');
@@ -7009,6 +7499,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
       // ids of the protocols above, in the order the Library shows them (null = default order)
       protocolOrder: protocolOrder ? protocolOrder.filter(id => protocols.some(pr => pr.id === id)) : null,
       examSets,
+      newSiteChecklists: { sites: newSiteStore },
     };
     const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -7043,6 +7534,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
         let incomingLists = [];
         let incomingOrder = null;
         let incomingExamSets = [];
+        let incomingNewSite = null;
         if (Array.isArray(parsed)) {
           incomingProtocols = parsed;
         } else if (parsed && typeof parsed === 'object') {
@@ -7053,6 +7545,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
           if (Array.isArray(parsed.nsaExceptions)) incomingExceptions = parsed.nsaExceptions;
           if (parsed.facilityLists) incomingLists = sanitizeFacilityLists(parsed.facilityLists);
           if (Array.isArray(parsed.examSets)) incomingExamSets = sanitizeExamSets(parsed.examSets);
+          if (parsed.newSiteChecklists && typeof parsed.newSiteChecklists === 'object') incomingNewSite = parsed.newSiteChecklists;
           if (Array.isArray(parsed.protocolOrder)) incomingOrder = parsed.protocolOrder.filter(x => typeof x === 'string');
           if (parsed.examIndications && typeof parsed.examIndications === 'object' && !Array.isArray(parsed.examIndications)) {
             incomingRoles = sanitizeKeyRows(parsed.examIndications, true);
@@ -7099,8 +7592,9 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
           const have = facilityLists.find(x => x.name === f.name);
           return !have || f.scanners.some(sc => !have.scanners.some(x => x.model === sc.model && x.room === sc.room));
         });
-        if (newExamSets.length === 0 && newListEntries.length === 0 && validProtocols.length === 0 && validAcr.length === 0 && validTr.length === 0 && validOutcomes.length === 0 && newExceptions.length === 0 && roleKeysIncoming.length === 0) {
-          if (skippedExisting > 0 || incomingExamSets.length > 0 || incomingOutcomes.length > 0 || cleanedExceptions.length > 0 || incomingLists.length > 0) {
+        const newSiteCount = mergeNewSiteChecklists(incomingNewSite, false);
+        if (newSiteCount === 0 && newExamSets.length === 0 && newListEntries.length === 0 && validProtocols.length === 0 && validAcr.length === 0 && validTr.length === 0 && validOutcomes.length === 0 && newExceptions.length === 0 && roleKeysIncoming.length === 0) {
+          if (incomingNewSite || skippedExisting > 0 || incomingExamSets.length > 0 || incomingOutcomes.length > 0 || cleanedExceptions.length > 0 || incomingLists.length > 0) {
             alert('Nothing new to import — everything in that file (protocols, exam sets, results, exceptions, facilities and scanners) is already in this browser.');
             return;
           }
@@ -7116,6 +7610,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
         if (validOutcomes.length) parts.push(`${validOutcomes.length} logged result(s)`);
         if (newExceptions.length) parts.push(`${newExceptions.length} NSA exception${newExceptions.length === 1 ? '' : 's'}`);
         if (roleKeysIncoming.length) parts.push(`${roleKeysIncoming.length} exam-indication Key/Supporting set${roleKeysIncoming.length === 1 ? '' : 's'}`);
+        if (newSiteCount) parts.push(`${newSiteCount} First Day checklist${newSiteCount === 1 ? '' : 's'}`);
         if (newListEntries.length) parts.push(`${newListEntries.length} facilit${newListEntries.length === 1 ? 'y' : 'ies'} with new scanners in the Facility/Scanner list`);
         const hasReferenceData = validAcr.length > 0 || validTr.length > 0 || roleKeysIncoming.length > 0;
         const confirmMsg = `Import ${parts.join(', ')}?`
@@ -7184,6 +7679,8 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
           persistFacilityLists();
           renderManageLists();
         }
+
+        if (newSiteCount) mergeNewSiteChecklists(incomingNewSite, true);
 
         if (roleKeysIncoming.length) {
           Object.assign(examKeyRows, incomingRoles);
@@ -8038,7 +8535,16 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     // TR, not from quietly leaning on voxel size the way Fastest/Balanced
     // may. Still capped to a "modest" time increase overall. CS-SENSE
     // factor held fixed, same as above.
-    const senseDownCandidates = csSense ? [searchBase.sense] : stepsDown(searchBase.sense, 1, 0.5);
+    // Quality-first searches from the SAVED protocol, not from the personal
+    // NSA rule's result: Otis decided (2026-11-24) that Quality-first never
+    // drops NSA below what's saved, so it can never lower SNR. The NSA rule
+    // still drives Fastest/Balanced/Aggressive above and below.
+    const qualitySenseStart = csCapped ? CS_2D_MAX : start.sense;
+    const senseDownCandidates = csSense ? [qualitySenseStart] : stepsDown(start.sense, 1, 0.5);
+    const qualityNsaCandidates = Array.from(new Set([start.nsa, ...nsaUpCandidates, ...(role === 'key' ? nsaSearchUp(start.nsa) : [])]))
+      .filter(n => n >= start.nsa - 1e-9)
+      .sort((a, b) => a - b);
+    const qualityOversampling = start.oversamplingPercent || 0;
 
     // Quality-first's TR: try raising it toward the top of the accepted
     // range first (protects T1 recovery/SNR — see trSummaryText), since
@@ -8050,7 +8556,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     function pickQualityTr(sense, nsa, scale) {
       const highTr = Math.max(start.tr, trRange.maxTr);
       if (highTr > start.tr) {
-        const trial = buildCandidate(sense, nsa, scale, highTr);
+        const trial = buildCandidate(sense, nsa, scale, highTr, qualityOversampling);
         if (passesPriorityGuard(trial.result) && trial.result.time.modelRatio <= qualityMaxTimeRatio) {
           return highTr;
         }
@@ -8060,10 +8566,10 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
 
     let quality = null;
     for (const sense of senseDownCandidates) {
-      for (const nsa of nsaUpCandidates) {
+      for (const nsa of qualityNsaCandidates) {
         for (const scale of qualityMatrixScales) {
           const tr = pickQualityTr(sense, nsa, scale);
-          const { candidate, result } = buildCandidate(sense, nsa, scale, tr);
+          const { candidate, result } = buildCandidate(sense, nsa, scale, tr, qualityOversampling);
           if (!passesPriorityGuard(result)) continue;
           if (result.time.modelRatio > qualityMaxTimeRatio) continue;
 
@@ -8575,7 +9081,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
           <span class="${nsaStep.result.snr.percentChange >= 0 ? 'good' : 'bad'}">${nsaStep.result.snr.comparable ? formatPercent(nsaStep.result.snr.percentChange) + ' SNR' : 'SNR: N/A'}</span>
         </div>`;
     }
-    return `<div class="${cls}"><div class="nsa-step-label">${escapeHtml(label)}</div><div class="nsa-step-summary">${escapeHtml(nsaStep.summary || '')}</div>${nsaStep.foldRef ? `<div class="fold-pct">${escapeHtml(nsaStep.foldRef)}</div>` : ''}${resultHtml}</div>`;
+    return `<div class="${cls}"><div class="nsa-step-label">${escapeHtml(label)}</div><div class="nsa-step-summary">${escapeHtml(nsaStep.summary || '')}</div>${nsaStep.foldRef ? `<div class="fold-pct">${escapeHtml(nsaStep.foldRef)}</div>` : ''}${resultHtml}${nsaStep.changed && !nsaStep.excepted ? '<div class="nsa-step-summary">Quality-first keeps your saved NSA, so it never lowers SNR.</div>' : ''}</div>`;
   }
 
   // Generalized so both the modal (saved-protocol) optimizer and the
@@ -9677,6 +10183,12 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
   function quickSequenceInfo(p) {
     const usable = trRanges.filter(r => r.sequenceType && Number.isFinite(r.minTr) && Number.isFinite(r.maxTr));
     if (p.sequenceType && usable.some(r => r.sequenceType === p.sequenceType)) return { type: p.sequenceType, source: 'saved', options: usable.map(r => r.sequenceType) };
+    const gre = greTrType(p.name, p.sequenceType);
+    if (gre === 'T1 GRE' && usable.some(r => r.sequenceType === 'T1 GRE')) return { type: 'T1 GRE', source: 'name', options: usable.map(r => r.sequenceType) };
+    if (gre) return { type: '', source: 'gre', options: usable.map(r => r.sequenceType) };
+    const flair = flairTrType(p.name, p.sequenceType);
+    if (flair && usable.some(r => r.sequenceType === flair)) return { type: flair, source: 'name', options: usable.map(r => r.sequenceType) };
+    if (hasInversionPulse(p.name, p.sequenceType) && usable.some(r => r.sequenceType === 'STIR')) return { type: 'STIR', source: 'name', options: usable.map(r => r.sequenceType) };
     const matches = usable.filter(r => new RegExp(`\\b${r.sequenceType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(p.name));
     if (matches.length === 1) return { type: matches[0].sequenceType, source: 'name', options: usable.map(r => r.sequenceType) };
     return { type: '', source: 'none', options: usable.map(r => r.sequenceType) };
@@ -9956,6 +10468,8 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
   // the category's usual one when a TR range exists for it.
   function quickEffectiveType(info, roleInfo) {
     if (info.type) return { type: info.type, source: info.source };
+    // Gradient echo with no range of its own: don't fall back to a spin echo range.
+    if (info.source === 'gre') return { type: '', source: 'none' };
     if (roleInfo.baseType && info.options.includes(roleInfo.baseType)) return { type: roleInfo.baseType, source: 'category' };
     return { type: '', source: 'none' };
   }
@@ -10918,16 +11432,23 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
   }
   // Finds each member of an exam: by id when the set names one, else by name + facility
   // (exact name first, then ignoring case). Several matches use the first and say so.
-  function resolveExamMembers(set) {
+  function resolveExamMembers(set, list = protocols) {
+    // Name matches stay inside the exam's own region when it has one, so a
+    // brain exam's "Sag T1" never picks up a T-spine "SAG T1" (2026-12-02).
+    // Same-scanner copies are tried first.
+    const atSite = list.filter(pr => !set.facility || sameText(pr.facility, set.facility));
+    const inRegion = set.region ? atSite.filter(pr => sameText(pr.region, set.region)) : [];
+    const pool = inRegion.length ? inRegion : atSite;
+    const sameScanner = set.scannerModel ? pool.filter(pr => sameText(pr.scannerModel, set.scannerModel)) : [];
     return set.protocols.map((name, i) => {
-      const id = set.protocolIds[i];
+      const id = (set.protocolIds || [])[i];
       if (id) {
-        const hit = protocols.find(pr => pr.id === id);
+        const hit = list.find(pr => pr.id === id);
         if (hit) return { name, protocol: hit, via: 'id', matches: 1 };
       }
-      const here = protocols.filter(pr => !set.facility || sameText(pr.facility, set.facility));
-      let found = here.filter(pr => pr.name === name);
-      if (!found.length) found = here.filter(pr => sameText(pr.name, name));
+      const pick = (arr) => { let f = arr.filter(pr => pr.name === name); if (!f.length) f = arr.filter(pr => sameText(pr.name, name)); return f; };
+      let found = pick(sameScanner);
+      if (!found.length) found = pick(pool);
       return { name, protocol: found[0] || null, via: found.length ? 'name' : '', matches: found.length };
     });
   }
@@ -11410,6 +11931,397 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     if (p) { calcLoadedProtocolId = p.id; calcLoadedProtocolName = p.name; }
   } catch (e) { /* convenience only */ }
 
+  // ---------------------------------------------------------------------
+  // First Day tab: a checklist for the first shift at a new site or scanner.
+  // One saved record per facility + scanner (ticks, notes, your own items),
+  // stored under NEW_SITE_KEY and carried in Export/Import backup as
+  // newSiteChecklists. Console hints are "usually" hints by vendor: the
+  // console is the authority, so each one says to confirm it there.
+  // ---------------------------------------------------------------------
+  const NEW_SITE_KEY = 'mriq.newSiteChecklists.v1';
+  const NEW_SITE_PICK_KEY = 'mriq.newSitePick.v1';
+
+  // vendor hint keys match SCANNER_VENDORS; '' = no vendor picked yet.
+  const NEW_SITE_SECTIONS = [
+    { id: 'safety', title: 'Safety first (before your first patient)', items: [
+      { id: 'zones', text: 'Get door access and learn who is allowed into Zone III and Zone IV.', why: 'Only screened people and MR-safe equipment go past the magnet room door.' },
+      { id: 'screening', text: 'Find the MRI screening form and who signs off on it (tech, nurse or radiologist).', why: 'Every site runs screening a little differently. Know who has the final say.' },
+      { id: 'implants', text: 'Learn how implants and devices are checked here, and who approves MR Conditional scans.', why: 'Pacemakers, stimulators and pumps often need a radiologist or physicist to approve them, plus special scanner settings.' },
+      { id: 'emergency', text: 'Find the quench button, the emergency stop, the code plan and the MR-safe stretcher.', why: 'In a code, the patient comes OUT of the magnet room. The code team never runs in.' },
+      { id: 'contrast-policy', text: 'Read the contrast policy: who can inject, kidney function (eGFR) cutoff, prior reactions, pregnancy.', why: 'Gadolinium rules change by site. Know when you need a radiologist before you inject.' },
+      { id: 'reaction-kit', text: 'Find the contrast reaction kit, the crash cart and the nearest nurse or doctor.', why: 'Reactions are rare but fast. Know where everything is before you need it.' },
+    ] },
+    { id: 'room', title: 'The room and coils', items: [
+      { id: 'coils', text: 'List every coil on hand and where each one is stored.', why: 'Use the note to write them down, e.g. “Head 20ch, knee 16ch, flex coils in left cabinet.”', notePrompt: true },
+      { id: 'coil-connect', text: 'Learn how coils plug in and how the console shows a coil is connected.', why: 'A coil that isn’t recognized gives dark, noisy images or a scan that won’t start.' },
+      { id: 'aids', text: 'Find the pads, wedges, sandbags, straps, earplugs and headphones.', why: 'Good padding means less motion, and less motion means fewer repeat scans.' },
+      { id: 'table', text: 'Check the table weight limit and the bore size.', why: 'Know the limits before a large patient is on your schedule.' },
+      { id: 'injector', text: 'Learn the power injector: loading, priming and how it starts with the scan.', why: 'Dynamic and post-contrast timing depends on it.' },
+      { id: 'comfort', text: 'Test the intercom, the patient squeeze ball and the music or headphones.', why: 'The squeeze ball is the patient’s only way to stop the scan.' },
+    ] },
+    { id: 'console', title: 'The console', items: [
+      { id: 'protocol-tree', text: 'Find the protocol tree: where this site’s routine protocols live.', why: 'Site protocols are usually kept apart from the factory ones. Use the site ones.', hints: {
+        Philips: 'ExamCards. Site cards are usually in the hospital’s own folder, not the Philips folder.',
+        GE: 'Protocol selection by body region. Site protocols are usually kept apart from GE’s factory protocols.',
+        Siemens: 'The protocol tree (Exam Explorer / Dot). USER folders hold the site’s programs; SIEMENS folders are factory.',
+        'Toshiba/Canon': 'The protocol list is sorted by body region. Ask which folder is the site’s routine set.',
+        Hitachi: 'The protocol list is sorted by body region. Ask which folder is the site’s routine set.',
+      } },
+      { id: 'save-rules', text: 'Ask if you may change and save protocols, and how to save without overwriting the site version.', why: 'Most sites lock the routine protocols. Changes for one patient usually aren’t saved.' },
+      { id: 'key-settings', text: 'Find where NSA, parallel imaging, matrix/FOV, TR/TE and turbo factor live.', why: 'These are the settings MR IQ trades off. Knowing where they are makes every fix faster.', hints: {
+        Philips: 'Summary tab shows everything. Geometry: FOV, voxel, slices, fold-over suppression, SENSE. Contrast: TR, TE, TSE factor. Scan time shows with the parameters.',
+        GE: 'Scan Timing: TR, TE, ETL. Scanning Range: FOV, slice thickness, spacing. Acquisition Timing: matrix, NEX, freq direction. ASSET is in Imaging Options. Scan time shows at the bottom.',
+        Siemens: 'Routine: slices, FOV, TR, TE, averages. Resolution: matrix and iPAT (GRAPPA). Sequence: turbo factor, bandwidth. TA shows at the top.',
+        'Toshiba/Canon': 'Look for NAQ (averages), SPEEDER (parallel imaging), matrix and ETL on the parameter screen. Layouts change with software, so take a photo.',
+        Hitachi: 'Look for NAQ (averages), RAPID (parallel imaging), matrix and echo train on the parameter screen. Layouts change with software, so take a photo.',
+      } },
+      { id: 'time-sar', text: 'Find the scan time, SAR and nerve stimulation (PNS) readouts.', why: 'Check them before you press start. A SAR stop mid-scan costs you the sequence.', hints: {
+        Philips: 'Total scan duration and SAR/PNS show with the parameters. Conflicts appear before the scan starts.',
+        GE: 'Scan time and SAR show on the parameter screen. Check them after every change.',
+        Siemens: 'TA shows at the top of the program card. SAR is checked when you apply.',
+      } },
+      { id: 'planning', text: 'Learn the planning screen: copy slices from the last scan, add sat bands, angle the stack.', why: 'Copying the plan keeps every sequence lined up and saves minutes per exam.' },
+      { id: 'pacs', text: 'Learn how images get to PACS and how to make reformats (MPRs).', why: 'An exam isn’t done until the radiologist can see it.' },
+      { id: 'restart', text: 'Ask how to restart the console or recon if it freezes, and who to call.', why: 'Every system hangs sometimes. Know the safe way to restart before it happens.' },
+      { id: 'photo', text: 'Photograph the main parameter screen for one routine protocol.', why: 'With that photo, MR IQ can be set up to match this console.' },
+    ] },
+    { id: 'people', title: 'People and phone numbers', items: [
+      { id: 'lead', text: 'Lead tech or supervisor: name and how to reach them.', notePrompt: true },
+      { id: 'rad', text: 'Radiologist reading room: phone number and who protocols the exams.', notePrompt: true },
+      { id: 'safety-officer', text: 'MR safety officer or physicist: who answers implant questions.', notePrompt: true },
+      { id: 'nurse', text: 'Nurse or IV team: who starts IVs and helps with reactions or sedation.', notePrompt: true },
+      { id: 'help', text: 'Service, IT and PACS help: who to call when the scanner or network breaks.', notePrompt: true },
+      { id: 'desk', text: 'Scheduling or front desk: who to call about late, early or added patients.', notePrompt: true },
+    ] },
+    { id: 'workflow', title: 'How the day runs', items: [
+      { id: 'orders', text: 'Learn how orders get protocoled: who picks the protocol and where it’s written.', why: 'If the protocol isn’t clear, ask before the patient is on the table.' },
+      { id: 'worklist', text: 'Learn how the worklist and patient registration work on this console.', why: 'Wrong patient info on images is a serious error and slow to fix.' },
+      { id: 'slots', text: 'Find out how long each exam slot is and what to do when you’re running late.', why: 'MR IQ’s Quick tab can help you trim time when the schedule slips.' },
+      { id: 'call-rad', text: 'Learn when to call the radiologist mid-exam (add contrast, add a sequence, stop early).', why: 'Each site has its own line between “tech decides” and “call the radiologist.”' },
+      { id: 'document', text: 'Learn what to document after each exam: contrast dose and lot, notes, any incident.', why: 'Missed paperwork is the most common first-week mistake.' },
+    ] },
+    { id: 'mriq', title: 'Set up MR IQ for this site', items: [
+      { id: 'mriq-lists', text: 'Add this facility and scanner (done when you pick them above).', why: 'They show up in every Facility and Scanner dropdown in MR IQ.' },
+      { id: 'mriq-import', text: 'Import your backup file so your protocols and exam sets are here.', why: 'Each web address keeps its own data. Export backup and Import backup move it.' },
+      { id: 'mriq-time', text: 'Scan one routine protocol and check its console time matches MR IQ.', why: 'If it doesn’t match, trust the console and log the difference.' },
+    ] },
+  ];
+
+  function newSiteLoad() {
+    try {
+      const v = JSON.parse(localStorage.getItem(NEW_SITE_KEY));
+      return v && typeof v === 'object' && v.sites && typeof v.sites === 'object' ? v.sites : {};
+    } catch (e) { return {}; }
+  }
+  let newSiteStore = newSiteLoad();
+  function persistNewSite() {
+    try { localStorage.setItem(NEW_SITE_KEY, JSON.stringify({ sites: newSiteStore })); setNewSiteStatus(''); }
+    catch (e) { setNewSiteStatus('Could not save in this browser (private window or storage full). Export backup to keep it.', true); }
+  }
+  const newSiteKey = (facility, model, room) => [facility, model, room].map(x => String(x || '').trim().toLowerCase()).join('|');
+
+  // Sanitizes a record from storage or a backup file.
+  function cleanNewSiteRecord(r) {
+    if (!r || typeof r !== 'object' || !r.facility) return null;
+    const checked = {};
+    if (r.checked && typeof r.checked === 'object') Object.keys(r.checked).forEach(k => { if (r.checked[k] === true) checked[k] = true; });
+    const notes = {};
+    if (r.notes && typeof r.notes === 'object') Object.keys(r.notes).forEach(k => { if (typeof r.notes[k] === 'string' && r.notes[k].trim()) notes[k] = r.notes[k].slice(0, 2000); });
+    const custom = Array.isArray(r.custom) ? r.custom.filter(c => c && typeof c.id === 'string' && typeof c.text === 'string' && c.text.trim() && NEW_SITE_SECTIONS.some(s => s.id === c.section))
+      .map(c => ({ id: c.id, section: c.section, text: c.text.slice(0, 300) })) : [];
+    return {
+      facility: String(r.facility), scanner: String(r.scanner || ''), room: String(r.room || ''),
+      vendor: SCANNER_VENDORS.includes(r.vendor) ? r.vendor : '',
+      checked, notes, custom, updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : '',
+    };
+  }
+
+  // Backup import: adds sites you don't have, and for sites you do, adds ticks,
+  // notes (only where yours is empty) and your own items. Never removes anything.
+  // With apply false it only counts how many sites would change.
+  function mergeNewSiteChecklists(incoming, apply) {
+    if (!incoming || typeof incoming !== 'object') return 0;
+    const sites = incoming.sites && typeof incoming.sites === 'object' ? incoming.sites : incoming;
+    let changed = 0;
+    Object.keys(sites).forEach(k => {
+      const r = cleanNewSiteRecord(sites[k]);
+      if (!r) return;
+      const key = newSiteKey(r.facility, r.scanner, r.room);
+      const have = newSiteStore[key];
+      if (!have) { changed += 1; if (apply) newSiteStore[key] = r; return; }
+      const addTicks = Object.keys(r.checked).filter(id => !have.checked[id]);
+      const addNotes = Object.keys(r.notes).filter(id => !have.notes[id]);
+      const addCustom = r.custom.filter(c => !have.custom.some(x => x.id === c.id));
+      if (!addTicks.length && !addNotes.length && !addCustom.length) return;
+      changed += 1;
+      if (!apply) return;
+      addTicks.forEach(id => { have.checked[id] = true; });
+      addNotes.forEach(id => { have.notes[id] = r.notes[id]; });
+      have.custom = have.custom.concat(addCustom);
+      if (!have.vendor && r.vendor) have.vendor = r.vendor;
+    });
+    if (apply && changed) { persistNewSite(); renderNewSite(); }
+    return changed;
+  }
+  Object.keys(newSiteStore).forEach(k => { const r = cleanNewSiteRecord(newSiteStore[k]); if (r) newSiteStore[k] = r; else delete newSiteStore[k]; });
+
+  const nsEls = {
+    facility: document.getElementById('ns-facility'),
+    scanner: document.getElementById('ns-scanner'),
+    vendor: document.getElementById('ns-vendor'),
+    progress: document.getElementById('ns-progress'),
+    sections: document.getElementById('ns-sections'),
+    footer: document.getElementById('ns-footer'),
+    status: document.getElementById('ns-status'),
+  };
+  const nsPick = { facility: '', scannerId: '' };
+  const nsOpen = new Set();     // sections the person opened or closed this visit
+  const nsClosed = new Set();
+  const nsEditing = new Set();  // item ids with the note box open
+  try {
+    const p = JSON.parse(localStorage.getItem(NEW_SITE_PICK_KEY));
+    if (p && typeof p.facility === 'string') { nsPick.facility = p.facility; nsPick.scannerId = typeof p.scannerId === 'string' ? p.scannerId : ''; }
+  } catch (e) { /* convenience only */ }
+  function rememberNewSitePick() {
+    try { localStorage.setItem(NEW_SITE_PICK_KEY, JSON.stringify(nsPick)); } catch (e) { /* convenience only */ }
+  }
+  function setNewSiteStatus(msg, isError) {
+    nsEls.status.textContent = msg || '';
+    nsEls.status.style.color = isError ? 'var(--bad)' : '';
+  }
+
+  function nsCurrent() {
+    const fac = facilityLists.find(f => f.name === nsPick.facility) || null;
+    const sc = fac ? (fac.scanners.find(x => x.id === nsPick.scannerId) || null) : null;
+    return { fac, sc };
+  }
+  function nsRecord(create) {
+    const { fac, sc } = nsCurrent();
+    if (!fac || !sc) return null;
+    const key = newSiteKey(fac.name, sc.model, sc.room);
+    if (!newSiteStore[key] && create) {
+      newSiteStore[key] = { facility: fac.name, scanner: sc.model, room: sc.room || '', vendor: sc.vendor || guessScannerVendor(sc.model) || '', checked: {}, notes: {}, custom: [], updatedAt: '' };
+    }
+    return newSiteStore[key] || null;
+  }
+  function nsTouch(rec) { rec.updatedAt = new Date().toISOString(); persistNewSite(); }
+  function nsItems(section, rec) {
+    const custom = rec ? rec.custom.filter(c => c.section === section.id).map(c => ({ id: c.id, text: c.text, mine: true })) : [];
+    return section.items.concat(custom);
+  }
+  function nsAutoChecked(itemId) { return itemId === 'mriq-lists' && !!nsCurrent().sc; }
+
+  function renderNewSite() {
+    // Facility + scanner pickers, from the same lists as the rest of the app.
+    const facs = facilityLists.slice().sort((a, b) => nameSort(a.name, b.name));
+    if (!facs.some(f => f.name === nsPick.facility)) nsPick.facility = facs.length ? facs[0].name : '';
+    nsEls.facility.innerHTML = (facs.length ? '' : '<option value="">— No facilities yet —</option>')
+      + facs.map(f => `<option value="${esc(f.name)}"${f.name === nsPick.facility ? ' selected' : ''}>${esc(f.name)}</option>`).join('')
+      + '<option value="__add">+ Add new facility…</option>';
+    const fac = facs.find(f => f.name === nsPick.facility) || null;
+    const scs = fac ? fac.scanners.slice().sort((a, b) => nameSort(a.model, b.model)) : [];
+    if (!scs.some(x => x.id === nsPick.scannerId)) nsPick.scannerId = scs.length ? scs[0].id : '';
+    nsEls.scanner.innerHTML = (scs.length ? '' : '<option value="">— No scanners yet —</option>')
+      + scs.map(x => `<option value="${esc(x.id)}"${x.id === nsPick.scannerId ? ' selected' : ''}>${esc(x.model + (x.room ? ' — ' + x.room : ''))}</option>`).join('')
+      + (fac ? '<option value="__add">+ Add new scanner…</option>' : '');
+    nsEls.scanner.disabled = !fac;
+
+    const rec = nsRecord(false);
+    const { sc } = nsCurrent();
+    const vendor = rec ? rec.vendor : (sc ? (sc.vendor || guessScannerVendor(sc.model) || '') : '');
+    nsEls.vendor.innerHTML = [['', '— Not sure yet —'], ...SCANNER_VENDORS.map(v => [v, v])]
+      .map(([v, l]) => `<option value="${esc(v)}"${v === vendor ? ' selected' : ''}>${esc(l)}</option>`).join('');
+    nsEls.vendor.disabled = !sc;
+
+    if (!sc) {
+      nsEls.progress.innerHTML = '';
+      nsEls.sections.innerHTML = `<div class="panel ns-empty">${fac ? 'Add the scanner you’ll be working on' : 'Add the facility you’re starting at'} with the menu above to start its checklist.</div>`;
+      nsEls.footer.style.display = 'none';
+      return;
+    }
+    nsEls.footer.style.display = '';
+
+    let total = 0; let done = 0;
+    let firstOpenPicked = false;
+    const sectionsHtml = NEW_SITE_SECTIONS.map(section => {
+      const items = nsItems(section, rec);
+      const isDone = it => nsAutoChecked(it.id) || !!(rec && rec.checked[it.id]);
+      const secDone = items.filter(isDone).length;
+      total += items.length; done += secDone;
+      const complete = secDone === items.length;
+      // Open: what you opened this visit, else the first unfinished section.
+      let open = nsOpen.has(section.id);
+      if (!open && !nsClosed.has(section.id) && !complete && !firstOpenPicked) open = true;
+      if (!complete && !nsClosed.has(section.id)) firstOpenPicked = true;
+      if (nsClosed.has(section.id)) open = false;
+      const itemsHtml = items.map(it => {
+        const checked = isDone(it);
+        const auto = nsAutoChecked(it.id);
+        const note = rec ? (rec.notes[it.id] || '') : '';
+        const hint = it.hints ? (it.hints[vendor] || '') : '';
+        const hintHtml = it.hints
+          ? `<div class="ns-hint">${hint ? `<b>Usually on ${esc(vendor)}:</b> ${esc(hint)} Confirm at the console.` : (vendor ? 'Take a photo of where you find it. Layouts change with software versions.' : 'Pick the console vendor above to see where this usually is.')}</div>`
+          : '';
+        const editing = nsEditing.has(it.id);
+        return `<div class="ns-item${checked ? ' checked' : ''}" data-item="${esc(it.id)}">
+          <div class="ns-row">
+            <input type="checkbox" id="ns-cb-${esc(it.id)}" data-act="tick"${checked ? ' checked' : ''}${auto ? ' disabled' : ''} aria-label="Done">
+            <div class="ns-body">
+              <label class="ns-text" for="ns-cb-${esc(it.id)}">${esc(it.text)}</label>
+              ${it.why ? `<div class="ns-why">${esc(it.why)}</div>` : ''}
+              ${hintHtml}
+              ${editing
+                ? `<textarea class="ns-note" data-act="note" placeholder="${it.notePrompt ? 'Name, extension, where to find them…' : 'What you found out…'}">${esc(note)}</textarea>`
+                : (note ? `<div class="ns-note-show">${esc(note)}</div>` : '')}
+              <div class="ns-tools">
+                <button type="button" class="ns-link" data-act="${editing ? 'note-done' : 'note-edit'}">${editing ? 'Done with note' : (note ? 'Edit note' : '+ Add note')}</button>
+                ${it.mine ? '<button type="button" class="ns-link danger" data-act="remove">Remove item</button>' : ''}
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      return `<details class="ns-sec${complete ? ' done' : ''}" data-sec="${esc(section.id)}"${open ? ' open' : ''}>
+        <summary><span class="ns-sec-title">${esc(section.title)}</span><span class="ns-sec-count">${complete ? '✓ ' : ''}${secDone}/${items.length}</span></summary>
+        <div class="ns-items">${itemsHtml}</div>
+        <div class="ns-addrow"><button type="button" class="ns-link" data-act="add">+ Add your own item</button></div>
+      </details>`;
+    }).join('');
+    nsEls.sections.innerHTML = sectionsHtml;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    nsEls.progress.innerHTML = `<div class="ns-progress-text">${done} of ${total} done${done === total ? ' — you know this site!' : ''}</div>
+      <div class="ns-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>`;
+  }
+
+  nsEls.facility.addEventListener('change', async () => {
+    if (nsEls.facility.value === '__add') {
+      const fac = await addFacilityDialog();
+      if (fac) { nsPick.facility = fac.name; nsPick.scannerId = ''; renderManageLists(); }
+    } else {
+      nsPick.facility = nsEls.facility.value; nsPick.scannerId = '';
+    }
+    nsEditing.clear(); rememberNewSitePick(); renderNewSite();
+  });
+  nsEls.scanner.addEventListener('change', async () => {
+    if (nsEls.scanner.value === '__add') {
+      const sc = await addScannerDialog(nsPick.facility);
+      if (sc) { nsPick.scannerId = sc.id; renderManageLists(); }
+    } else {
+      nsPick.scannerId = nsEls.scanner.value;
+    }
+    nsEditing.clear(); rememberNewSitePick(); renderNewSite();
+  });
+  nsEls.vendor.addEventListener('change', () => {
+    const rec = nsRecord(true);
+    if (!rec) return;
+    rec.vendor = nsEls.vendor.value;
+    nsTouch(rec); renderNewSite();
+  });
+
+  // Remember which sections you open or close so a re-render doesn't fold them.
+  nsEls.sections.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!d.matches || !d.matches('details.ns-sec')) return;
+    const id = d.dataset.sec;
+    if (d.open) { nsOpen.add(id); nsClosed.delete(id); } else { nsClosed.add(id); nsOpen.delete(id); }
+  }, true);
+
+  nsEls.sections.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el.dataset.act !== 'tick') return;
+    const itemEl = el.closest('[data-item]');
+    const sec = el.closest('details.ns-sec');
+    const rec = nsRecord(true);
+    if (!rec || !itemEl) return;
+    const id = itemEl.dataset.item;
+    if (el.checked) rec.checked[id] = true; else delete rec.checked[id];
+    if (sec) nsOpen.add(sec.dataset.sec);
+    nsTouch(rec); renderNewSite();
+  });
+  // Notes save as you type, so nothing is lost if the phone locks.
+  nsEls.sections.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el.dataset.act !== 'note') return;
+    const rec = nsRecord(true);
+    const itemEl = el.closest('[data-item]');
+    if (!rec || !itemEl) return;
+    const v = el.value.slice(0, 2000);
+    if (v.trim()) rec.notes[itemEl.dataset.item] = v; else delete rec.notes[itemEl.dataset.item];
+    nsTouch(rec);
+  });
+  nsEls.sections.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const sec = btn.closest('details.ns-sec');
+    const itemEl = btn.closest('[data-item]');
+    const act = btn.dataset.act;
+    if (sec) nsOpen.add(sec.dataset.sec);
+    if (act === 'note-edit' && itemEl) {
+      nsEditing.add(itemEl.dataset.item);
+      renderNewSite();
+      const ta = nsEls.sections.querySelector(`[data-item="${CSS.escape(itemEl.dataset.item)}"] textarea`);
+      if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+    } else if (act === 'note-done' && itemEl) {
+      nsEditing.delete(itemEl.dataset.item);
+      renderNewSite();
+    } else if (act === 'remove' && itemEl) {
+      const rec = nsRecord(false);
+      if (!rec) return;
+      const id = itemEl.dataset.item;
+      rec.custom = rec.custom.filter(c => c.id !== id);
+      delete rec.checked[id]; delete rec.notes[id];
+      nsTouch(rec); renderNewSite();
+    } else if (act === 'add' && sec) {
+      const vals = await miniDialog({
+        title: 'Add your own item',
+        okLabel: 'Add',
+        fields: [{ key: 'text', label: 'What do you need to find out?', placeholder: 'e.g. Where the contrast warmer is' }],
+        validate: v => (!v.text ? 'Type the item first.' : ''),
+      });
+      if (!vals) return;
+      const rec = nsRecord(true);
+      if (!rec) return;
+      rec.custom.push({ id: 'my-' + makeId(), section: sec.dataset.sec, text: vals.text.slice(0, 300) });
+      nsTouch(rec); renderNewSite();
+    }
+  });
+
+  document.getElementById('ns-copy').addEventListener('click', async () => {
+    const rec = nsRecord(false);
+    const { fac, sc } = nsCurrent();
+    if (!fac || !sc) return;
+    const lines = [`First day checklist: ${fac.name}, ${sc.model}${sc.room ? ' (' + sc.room + ')' : ''}`];
+    NEW_SITE_SECTIONS.forEach(section => {
+      lines.push('', section.title.toUpperCase());
+      nsItems(section, rec).forEach(it => {
+        const done = nsAutoChecked(it.id) || !!(rec && rec.checked[it.id]);
+        lines.push(`[${done ? 'x' : ' '}] ${it.text}`);
+        const note = rec ? rec.notes[it.id] : '';
+        if (note) lines.push('    ' + note.replace(/\n/g, '\n    '));
+      });
+    });
+    const text = lines.join('\n');
+    try { await navigator.clipboard.writeText(text); setNewSiteStatus('Copied. Paste it into Notes or a text message.'); }
+    catch (err) {
+      // Clipboard blocked (http page or older phone): select a hidden textarea instead.
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      document.body.removeChild(ta);
+      setNewSiteStatus(ok ? 'Copied. Paste it into Notes or a text message.' : 'This browser blocked copying.', !ok);
+    }
+  });
+  document.getElementById('ns-reset').addEventListener('click', () => {
+    const { fac, sc } = nsCurrent();
+    if (!fac || !sc) return;
+    if (!confirm(`Clear every tick, note and added item for ${fac.name}, ${sc.model}? This can’t be undone (unless you have a backup).`)) return;
+    delete newSiteStore[newSiteKey(fac.name, sc.model, sc.room)];
+    nsEditing.clear(); nsOpen.clear(); nsClosed.clear();
+    persistNewSite(); renderNewSite();
+  });
+
   // Fill the indication/category selects (after the data above exists).
   examIndicationEl.innerHTML = indicationOptionsHtml('— Not selected —');
   calcRoleCategoryEl.innerHTML = roleCategoryOptionsHtml('Auto');
@@ -11436,6 +12348,220 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
   restoreCalculatorState();
   calcStateReady = true;
   render();
+})();
+</script>
+<script>
+// ---------------------------------------------------------------------
+// Plain explanations: a one-line "why" under every flag/warning and under
+// each key parameter in the Calculator, for students and techs new to a
+// scanner. Self-contained: it reads the text of flags the app already
+// shows and adds a <div class="learn-hint"> next to them. It never
+// changes a flag, a number or a saved protocol. Learn mode decides
+// whether .learn-hint is visible (CSS only).
+// ---------------------------------------------------------------------
+(function () {
+  // First match wins, so put specific wording before general wording.
+  const FLAG_WHY = [
+    // TR range
+    [/\btr (near|close to) (the )?(lower|upper) bound/i, 'Still inside the range, but close to the edge where the contrast starts to change.'],
+    [/\btr\b.*\b(outside|out of)\b|outside (the )?(accepted|stated)? ?\w* range/i, 'TR sets the contrast. Outside the usual range the image may not look like a true T1, T2 or PD, and the radiologist could read it wrong.'],
+    [/\btr raised/i, 'A longer TR changes the contrast, not just the time. The images may look different from what the radiologist expects.'],
+    [/verify tr\/slice-fit/i, 'How many slices fit in one TR decides if the scan runs in one pass or two. The app cannot see that, the console can.'],
+    // Acceleration
+    [/refused cs-sense|cs-sense refused/i, 'Some protocols cannot run CS-SENSE with their other settings. The console shows a Conflict and the scan will not start.'],
+    [/turning cs-sense on/i, 'CS-SENSE can clash with other settings on this protocol. The Conflicts tab tells you before you press start.'],
+    [/cs-sense.*(too high|lowered|above)|(sense|cs-sense).*(above|over).*ceiling/i, 'Speed-up skips data and rebuilds it. Past about 3, noise and blotchy or smeared artifacts grow faster than the time you save.'],
+    [/cs-sense time can.t be estimated|cs-sense snr estimate is approximate|time with a slice count/i, 'CS-SENSE and slice packages work in ways a simple formula cannot copy. The console time is the true number.'],
+    // SNR
+    [/multiple snr-reducing|snr-reducing changes/i, 'Each change costs a little signal. Stacked together the losses multiply, so the image can come out much grainier than any one change suggests.'],
+    [/tight snr margin/i, 'A lot of speed-up and few averages leaves little spare signal. Images can look grainy, worse in large patients or deep anatomy.'],
+    [/enhancement\/subtle pathology/i, 'Faint enhancement only stands out if there is enough signal above the noise. Losing SNR can hide it.'],
+    [/cord\/nerve detail/i, 'Cord and nerves are small. Bigger pixels blur them into the tissue around them.'],
+    [/broad survey/i, 'A screening scan is about covering everything quickly, so spending extra time here is usually not worth it.'],
+    [/spending time for quality/i, 'This version scans longer to get more signal or sharper detail.'],
+    [/trading quality for time|quality reduced/i, 'This version is faster, and the cost is less signal or less detail. Fine for a support sequence, risky for a key one.'],
+    // Standards
+    [/acr minimum/i, 'ACR accreditation sets a minimum sharpness (matrix) and a maximum slice thickness. Below it, small findings can be missed and the protocol may not pass ACR.'],
+    // Wrap / coverage
+    [/anatomy.*fits?.*reduced fov|verify anatomy/i, 'With less fold-over margin, body parts outside the picture can wrap in on top of the anatomy. Larger patients are at higher risk.'],
+    [/watch for wrap/i, 'Cutting oversampling saves time, but anything outside the FOV in the phase direction can fold into the picture.'],
+    [/verify matrix\/voxel/i, 'The console rounds matrix and voxel to values it allows. Check the final numbers it shows.'],
+    // Aggressive
+    [/aggressive/i, 'These are bigger cuts than normal. Fine for a restless patient or a quick look, but check the images before the patient leaves.'],
+    [/limited (additional )?(time )?savings/i, 'This sequence is already near the fastest it can go without losing too much detail.'],
+    // Time
+    [/etl\/slice count not entered|etl not entered|slice count not entered|time unverified/i, 'Scan time depends a lot on echo train length and slice count. Without them the time estimate can be several times off.'],
+    [/scaled from your console time/i, 'Starting from the real console time keeps the estimate close. Only the changed settings are scaled.'],
+    [/verify at console/i, 'The console knows things the app cannot model. When the two disagree, trust the console.'],
+    // NSA
+    [/nsa below 1|consoles reject nsa/i, 'NSA under 1 means only part of k-space is averaged. Some scanners allow it, some do not.'],
+    [/nsa must be greater/i, 'NSA is how many times the data is collected. It has to be at least a fraction above zero.'],
+    // Library / exam housekeeping
+    [/not tried on the console yet/i, 'This suggested version has not been run on a real patient yet. Scan it once and compare the images before you make it your routine.'],
+    [/needs confirmation/i, 'Some numbers here were estimated or typed from memory, not read off a console photo. Check them at the scanner before you rely on them.'],
+    [/no console time saved/i, 'Without the real console time the exam total is a guess. Read it off the console and save it.'],
+    [/not found in this library/i, 'The exam list names a sequence that is not saved yet, so it has no settings or time. Add it in the Library.'],
+    [/share this name/i, 'Two saved sequences have the same name, so the app used the first one. Rename one so you know which you get.'],
+  ];
+
+  // Role banners are explained by role, not by text.
+  const ROLE_WHY = {
+    'role-key': 'Key sequences are the ones the radiologist leans on most, so the app protects their sharpness and signal.',
+    'role-supporting': 'Support sequences back up the key ones, so trading a little quality for speed is usually OK here.',
+  };
+
+  // Where each kind of flag lives. "after" puts the why line under a
+  // container instead of inside a small pill or button.
+  const TARGETS = [
+    { sel: '.warning-banner' },
+    { sel: '.tier-matrix-caveat' },
+    { sel: '.aggressive-caveat-banner' },
+    { sel: '.aggressive-caveat-card' },
+    { sel: '.habitus-caveat-banner' },
+    { sel: '.habitus-caveat-card' },
+    { sel: '.quality-trade-banner' },
+    { sel: '.role-banner', role: true },
+    { sel: '.health-bullets li.flag' },
+    { sel: '.confirm-flag' },
+    { sel: '.wc-status.untried' },
+    { sel: '.cc-warn' },
+    { sel: '.time-input-warning' },
+    { sel: '.nsa-hint' },
+    { sel: '.quick-timewarn' },
+    { sel: '.tr-range-indicator.status-outside', after: el => el },
+    { sel: '.quick-flag', after: el => el.closest('.quick-changes') || el },
+    { sel: '.qr-flag', after: el => { const row = el.closest('.qr-row'); return row && row.classList.contains('open') ? el.closest('.qr-main') : null; } }, // only on the open row, so the run sheet stays short
+    { sel: '.exam-flag', after: el => el.parentElement || el },
+  ];
+
+  function ownText(el) {
+    let t = '';
+    el.childNodes.forEach(n => {
+      if (n.nodeType === 1 && n.classList.contains('learn-hint')) return;
+      if (n.nodeType === 1 && n.tagName === 'BUTTON') return;
+      t += n.textContent;
+    });
+    return t.replace(/\s+/g, ' ').trim();
+  }
+
+  function whyFor(text) {
+    if (!text) return '';
+    for (const [re, why] of FLAG_WHY) if (re.test(text)) return why;
+    return '';
+  }
+
+  function makeHint(text, extra) {
+    const d = document.createElement('div');
+    d.className = 'learn-hint' + (extra ? ' ' + extra : '');
+    d.textContent = text;
+    return d;
+  }
+
+  // owner element -> its hint element, for "inside" and "after" hints.
+  const live = new Map();
+
+  function place(owner, why, afterAnchor) {
+    let hint = live.get(owner);
+    if (hint && (!hint.isConnected || (afterAnchor ? hint.previousElementSibling !== afterAnchor && !hint.dataset.lhShared : hint.parentNode !== owner))) {
+      hint.remove(); live.delete(owner); hint = null;
+    }
+    if (!why) { if (hint) { hint.remove(); live.delete(owner); } return; }
+    if (hint) { if (hint.textContent !== why) hint.textContent = why; return; }
+    if (afterAnchor) {
+      // Several pills can share one container: show each different why once.
+      const next = afterAnchor.nextElementSibling;
+      let sib = next;
+      while (sib && sib.classList.contains('learn-hint')) {
+        if (sib.textContent === why) { live.set(owner, sib); sib.dataset.lhShared = '1'; return; }
+        sib = sib.nextElementSibling;
+      }
+      hint = makeHint(why, 'lh-after');
+      afterAnchor.insertAdjacentElement('afterend', hint);
+    } else {
+      hint = makeHint(why);
+      owner.appendChild(hint);
+    }
+    live.set(owner, hint);
+  }
+
+  function scan() {
+    const seen = new Set();
+    TARGETS.forEach(t => {
+      document.querySelectorAll(t.sel).forEach(el => {
+        if (el.closest('.learn-hint')) return;
+        seen.add(el);
+        let why = '';
+        if (t.role) why = Object.keys(ROLE_WHY).filter(c => el.classList.contains(c)).map(c => ROLE_WHY[c])[0] || '';
+        else why = whyFor(ownText(el));
+        const anchor = t.after ? t.after(el) : null;
+        if (t.after && !anchor) why = '';
+        place(el, why, anchor);
+      });
+    });
+    // Owners that are gone or no longer flagged lose their hint.
+    live.forEach((hint, owner) => {
+      if (seen.has(owner) && owner.isConnected) return;
+      live.delete(owner);
+      const stillUsed = [...live.values()].includes(hint);
+      if (!stillUsed) hint.remove();
+    });
+  }
+
+  // ---- Parameter hints (Calculator, Current panel only, to save space) --
+  const PARAM_WHY = [
+    ['cur-nsa', 'Number of averages (NEX on GE). Doubling it doubles the time but only cuts noise by about 1.4×.'],
+    ['cur-fov-label', 'Size of the picture area. Smaller FOV with the same matrix gives smaller pixels: sharper, but noisier. Too small in phase and anatomy wraps.'],
+    ['cur-voxel-label', 'Size of each pixel. Bigger voxel = more signal and less noise, but blurrier detail.'],
+    ['cur-base-res', 'Siemens way of setting the matrix: pixels across in the frequency direction.'],
+    ['cur-phase-res-pct', 'Siemens: phase pixels as a % of base resolution. Lower % is faster but blurrier in phase.'],
+    ['cur-matrix-label', 'Pixels across the picture. Bigger matrix = sharper but noisier, and more phase steps add time.'],
+    ['cur-slices', 'More slices = more coverage. If they do not fit in one TR, the scanner adds a second pass and the time can double.'],
+    ['cur-thickness', 'Thicker slices give more signal but blur small things together. Thinner slices show detail but are noisier.'],
+    ['cur-oversampling-label', 'Extra area scanned past the FOV in phase so outside anatomy does not wrap in. Cutting it saves time but risks wrap.'],
+    ['cur-accel-type', 'Ways to skip some data and rebuild it from the coil. Faster, but each costs some signal.'],
+    ['cur-sense', 'Parallel imaging factor (SENSE, ASSET on GE, GRAPPA on Siemens). 2 is about half the time, with more noise, and much more past 3.'],
+    ['cur-cs-voxel-label', 'Read this off the console after CS-SENSE is applied. The app uses it to estimate noise.'],
+    ['cur-etl', 'Echoes per TR (turbo factor). Higher = faster, but more blur. T1 and PD use short trains.'],
+    ['cur-te', 'When the echo is read. Short TE = T1 or PD look. Long TE = T2 look with bright fluid, and less signal.'],
+    ['cur-tr', 'Time between pulses, sets the contrast. Short TR = T1 (fat bright). Long TR = T2 or PD (fluid bright). Longer TR usually means longer scan.'],
+    ['cur-console-time', 'The real time from the console. Enter it and the estimate is scaled from it, which is far more accurate.'],
+  ];
+
+  function addParamHints() {
+    PARAM_WHY.forEach(([id, why]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const field = el.closest('.field');
+      if (!field || field.querySelector(':scope > .learn-hint')) return;
+      field.appendChild(makeHint(why, 'lh-param'));
+    });
+  }
+
+  let pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; scan(); });
+  }
+
+  function onlyHints(m) {
+    const nodes = [...m.addedNodes, ...m.removedNodes];
+    return m.type === 'childList' && nodes.length > 0
+      && nodes.every(n => n.nodeType === 1 && n.classList.contains('learn-hint'));
+  }
+
+  function start() {
+    addParamHints();
+    scan();
+    new MutationObserver(list => {
+      if (list.every(onlyHints)) return;
+      schedule();
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+  }
+
+  window.mriqWhyFor = whyFor; // handy for checks and for other features
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
 </script>
 </body>

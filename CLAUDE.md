@@ -1,0 +1,75 @@
+# MR IQ project rules
+
+Read this file at the start of every task. These rules come from real mistakes found while testing MR IQ at the scanner. Do not repeat them.
+
+## About the person you are working for
+- Otis is an MRI technologist, not a programmer. He is not tech savvy with Mac, Terminal, or GitHub.
+- Explain every step in plain, simple, step-by-step language. One action per step. No jargon.
+- He tests changes in the browser preview. Test only at http://127.0.0.1:4173
+- Never put a GitHub token, password, or key into any file.
+
+## Before you start any task
+1. Write one sentence that starts with "Done when:" and say what will be true when the task is finished.
+2. Write the check first. If it is a bug fix, the check must fail on the current code, then pass after the fix.
+3. Do not say "fixed" or "should work." Show what the check expected and what it actually saw.
+4. If the same check fails twice in a row, stop. Tell Otis in plain words what is happening. Do not keep trying.
+
+## MRI rules (set by Otis, do not change without asking him)
+
+### TR ranges (milliseconds)
+- T1: 400 to 800
+- PD (no inversion pulse): 1600 to 2800
+- T2: 3000 to 6500
+- STIR: 3000 to 5500
+- T1 FLAIR: 1800 to 3000 (added 2026-11-25)
+- T2 FLAIR: 6000 to 11000 (added 2026-11-25)
+- T1 GRE (2D gradient echo T1: T1 FFE, SPGR, in/out phase): 400 to 800 (Otis, 2026-12-02: "I usually use a T1 range of 400-800ms on GRE")
+- Other gradient echo (T2*, SWI, any 3D GRE such as THRIVE/TFE): no TR range check. Never hold a gradient echo to a spin echo range.
+- Any sequence with an inversion pulse (PD IR, IR, STIR) uses the STIR range, 3000 to 5500, not the PD range. FLAIR uses its own FLAIR range instead.
+- A PD IR sequence must never show an out-of-range warning for a TR between 3000 and 5500.
+
+### NSA / NEX
+- Accept any positive number. Fractional values are real (Philips allows 0.1 steps, GE allows 0.5 and 0.75).
+- Show only a soft warning below 1.0. Never block the entry.
+
+### The scanner console is the authority
+- The console decides what is valid, not the app.
+- If the app cannot model something honestly, show "Verify at console." Do not guess a number.
+
+### Non-standard protocols
+- A protocol with metal (for example "COR PD IR MARS (metal knee)") is not a routine protocol.
+- Put it in the MSK/Extremity region.
+- Name it clearly and mark it "metal, non-standard" in the notes.
+- Do not mix it with normal knee protocols.
+
+### Regions
+- Every protocol belongs to one of: Spine, MSK/Extremity, Other.
+
+## Bugs that already happened (never bring them back)
+- Scan time ignored the TSE (turbo) factor and was off by about 9.5 times.
+- Scan time with CS-SENSE was off by about 4 times.
+- Slice count and packages were ignored in scan time.
+- Quality-first mode moved TR in the wrong direction.
+- NSA accepted invalid values and also wrongly blocked valid fractional ones.
+
+## Checks to keep running
+Keep a small set of automatic checks for the rules above. Run them after every change. They must cover:
+1. PD IR with TR 3000 to 5500 gives no range warning.
+2. Plain PD with TR 3000 gives a range warning.
+3. NSA 0.5, 0.75, 1.0, 1.5 are all accepted. NSA 0 or negative is rejected.
+4. Scan time changes when the TSE factor changes.
+5. Scan time changes when the slice count changes.
+6. Quality-first mode does not lower SNR on any protocol it changes.
+7. FLAIRs use their own TR range: T1 FLAIR 2625 and T2 FLAIR 8000 give no warning; T2 FLAIR 4000 gives a warning.
+8. Gradient echo T1s use the T1 GRE range; T2*/3D gradient echo gets no spin echo TR warning.
+9. Seizure brain and MS brain find all their brain protocols (exam names match inside the exam's own region).
+
+When you finish a task, tell Otis in plain words: what you changed, which checks passed, and which failed.
+
+## How to run the checks
+The checks live in the `checks` folder next to index.html.
+- In the browser: start the preview (`python3 -m http.server 4173` in the MR IQ folder), then open http://127.0.0.1:4173/checks/checks.html. Green = pass, red = fail.
+- From Claude Code (if Playwright is installed): with the preview running, `node checks/run-checks.cjs`.
+- The checks load index.html with a private, in-memory browser storage, so Otis's saved protocols are never touched.
+- Check 6 uses `checks/protocols.json` (the full St. Anne's import file) as its test set.
+- When a check fails, say which one in plain words, show what it expected and what it saw.
