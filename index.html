@@ -1503,8 +1503,8 @@
       <option>Philips</option>
       <option>GE</option>
       <option>Siemens</option>
-      <option>Toshiba/Canon</option>
-      <option>Hitachi</option>
+      <option value="Toshiba/Canon">Canon / Toshiba</option>
+      <option value="Hitachi">Fujifilm / Hitachi</option>
     </select>
     <span class="learn-only" style="color: var(--text-dim)">— relabels NSA/SENSE/FOV/Matrix/Voxel size (Calculator) and NSA/SENSE/Matrix (Protocol Library) to match your vendor's terminology, everywhere in the app. Math is unchanged.</span>
   </div>
@@ -2300,7 +2300,7 @@
       </div>
       <div class="tx-chips" id="tx-cats"></div>
       <div class="tx-chips" id="tx-vendors"></div>
-      <div class="tx-key">Your scanner (picked in the vendor menu at the top) is outlined in blue. A name with a <b>dotted underline</b> is less certain or differs by software version, so check it at the console. Fujifilm took over Hitachi's MRI scanners in 2021 and kept the Hitachi names, so Fuji and Hitachi share one column.</div>
+      <div class="tx-key">Your scanner (picked in the vendor menu at the top) is outlined in blue. A name with a <b>dotted underline</b> is less certain or differs by software version, so check it at the console. Fujifilm took over Hitachi's MRI scanners in 2021 and Canon took over Toshiba's, and each kept the old names, so they share a column.</div>
       <div class="tx-count" id="tx-count"></div>
       <div id="tx-list" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
@@ -2310,7 +2310,7 @@
       // A name ending in " ?" is less certain or version-dependent: shown with a dotted underline.
       // '—' means that vendor has no direct equivalent (or none we can confirm).
       const TX_VENDORS = ['Philips', 'GE', 'Siemens', 'Toshiba/Canon', 'Hitachi'];
-      const TX_SHORT = { Philips: 'Philips', GE: 'GE', Siemens: 'Siemens', 'Toshiba/Canon': 'Canon', Hitachi: 'Fujifilm / Hitachi' };
+      const TX_SHORT = { Philips: 'Philips', GE: 'GE', Siemens: 'Siemens', 'Toshiba/Canon': 'Canon / Toshiba', Hitachi: 'Fujifilm / Hitachi' };
       const TX_CATS = ['Scan settings', 'Speed-ups', 'Sequences', 'Fat & artifacts'];
       const TX = [
         // ---- Scan settings -------------------------------------------------
@@ -2531,8 +2531,8 @@
           <option>Philips</option>
           <option>GE</option>
           <option>Siemens</option>
-          <option>Toshiba/Canon</option>
-          <option>Hitachi</option>
+          <option value="Toshiba/Canon">Canon / Toshiba</option>
+          <option value="Hitachi">Fujifilm / Hitachi</option>
         </select>
       </div>
       <div class="field" id="pf-slice-orientation-field" style="display:none">
@@ -5267,7 +5267,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
     if (/\bge\b|general electric|signa|discovery|optima|architect/i.test(m)) return 'GE';
     if (/siemens|magnetom|aera|skyra|prisma|avanto|vida|sola|altea/i.test(m)) return 'Siemens';
     if (/toshiba|canon|vantage|titan|orian/i.test(m)) return 'Toshiba/Canon';
-    if (/hitachi|oasis|echelon|airis/i.test(m)) return 'Hitachi';
+    if (/hitachi|fuji|oasis|echelon|airis|velocity/i.test(m)) return 'Hitachi';
     return '';
   }
 
@@ -5329,7 +5329,8 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
   miniOverlayEl.addEventListener('click', (e) => { if (e.target === miniOverlayEl) miniCancel(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && miniFinish) miniCancel(); });
 
-  const vendorFieldOptions = [['', '— Generic terms —'], ...SCANNER_VENDORS.map(v => [v, v])];
+  const VENDOR_DISPLAY = { 'Toshiba/Canon': 'Canon / Toshiba', Hitachi: 'Fujifilm / Hitachi' };
+  const vendorFieldOptions = [['', '— Generic terms —'], ...SCANNER_VENDORS.map(v => [v, VENDOR_DISPLAY[v] || v])];
 
   async function addFacilityDialog() {
     const vals = await miniDialog({
@@ -9646,7 +9647,7 @@ function compareProtocols(current, proposed, gFactorK = DEFAULT_G_FACTOR_K) {
       }).join('');
       return `
         <div class="mar-vendor-card${isCurrent ? ' current-vendor' : ''}">
-          <h4>${escapeHtml(vendor)}${isCurrent ? '<span class="current-badge">Selected</span>' : ''}</h4>
+          <h4>${escapeHtml({ 'Toshiba/Canon': 'Canon / Toshiba', Hitachi: 'Fujifilm / Hitachi' }[vendor] || vendor)}${isCurrent ? '<span class="current-badge">Selected</span>' : ''}</h4>
           <dl style="margin:0;">${rows}</dl>
         </div>`;
     }).join('');
