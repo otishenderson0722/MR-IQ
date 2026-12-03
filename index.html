@@ -3115,7 +3115,44 @@ function bandwidthSnrFactor(current, proposed) {
 // The GE-only fields a params set carries, so optimizer candidates built
 // from a start keep them.
 function geParamsOf(p) {
-  return { vendor: p.vendor, pfov: p.pfov, npw: !!p.npw, bwKhz: p.bwKhz, acqs: p.acqs };
+  return { vendor: p.vendor, pfov: p.pfov, npw: !!p.npw, bwKhz: p.bwKhz, acqs: p.acqs, ...(p.scannerModel ? { scannerModel: p.scannerModel } : {}) };
+}
+
+// --- What each scanner's console actually allows (2026-12-03, Otis) --------
+// Matrix steps the GE Signa Excite HDx console offers, for frequency and phase
+// (Otis: "128, 160, 192, 224, 256, 288, 320, 384 and 512"). The optimizer only
+// suggests these on GE, so a suggestion is always something you can dial in.
+const GE_MATRIX_STEPS = [128, 160, 192, 224, 256, 288, 320, 384, 512];
+// GE receive bandwidth menu (±kHz) = 250 / n — every value on Gila's protocols
+// (31.25, 27.78, 25, 22.73, 20.83) fits this pattern. Highest first.
+const GE_BW_STEPS = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(n => Math.round(25000 / n) / 100);
+// Scanners matched by their model name. parallelImaging: false = no ASSET /
+// SENSE at all on that scanner, so the optimizer never suggests it.
+const SCANNER_PROFILES = [
+  { match: /excite\s*hdx/i, name: 'GE Signa Excite HDx', parallelImaging: false, matrixSteps: GE_MATRIX_STEPS },
+];
+function scannerProfileOf(p) {
+  const model = String((p && p.scannerModel) || '');
+  const hit = SCANNER_PROFILES.find(sp => sp.match.test(model));
+  if (hit) return hit;
+  if (p && p.vendor === 'GE') return { name: 'GE', parallelImaging: true, matrixSteps: GE_MATRIX_STEPS };
+  return null;
+}
+// True when the optimizer must leave ASSET/SENSE exactly where it is: the
+// scanner has none, or it's a GE protocol that doesn't use ASSET now (ASSET
+// needs its own calibration scan and coil support, so it's never switched on
+// for you on GE).
+function parallelImagingLocked(p) {
+  const prof = scannerProfileOf(p);
+  if (prof && prof.parallelImaging === false) return true;
+  if (p && p.vendor === 'GE' && (p.accelType === 'none' || !(p.sense > 1))) return true;
+  return false;
+}
+// Smallest allowed step at or above `target`, never above `base` (the value
+// already on the console). Rounding UP keeps voxel size inside the caps.
+function snapMatrixUp(target, base, steps) {
+  const hit = steps.find(v => v >= target - 1e-6);
+  return hit === undefined || hit > base ? base : hit;
 }
 
 function acquisitionTimeMs(params) {
@@ -3159,7 +3196,8 @@ function consoleTimeSecOf(params) {
 // NSA x phase steps x oversampling / acceleration — the part of the time
 // formula that scales reliably (no TR, no TSE factor).
 function reliableTimeFactor(params) {
-  return (params.nsa * phaseSteps(params) * oversamplingFactor(params) * acqsFactor(params)) / effectiveAccelFactor(params);
+  const geEtl = params.vendor === 'GE' ? tseFactor(params) : 1;
+  return (params.nsa * phaseSteps(params) * oversamplingFactor(params) * acqsFactor(params)) / (effectiveAccelFactor(params) * geEtl);
 }
 
 // Why a console-anchored time can't be scaled from `from` to `to`.
@@ -3174,7 +3212,9 @@ function consoleTimeVerifyReasons(from, to) {
   if (anyCs && !csLowered && (from.accelType !== to.accelType || effectiveAccelFactor(from) !== effectiveAccelFactor(to))) {
     reasons.push('CS-SENSE factor changed');
   }
-  if (tseFactor(from) !== tseFactor(to)) reasons.push('TSE factor changed');
+  // GE's own scan-time math divides by ETL, so on GE it scales the console
+  // time (see reliableTimeFactor); other vendors still need the console.
+  if (tseFactor(from) !== tseFactor(to) && !(from.vendor === 'GE' && to.vendor === 'GE')) reasons.push('TSE factor changed');
   const slicesOf = p => (hasSliceCount(p) ? p.slices : 0);
   if (slicesOf(from) !== slicesOf(to) && !(hasAcqs(from) && hasAcqs(to))) reasons.push('slice count changed');
   if (!!from.npw !== !!to.npw) reasons.push('No Phase Wrap changed');
@@ -3206,7 +3246,7 @@ function paramsFromProtocol(p) {
 function timeBasisNote(time) {
   if (!time || !time.consoleBased) return null;
   if (time.comparable) {
-    return { kind: 'info', text: `Scaled from your console time (${formatConsoleTime(time.currentMs / 1000)}) by NSA, phase steps, acceleration factor and oversampling only.` };
+    return { kind: 'info', text: `Scaled from your console time (${formatConsoleTime(time.currentMs / 1000)}) by NSA, phase steps, acceleration factor and oversampling only (plus ETL on GE).` };
   }
   return { kind: 'warn', text: `Verify at console — ${time.verifyReasons.join(', ')}. Scan time doesn't scale reliably with that (slice packages), so no number is shown.` };
 }
@@ -3640,12 +3680,14 @@ function renameSpineTags(protocolsArr, examSetsArr) {
   // category is read from it (plus the Exam/anatomy text), since the
   // Calculator itself has no protocol name field.
   let calcLoadedProtocolName = '';
+  let calcLoadedScannerModel = '';
   // Its id too (remembered between visits), so a console card made from the
   // Calculator can be filed under that protocol for the Exams swipe.
   const CALC_LOADED_KEY = 'mriq.calcLoadedProtocol.v1';
   let calcLoadedProtocolId = '';
   function noteCalcLoadedProtocol(protocol) {
     calcLoadedProtocolName = protocol ? protocol.name : '';
+    calcLoadedScannerModel = (protocol && protocol.scannerModel) || '';
     calcLoadedProtocolId = protocol && protocol.id ? protocol.id : '';
     try { localStorage.setItem(CALC_LOADED_KEY, calcLoadedProtocolId); } catch (e) { /* convenience only */ }
     calcRoleCategoryEl.value = (protocol && protocol.roleCategory) || '';
@@ -3769,6 +3811,14 @@ function renameSpineTags(protocolsArr, examSetsArr) {
         const noCs = vendor === 'GE' && accelType !== 'cs-sense';
         csOpt.hidden = noCs;
         csOpt.disabled = noCs;
+      }
+      // Calculator on a scanner with no ASSET (Signa Excite HDx): ASSET isn't
+      // offered at all, and an ASSET entry left over from before becomes None.
+      if (prefix === 'cur' || prefix === 'prop') {
+        let noPi = false;
+        try { const prof = vendor === 'GE' ? scannerProfileOf(readGeParams(prefix)) : null; noPi = !!(prof && prof.parallelImaging === false); } catch (e) { /* fields not built yet */ }
+        if (senseOpt) { senseOpt.hidden = noPi; senseOpt.disabled = noPi; }
+        if (noPi && typeEl.value === 'sense') { typeEl.value = 'none'; senseFieldEl.style.display = 'none'; }
       }
     }
 
@@ -4196,8 +4246,20 @@ function renameSpineTags(protocolsArr, examSetsArr) {
   function readGeParams(prefix) {
     const vendor = vendorSelectEl.value;
     if (vendor !== 'GE') return { vendor };
+    // The loaded protocol's scanner tells the optimizer what that console
+    // allows (e.g. no ASSET on the Signa Excite HDx).
+    // Nothing loaded: if every saved GE protocol is on one scanner (today the
+    // Gila Signa Excite HDx), that's the one being typed in.
+    let model = typeof calcLoadedScannerModel === 'string' ? calcLoadedScannerModel : '';
+    if (!model) {
+      try { // protocols may not be loaded yet during startup
+        const geModels = new Set(protocols.filter(pr => pr && pr.vendor === 'GE' && pr.scannerModel).map(pr => pr.scannerModel));
+        if (geModels.size === 1) model = [...geModels][0];
+      } catch (e) { /* not loaded yet */ }
+    }
+    const sm = model ? { scannerModel: model } : {};
     const num = id => parseFloat(document.getElementById(`${prefix}-${id}`).value);
-    return { vendor, pfov: num('pfov'), npw: document.getElementById(`${prefix}-npw`).checked, bwKhz: num('bw'), acqs: num('acqs') };
+    return { vendor, pfov: num('pfov'), npw: document.getElementById(`${prefix}-npw`).checked, bwKhz: num('bw'), acqs: num('acqs'), ...sm };
   }
 
   function setGeInputs(panel, p) {
@@ -4293,6 +4355,14 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     propCsVoxelLabelEl.textContent = `ACQ voxel size after CS (mm, ${axisPair})`;
   }
   vendorSelectEl.addEventListener('change', updateCalculatorVendorLabels);
+  // Picking GE by hand: ASSET starts at None (it's opt-in on GE, and the
+  // Signa Excite HDx has none), so typed-in protocols don't get ASSET by accident.
+  vendorSelectEl.addEventListener('change', (e) => {
+    if (!e.isTrusted || vendorSelectEl.value !== 'GE') return;
+    calcLoadedScannerModel = '';
+    ['cur', 'prop'].forEach(panel => { if (accelTypeGroups[panel]) accelTypeGroups[panel].set('none'); });
+    render();
+  });
   sliceOrientationSelectEl.addEventListener('change', updateCalculatorVendorLabels);
   updateCalculatorVendorLabels();
 
@@ -4668,6 +4738,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
   });
 
   function render() {
+    if (vendorSelectEl.value === 'GE') { accelTypeGroups.cur.refreshLabel(); accelTypeGroups.prop.refreshLabel(); }
     if (calcStateReady) saveCalculatorState();
     refreshNsaHints();
     renderCalcRole();
@@ -8375,7 +8446,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     // CS-SENSE's factor can't be searched (see optimizeProtocolTiers) -
     // only oversampling is available to offset the SNR loss from NSA->1 there.
     const csSense = start.accelType === 'cs-sense';
-    const senseCandidates = csSense ? [start.sense] : stepsDown(start.sense, 1, 0.5); // [start.sense, ..., 1]
+    const senseCandidates = csSense || parallelImagingLocked(start) ? [start.sense] : stepsDown(start.sense, 1, 0.5); // [start.sense, ..., 1]
     for (const sense of senseCandidates) {
       for (const addOs of NSA_RULE_OVERSAMPLING_ADDS) {
         const candidate = {
@@ -8471,6 +8542,51 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     };
   }
 
+  // --- GE levers: ETL and receive bandwidth (2026-12-03, Otis) ----------
+  // Starting points for 1.5T fast spin echo, by TR-range type. The optimizer
+  // only RAISES ETL (shorter scan, a little more blur; on T1s more T2 mixing),
+  // never past these tops or past +50% of what's on the console now.
+  const GE_ETL_RANGES = {
+    'T1': [2, 4],
+    'T1 FLAIR': [6, 10],
+    'PD': [6, 12],
+    'T2': [12, 28],
+    'STIR': [8, 16],
+    'T2 FLAIR': [12, 24],
+  };
+  const NO_LEVER_TYPE_RE = /GRE|FFE|SPGR|GRASS|DWI|DIFF|SWI|3D/i;
+  function geEtlRange(start, sequenceType) {
+    if (!start || start.vendor !== 'GE') return null;
+    if (!(Number.isFinite(start.etl) && start.etl > 1)) return null;
+    const type = String(sequenceType || '').trim().toUpperCase();
+    if (NO_LEVER_TYPE_RE.test(type)) return null;
+    return GE_ETL_RANGES[type] || null;
+  }
+  // ETL values to search: from the current ETL up to `fraction` (1 = full)
+  // of the way to the top.
+  function etlCandidates(start, sequenceType, fraction) {
+    const range = geEtlRange(start, sequenceType);
+    if (!range || !fraction) return [start.etl];
+    const top = Math.min(range[1], Math.round(start.etl * 1.5));
+    if (top <= start.etl) return [start.etl];
+    const reach = Math.round(start.etl + (top - start.etl) * fraction);
+    const vals = [];
+    for (let e = start.etl; e <= Math.max(start.etl, reach); e++) vals.push(e);
+    return vals;
+  }
+  // Bandwidth: only ever LOWERED (more SNR, same modeled time), one menu step
+  // at a time, never below 15.63 kHz, never on gradient echo/DWI/3D and never
+  // on metal protocols (they need high bandwidth).
+  const GE_BW_FLOOR = 15.63;
+  function bwCandidates(start, sequenceType, steps, examLabel) {
+    const bw = start && start.bwKhz;
+    if (!start || start.vendor !== 'GE' || !(Number.isFinite(bw) && bw > 0) || !steps) return [bw];
+    if (NO_LEVER_TYPE_RE.test(String(sequenceType || ''))) return [bw];
+    if (/metal|mars|\bhw\b/i.test(examLabel || '')) return [bw];
+    const lower = GE_BW_STEPS.filter(v => v < bw - 0.01 && v >= GE_BW_FLOOR - 0.01).sort((a, b) => b - a).slice(0, steps);
+    return [bw, ...lower];
+  }
+
   function optimizeProtocolTiers(start, opts) {
     const { sequenceType, priority, gFactorK, examLabel, exceptions, heightCm, weightKg, role } = opts;
     // Key sequences never get Aggressive cuts, whatever the caller asked for.
@@ -8537,9 +8653,16 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     const balancedOversamplingPct = habitusHasRoom ? Math.round((baseOversampling + habitusFloorPct) / 2) : baseOversampling;
     const habitusInfo = habitusHasRoom ? { bmi: habitusBmi, category: bmiCategory(habitusBmi), floorPct: habitusFloorPct, basePct: baseOversampling } : null;
 
-    function buildCandidate(sense, nsa, scale, tr, oversamplingPercent = searchBase.oversamplingPercent) {
-      const freqMatrix = Math.max(64, Math.round(searchBase.freqMatrix * scale / 2) * 2);
-      const phaseMatrix = Math.max(64, Math.round(searchBase.phaseMatrix * scale / 2) * 2);
+    const matrixSteps = (scannerProfileOf(start) || {}).matrixSteps || null;
+    function buildCandidate(sense, nsa, scale, tr, oversamplingPercent = searchBase.oversamplingPercent, levers = {}) {
+      // On a console with set matrix steps (GE), round UP to the next step it
+      // offers (never past the current value), so the suggestion is real.
+      const freqMatrix = matrixSteps
+        ? snapMatrixUp(searchBase.freqMatrix * scale, searchBase.freqMatrix, matrixSteps)
+        : Math.max(64, Math.round(searchBase.freqMatrix * scale / 2) * 2);
+      const phaseMatrix = matrixSteps
+        ? snapMatrixUp(searchBase.phaseMatrix * scale, searchBase.phaseMatrix, matrixSteps)
+        : Math.max(64, Math.round(searchBase.phaseMatrix * scale / 2) * 2);
       // Phase oversampling is a fold-over/aliasing safeguard, not a speed
       // knob, and the tier search never discovers a reduction on its own —
       // every candidate just carries searchBase's value through unchanged
@@ -8552,6 +8675,11 @@ function renameSpineTags(protocolsArr, examSetsArr) {
       // requirement, not a speed knob either — never searched, always
       // carried through unchanged (see hasUnreliableTime()).
       const candidate = { tr, nsa, sense, freqMatrix, phaseMatrix, oversamplingPercent, etl: searchBase.etl, slices: searchBase.slices, ...geParamsOf(searchBase) };
+      // Keep "None" when nothing turned acceleration on, so a GE protocol with
+      // no ASSET doesn't load into Proposed as ASSET.
+      if (!csSense && searchBase.accelType === 'none' && !(sense > 1)) candidate.accelType = 'none';
+      if (levers.etl !== undefined) candidate.etl = levers.etl;
+      if (levers.bwKhz !== undefined) candidate.bwKhz = levers.bwKhz;
       if (csSense) {
         candidate.accelType = 'cs-sense';
         // The CS factor itself is held fixed (never varied below), but a
@@ -8595,16 +8723,27 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     // searched separately even though the direction is the same. For
     // CS-SENSE, the factor is held fixed (see csSense above) rather than
     // searched.
-    const senseUpCandidates = csSense ? [searchBase.sense] : stepsUp(searchBase.sense, senseCeilingFor(start), 0.5);
+    const accelLocked = parallelImagingLocked(start);
+    const senseUpCandidates = csSense || accelLocked ? [searchBase.sense] : stepsUp(searchBase.sense, senseCeilingFor(start), 0.5);
+    // GE levers per tier: Fastest/Aggressive may take ETL all the way to its
+    // top, Balanced half way; Quality-first keeps ETL. Bandwidth is only
+    // lowered, to buy SNR back: up to 2 steps in Balanced, 1 in Quality-first.
+    const fastEtls = etlCandidates(start, sequenceType, 1);
+    const balancedEtls = etlCandidates(start, sequenceType, 0.5);
+    const balancedBws = bwCandidates(start, sequenceType, 2, examLabel);
+    const qualityBws = bwCandidates(start, sequenceType, 1, examLabel);
+    const bwMoved = c => (Number.isFinite(c.bwKhz) && Number.isFinite(start.bwKhz) ? Math.abs(c.bwKhz - start.bwKhz) : 0);
 
     let fastest = null;
     for (const sense of senseUpCandidates) {
       for (const nsa of nsaDownCandidates) {
         for (const scale of fastestMatrixScales) {
-          const { candidate, result } = buildCandidate(sense, nsa, scale, speedTr, fastestOversamplingPct);
-          if (!passesPriorityGuard(result)) continue;
-          if (!fastest || result.time.proposedMs < fastest.result.time.proposedMs - 1e-6) {
-            fastest = { candidate, result };
+          for (const etl of fastEtls) {
+            const { candidate, result } = buildCandidate(sense, nsa, scale, speedTr, fastestOversamplingPct, { etl });
+            if (!passesPriorityGuard(result)) continue;
+            if (!fastest || result.time.proposedMs < fastest.result.time.proposedMs - 1e-6) {
+              fastest = { candidate, result };
+            }
           }
         }
       }
@@ -8614,13 +8753,21 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     for (const sense of senseUpCandidates) {
       for (const nsa of nsaDownCandidates) {
         for (const scale of balancedMatrixScales) {
-          const { candidate, result } = buildCandidate(sense, nsa, scale, speedTr, balancedOversamplingPct);
-          if (!passesPriorityGuard(result)) continue;
-          if (result.snr.ratio >= BALANCED_MIN_SNR_RATIO) {
-            const better = !balanced
-              || result.time.proposedMs < balanced.result.time.proposedMs - 1e-6
-              || (Math.abs(result.time.proposedMs - balanced.result.time.proposedMs) < 1e-6 && result.snr.ratio > balanced.result.snr.ratio);
-            if (better) balanced = { candidate, result };
+          for (const etl of balancedEtls) {
+            for (const bwKhz of balancedBws) {
+              const { candidate, result } = buildCandidate(sense, nsa, scale, speedTr, balancedOversamplingPct, { etl, bwKhz });
+              if (!passesPriorityGuard(result)) continue;
+              if (result.snr.ratio >= BALANCED_MIN_SNR_RATIO) {
+                // Same time: the smaller bandwidth change wins (fewer knobs
+                // turned), then the higher SNR.
+                const sameTime = balanced && Math.abs(result.time.proposedMs - balanced.result.time.proposedMs) < 1e-6;
+                const better = !balanced
+                  || result.time.proposedMs < balanced.result.time.proposedMs - 1e-6
+                  || (sameTime && bwMoved(candidate) < bwMoved(balanced.candidate) - 1e-6)
+                  || (sameTime && Math.abs(bwMoved(candidate) - bwMoved(balanced.candidate)) < 1e-6 && result.snr.ratio > balanced.result.snr.ratio);
+                if (better) balanced = { candidate, result };
+              }
+            }
           }
         }
       }
@@ -8664,7 +8811,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     // drops NSA below what's saved, so it can never lower SNR. The NSA rule
     // still drives Fastest/Balanced/Aggressive above and below.
     const qualitySenseStart = csCapped ? CS_2D_MAX : start.sense;
-    const senseDownCandidates = csSense ? [qualitySenseStart] : stepsDown(start.sense, 1, 0.5);
+    const senseDownCandidates = csSense ? [qualitySenseStart] : (accelLocked ? [start.sense] : stepsDown(start.sense, 1, 0.5));
     const qualityNsaCandidates = Array.from(new Set([start.nsa, ...nsaUpCandidates, ...(role === 'key' ? nsaSearchUp(start.nsa) : [])]))
       .filter(n => n >= start.nsa - 1e-9)
       .sort((a, b) => a - b);
@@ -8677,10 +8824,10 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     // TR alone would blow this tier's own "modest" time-increase budget.
     // This must never return anything below start.tr: a TR decrease is a
     // Fastest-tier move, not a Quality-first one.
-    function pickQualityTr(sense, nsa, scale) {
+    function pickQualityTr(sense, nsa, scale, levers) {
       const highTr = Math.max(start.tr, trRange.maxTr);
       if (highTr > start.tr) {
-        const trial = buildCandidate(sense, nsa, scale, highTr, qualityOversampling);
+        const trial = buildCandidate(sense, nsa, scale, highTr, qualityOversampling, levers);
         if (passesPriorityGuard(trial.result) && trial.result.time.modelRatio <= qualityMaxTimeRatio) {
           return highTr;
         }
@@ -8692,15 +8839,18 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     for (const sense of senseDownCandidates) {
       for (const nsa of qualityNsaCandidates) {
         for (const scale of qualityMatrixScales) {
-          const tr = pickQualityTr(sense, nsa, scale);
-          const { candidate, result } = buildCandidate(sense, nsa, scale, tr, qualityOversampling);
-          if (!passesPriorityGuard(result)) continue;
-          if (result.time.modelRatio > qualityMaxTimeRatio) continue;
+          for (const bwKhz of qualityBws) {
+            const levers = { bwKhz };
+            const tr = pickQualityTr(sense, nsa, scale, levers);
+            const { candidate, result } = buildCandidate(sense, nsa, scale, tr, qualityOversampling, levers);
+            if (!passesPriorityGuard(result)) continue;
+            if (result.time.modelRatio > qualityMaxTimeRatio) continue;
 
-          const better = !quality
-            || result.snr.ratio > quality.result.snr.ratio + 1e-9
-            || (Math.abs(result.snr.ratio - quality.result.snr.ratio) < 1e-9 && result.time.proposedMs < quality.result.time.proposedMs);
-          if (better) quality = { candidate, result };
+            const better = !quality
+              || result.snr.ratio > quality.result.snr.ratio + 1e-9
+              || (Math.abs(result.snr.ratio - quality.result.snr.ratio) < 1e-9 && result.time.proposedMs < quality.result.time.proposedMs);
+            if (better) quality = { candidate, result };
+          }
         }
       }
     }
@@ -8720,8 +8870,8 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     let aggressive = null;
     if (aggressiveMode) {
       const aggressiveMatrixScales = matrixScaleCandidates(matrixScaleFloorForPct(tierVoxelCapPct('aggressive', priority)));
-      const aggressiveSenseCandidates = csSense
-        ? [nsaBase.sense]
+      const aggressiveSenseCandidates = csSense || accelLocked
+        ? [csSense ? nsaBase.sense : searchBase.sense]
         : stepsUp(searchBase.sense, Math.max(VENDOR_AGGRESSIVE_SENSE_CEILING[start.vendor] || AGGRESSIVE_SENSE_CEILING, searchBase.sense), 0.5);
       // Where the personal rule fixed NSA, include everything down to 1 in
       // addition to the rule's own value; otherwise the usual free search.
@@ -8732,7 +8882,8 @@ function renameSpineTags(protocolsArr, examSetsArr) {
       for (const sense of aggressiveSenseCandidates) {
         for (const nsa of aggressiveNsaCandidates) {
           for (const scale of aggressiveMatrixScales) {
-            const { candidate, result } = buildCandidate(sense, nsa, scale, speedTr, fastestOversamplingPct);
+           for (const etl of fastEtls) {
+            const { candidate, result } = buildCandidate(sense, nsa, scale, speedTr, fastestOversamplingPct, { etl });
             if (!passesPriorityGuard(result)) continue;
             const belowRule = nsaStep.ruleApplies && nsa < searchBase.nsa - 1e-9;
             if (belowRule && !(result.snr.comparable && result.snr.ratio >= AGGRESSIVE_NSA_MIN_SNR_RATIO)) continue;
@@ -8740,6 +8891,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
               || result.time.proposedMs < aggressive.result.time.proposedMs - 1e-6
               || (Math.abs(result.time.proposedMs - aggressive.result.time.proposedMs) < 1e-6 && result.snr.ratio > aggressive.result.snr.ratio);
             if (better) aggressive = { candidate, result };
+           }
           }
         }
       }
@@ -8748,6 +8900,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
         const c = aggressive.candidate;
         const normalVoxelCapPct = tierVoxelCapPct('fastest', priority);
         const voxelIncreasePct = (Math.max(start.freqMatrix / c.freqMatrix, start.phaseMatrix / c.phaseMatrix) - 1) * 100;
+        const voxelSlack = matrixSteps ? 0.5 : 2; // GE steps never overshoot the cap
         const senseLevel = csSense ? null : senseAggressionLevel(c.sense);
         const nsaBelowRule = nsaStep.ruleApplies && c.nsa < searchBase.nsa - 1e-9;
         aggressive.matrixLocked = false;
@@ -8755,12 +8908,12 @@ function renameSpineTags(protocolsArr, examSetsArr) {
           senseLevel,
           voxelIncreasePct,
           normalVoxelCapPct,
-          voxelBeyondNormalCap: voxelIncreasePct > normalVoxelCapPct + 2, // +2: matrix rounds to even numbers
+          voxelBeyondNormalCap: voxelIncreasePct > normalVoxelCapPct + voxelSlack, // slack: matrix rounding
           nsaBelowRule,
           ruleNsa: searchBase.nsa,
           // True only if at least one of the relaxed limits was actually
           // used — otherwise this just matches Fastest.
-          usedRelaxedLimit: Boolean(senseLevel) || voxelIncreasePct > normalVoxelCapPct + 2 || nsaBelowRule,
+          usedRelaxedLimit: Boolean(senseLevel) || voxelIncreasePct > normalVoxelCapPct + voxelSlack || nsaBelowRule,
           csSense,
         };
         if (habitusInfo) aggressive.habitusInfo = habitusInfo;
@@ -8771,13 +8924,19 @@ function renameSpineTags(protocolsArr, examSetsArr) {
       return { ok: false, reason: `No option found within these constraints for "${sequenceType}" — double-check the TR range is set correctly and that the priority isn't over-restrictive.` };
     }
 
-    return { ok: true, trRange, nsaStep, csCapped: csCapped ? { from: nsaBase.sense, to: CS_2D_MAX } : null, aggressiveRequested: Boolean(aggressiveMode), role: role || '', tiers: { fastest, balanced, quality, aggressive } };
+    const prof = scannerProfileOf(start);
+    const scannerNote = prof && prof.parallelImaging === false
+      ? `${prof.name}: no ${vendorTerms(start.vendor).sense} on this scanner, so it's never suggested. Matrix only uses the steps this console offers.`
+      : (start.vendor === 'GE' ? `GE: matrix only uses the console's steps (${GE_MATRIX_STEPS.join(', ')}).${accelLocked ? ' ASSET is off on this protocol, so it isn\'t switched on for you.' : ''}` : '');
+    return { ok: true, trRange, nsaStep, scannerNote, csCapped: csCapped ? { from: nsaBase.sense, to: CS_2D_MAX } : null, aggressiveRequested: Boolean(aggressiveMode), role: role || '', tiers: { fastest, balanced, quality, aggressive } };
   }
 
   function tierChangeOneLiner(start, candidate, foldCtx) {
     const changes = [];
     if (candidate.tr !== start.tr) changes.push(`TR ${start.tr}→${candidate.tr}`);
     if (candidate.nsa !== start.nsa) changes.push(`${vendorTerms(start.vendor).nsa} ${start.nsa}→${candidate.nsa}`);
+    if (Number.isFinite(start.etl) && Number.isFinite(candidate.etl) && candidate.etl !== start.etl) changes.push(`ETL ${start.etl}→${candidate.etl}`);
+    if (Number.isFinite(start.bwKhz) && Number.isFinite(candidate.bwKhz) && Math.abs(candidate.bwKhz - start.bwKhz) > 1e-6) changes.push(`BW ±${start.bwKhz}→±${candidate.bwKhz} kHz`);
     if (candidate.sense !== start.sense) changes.push(`${candidate.accelType === 'cs-sense' ? 'CS-SENSE' : vendorTerms(start.vendor).sense} ${start.sense}→${candidate.sense}`);
     if (candidate.freqMatrix !== start.freqMatrix || candidate.phaseMatrix !== start.phaseMatrix) {
       changes.push(`Matrix ${start.freqMatrix}×${start.phaseMatrix}→${candidate.freqMatrix}×${candidate.phaseMatrix}`);
@@ -8813,6 +8972,15 @@ function renameSpineTags(protocolsArr, examSetsArr) {
   // A raised TR (Quality-first only) is the opposite risk: it changes
   // contrast, and the real time effect can't be predicted — it may not
   // change at all or may add/remove slice packages.
+  function etlRaiseCaveat(start, candidate) {
+    if (!(Number.isFinite(start.etl) && Number.isFinite(candidate.etl) && candidate.etl > start.etl)) return null;
+    return `ETL raised ${start.etl} → ${candidate.etl}: shorter scan, a little more blurring (on a T1, a bit more T2 mixed in). Check the effective TE and the scan time on the console.`;
+  }
+  function bwLowerCaveat(start, candidate) {
+    if (!(Number.isFinite(start.bwKhz) && Number.isFinite(candidate.bwKhz) && candidate.bwKhz < start.bwKhz - 1e-6)) return null;
+    return `Bandwidth lowered ±${start.bwKhz} → ±${candidate.bwKhz} kHz for more SNR: more chemical shift and a longer minimum TE. If fewer slices fit and Acqs goes up on the console, the time doubles, so check Acqs before scanning.`;
+  }
+
   function trRaiseCaveat(start, candidate) {
     if (!(candidate.tr > start.tr)) return null;
     return 'TR raised — affects contrast and time unpredictably. Scan time does not scale with TR when slice count limits it, so read the real time off the console.';
@@ -8846,6 +9014,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     matrix: 'Matrix/voxel changes need console verification — TSE factor and other settings can reject a combination this math allows.',
     etl: 'TSE/turbo factor is in the time model now, but testing shows it doesn\'t scale time perfectly linearly, and changing it can also affect achievable voxel size — verify at console.',
     habitus: 'Reduced based on an estimated body habitus (BMI from height/weight) — see the prominent caution below; this is a coverage/safety parameter, not just a speed knob.',
+    bw: 'Bandwidth changes SNR as modeled, but also the minimum TE and how many slices fit per TR — check Acqs on the console.',
     aggressive: 'Part of the Aggressive option, which deliberately relaxes the normal safety caps — see the prominent caution; "high confidence" in the model doesn\'t extend to values pushed past the limits it was checked against.',
   };
 
@@ -8922,6 +9091,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     const fromEtl = Number.isFinite(from.etl) && from.etl > 0 ? from.etl : 1;
     const toEtl = Number.isFinite(to.etl) && to.etl > 0 ? to.etl : 1;
     if (toEtl !== fromEtl) rows.push({ key: 'etl', level: 'verify', reasonKey: 'etl' });
+    if (Number.isFinite(from.bwKhz) && Number.isFinite(to.bwKhz) && Math.abs(from.bwKhz - to.bwKhz) > 1e-6) rows.push({ key: 'bw', level: 'verify', reasonKey: 'bw' });
 
     return rows;
   }
@@ -9252,6 +9422,8 @@ function renameSpineTags(protocolsArr, examSetsArr) {
         ${matrixCaveat ? '<div class="tier-matrix-caveat">⚠ Verify matrix/voxel at console</div>' : ''}
         ${trCaveat ? '<div class="tier-matrix-caveat">⚠ Verify TR/slice-fit at console</div>' : ''}
         ${trRaise ? '<div class="tier-matrix-caveat">⚠ TR raised — affects contrast and time unpredictably</div>' : ''}
+        ${etlRaiseCaveat(outcome.start, candidate) ? '<div class="tier-matrix-caveat">⚠ ETL raised — check effective TE and blur at console</div>' : ''}
+        ${bwLowerCaveat(outcome.start, candidate) ? '<div class="tier-matrix-caveat">⚠ Bandwidth lowered — check min TE and Acqs at console</div>' : ''}
         ${outcome.csCapped && key !== 'aggressive' ? `<div class="tier-matrix-caveat">⚠ CS-SENSE ${outcome.csCapped.from} is too high for a 2D scan (blotchy, smeared) — lowered to ${outcome.csCapped.to}. Time is an estimate.</div>` : ''}
         ${tierData.limitedSavings ? '<div class="tier-matrix-caveat">Limited savings within resolution limits</div>' : ''}
         ${result.time.comparable && timeInputsWarning([outcome.start, candidate]) ? `<div class="tier-matrix-caveat">⚠ Time unverified — ${escapeHtml(timeInputsWarning([outcome.start, candidate]).short)}</div>` : ''}
@@ -9340,7 +9512,8 @@ function renameSpineTags(protocolsArr, examSetsArr) {
         ${optimizerCompareRow('TR (ms)', start.tr, candidate.tr, confidenceRow(confRows, 'tr'))}
         ${Number.isFinite(start.etl) && start.etl > 0 ? optimizerCompareRow('Echo train length', start.etl, candidate.etl, confidenceRow(confRows, 'etl')) : ''}
         ${optimizerCompareRow('NSA', start.nsa, candidate.nsa, confidenceRow(confRows, 'nsa'))}
-        ${optimizerCompareRow(csSense ? 'CS-SENSE factor' : 'SENSE', start.sense, candidate.sense, confidenceRow(confRows, 'accel'))}
+        ${optimizerCompareRow(csSense ? 'CS-SENSE factor' : vendorTerms(start.vendor).sense, start.sense, candidate.sense, confidenceRow(confRows, 'accel'))}
+        ${Number.isFinite(start.bwKhz) && start.bwKhz > 0 ? optimizerCompareRow('Bandwidth (±kHz)', start.bwKhz, candidate.bwKhz, confidenceRow(confRows, 'bw')) : ''}
         ${optimizerCompareRow('Matrix', `${start.freqMatrix}×${start.phaseMatrix}`, `${candidate.freqMatrix}×${candidate.phaseMatrix}`, confidenceRow(confRows, 'matrix'))}
         ${voxelRow}
         ${foldOverCompareRow(outcome.foldOver, start, candidate, confidenceRow(confRows, 'oversampling'))}
@@ -9371,6 +9544,9 @@ function renameSpineTags(protocolsArr, examSetsArr) {
       ${matrixCaveat ? `<div class="warning-banner show">⚠ ${escapeHtml(matrixCaveat)}</div>` : ''}
       ${trCaveat ? `<div class="warning-banner show">⚠ ${escapeHtml(trCaveat)}</div>` : ''}
       ${trRaise ? `<div class="warning-banner show">⚠ ${escapeHtml(trRaise)}</div>` : ''}
+      ${etlRaiseCaveat(start, candidate) ? `<div class="warning-banner show">⚠ ${escapeHtml(etlRaiseCaveat(start, candidate))}</div>` : ''}
+      ${bwLowerCaveat(start, candidate) ? `<div class="warning-banner show">⚠ ${escapeHtml(bwLowerCaveat(start, candidate))}</div>` : ''}
+      ${outcome.scannerNote ? `<div class="info-note show">${escapeHtml(outcome.scannerNote)}</div>` : ''}
       ${tierData.limitedSavings ? `<div class="warning-banner show">Limited additional time savings available within resolution limits for this priority — matrix/voxel is already at or near the ≤${voxelIncreaseCapPct(priority)}% ceiling (see the resolution-ceiling constants if this should be looser or tighter).</div>` : ''}
       ${resSummary ? `<div class="info-note show">${escapeHtml(resSummary)}</div>` : ''}
       ${trSummary ? `<div class="info-note show">${escapeHtml(trSummary)}</div>` : ''}
@@ -9864,6 +10040,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
       phaseMatrix: finiteOrNull(p.phaseMatrix),
       oversamplingPercent: finiteOrNull(p.oversamplingPercent) ?? 0,
       etl: finiteOrNull(p.etl),
+      bwKhz: finiteOrNull(p.bwKhz),
       slices: finiteOrNull(p.slices),
       csVoxelFreq: finiteOrNull(p.csVoxelFreq),
       csVoxelPhase: finiteOrNull(p.csVoxelPhase),
@@ -10798,6 +10975,8 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     const verify = [];
     if (matrixChangeCaveat(outcome.start, candidate)) verify.push('matrix');
     if (trDecreaseCaveat(outcome.start, candidate)) verify.push('TR');
+    if (etlRaiseCaveat(outcome.start, candidate)) verify.push('ETL');
+    if (bwLowerCaveat(outcome.start, candidate)) verify.push('Acqs/TE (BW)');
     const trRaised = trRaiseCaveat(outcome.start, candidate);
     const flags = [];
     if (verify.length) flags.push(`⚠ verify ${verify.join(', ')}`);

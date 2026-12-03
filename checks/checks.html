@@ -281,6 +281,56 @@ async function check9(w) {
     problems.length ? problems.join('\n') : 'Every member of Seizure brain (8) and MS brain (7) resolves to a Brain protocol.');
 }
 
+// Check 10 (2026-12-03, Otis on the GE Signa Excite HDx): the optimizer never
+// suggests ASSET there, only suggests matrix values the console offers, and
+// uses ETL and bandwidth as levers.
+async function check10(w) {
+  const T = w.__mriqTest;
+  const STEPS = [128, 160, 192, 224, 256, 288, 320, 384, 512];
+  const data = await (await fetch('protocols.json', { cache: 'no-store' })).json();
+  const typeOf = n => { n = n.toUpperCase();
+    if (/DWI/.test(n)) return 'DWI';
+    if (/FSPGR/.test(n)) return 'T1 GRE';
+    if (/GRE/.test(n)) return 'T2*';
+    if (/T1 FLAIR/.test(n)) return 'T1 FLAIR';
+    if (/T2 FLAIR/.test(n)) return 'T2 FLAIR';
+    if (/STIR/.test(n)) return 'STIR';
+    if (/T1/.test(n)) return 'T1';
+    return 'T2'; };
+  const GE = data.protocols.filter(p => /excite\s*hdx/i.test(p.scannerModel || '')).map(p => ({ p, type: typeOf(p.name) }));
+  const problems = [];
+  let etlMoved = 0, bwMoved = 0, runs = 0;
+  const flair = { name: 'SAG T1 FLAIR GE', vendor: 'GE', scannerModel: 'GE Signa Excite HDx', accelType: 'none', sense: 1, tr: 2625, nsa: 2, freqMatrix: 320, phaseMatrix: 224, etl: 9, bwKhz: 31.25, pfov: 1, consoleTimeSec: 145, oversamplingPercent: 0 };
+  const list = [{ p: flair, type: 'T1 FLAIR' }, ...GE];
+  for (const { p, type } of list) {
+    const start = { ...T.paramsFromProtocol(p), consoleTimeSec: p.consoleTimeSec };
+    for (const priority of ['', 'broad-survey', 'cord-nerve']) {
+      const out = T.optimizeProtocolTiers(start, { sequenceType: type, priority, gFactorK: 0.3, examLabel: p.name, exceptions: [], aggressive: true, role: '', foldOver: null });
+      if (!out.ok) continue;
+      for (const [tier, d] of Object.entries(out.tiers)) {
+        if (!d) continue;
+        runs++;
+        const c = d.candidate;
+        const where = `${p.name} ${tier}`;
+        if (c.sense !== start.sense) problems.push(`${where}: ASSET ${start.sense} → ${c.sense}`);
+        if (start.accelType === 'none' && c.accelType !== 'none') problems.push(`${where}: ASSET switched on (${c.accelType})`);
+        if (c.freqMatrix !== start.freqMatrix && !STEPS.includes(c.freqMatrix)) problems.push(`${where}: freq matrix ${c.freqMatrix} is not a console step`);
+        if (c.phaseMatrix !== start.phaseMatrix && !STEPS.includes(c.phaseMatrix)) problems.push(`${where}: phase matrix ${c.phaseMatrix} is not a console step`);
+        if (c.etl !== start.etl) etlMoved++;
+        if (c.bwKhz !== start.bwKhz) bwMoved++;
+      }
+    }
+  }
+  const out = T.optimizeProtocolTiers({ ...T.paramsFromProtocol(flair), consoleTimeSec: 145 }, { sequenceType: 'T1 FLAIR', priority: '', gFactorK: 0.3, examLabel: flair.name, exceptions: [], aggressive: false, role: '', foldOver: null });
+  const f = out.ok && out.tiers.fastest && out.tiers.fastest.candidate;
+  if (!f || f.etl === flair.etl) problems.push('SAG T1 FLAIR GE: Fastest did not raise ETL');
+  if (!etlMoved) problems.push('ETL never changed on any GE protocol');
+  if (!bwMoved) problems.push('Bandwidth never changed on any GE protocol');
+  const f2 = f ? `Fastest SAG T1 FLAIR GE: ${f.freqMatrix}×${f.phaseMatrix}, ETL ${f.etl}, NEX ${f.nsa}, ASSET ${f.sense}.` : '';
+  record(10, 'GE Signa Excite HDx: no ASSET, matrix only on console steps, ETL and bandwidth used', problems.length === 0,
+    problems.length ? problems.slice(0, 12).join('\n') : `${runs} suggestions on ${list.length} GE protocols: ASSET never suggested, every matrix is a console step. ETL changed in ${etlMoved}, bandwidth in ${bwMoved}. ${f2}`);
+}
+
 function show() {
   const passed = results.filter(r => r.pass).length;
   document.getElementById('summary').textContent = `${passed} of ${results.length} checks passed`;
@@ -300,6 +350,7 @@ function show() {
       try { fn(w); } catch (e) { record(fn.name.replace('check', ''), fn.name, false, 'The check itself crashed: ' + e.message); }
     }
     try { await check9(w); } catch (e) { record(9, 'Seizure/MS brain exams', false, 'The check itself crashed: ' + e.message); }
+    try { await check10(w); } catch (e) { record(10, 'GE Signa Excite HDx optimizer', false, 'The check itself crashed: ' + e.message); }
     try { await check6(w); } catch (e) { record(6, 'Quality-first never lowers SNR', false, 'The check itself crashed: ' + e.message); }
   } catch (e) {
     record(0, 'Load the app', false, e.message);

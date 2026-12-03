@@ -63,6 +63,12 @@ Keep a small set of automatic checks for the rules above. Run them after every c
 7. FLAIRs use their own TR range: T1 FLAIR 2625 and T2 FLAIR 8000 give no warning; T2 FLAIR 4000 gives a warning.
 8. Gradient echo T1s use the T1 GRE range; T2*/3D gradient echo gets no spin echo TR warning.
 9. Seizure brain and MS brain find all their brain protocols (exam names match inside the exam's own region).
+10. GE Signa Excite HDx (Gila): the optimizer never suggests ASSET, only suggests matrix values the console offers (128, 160, 192, 224, 256, 288, 320, 384, 512), and uses ETL and bandwidth as levers.
+
+## Scanner rules (set by Otis, 2026-12-03)
+- GE Signa Excite HDx has NO ASSET. Never suggest it there. On any GE protocol with ASSET off, never switch it on.
+- GE matrix (frequency and phase) only in these steps: 128, 160, 192, 224, 256, 288, 320, 384, 512.
+- GE levers: ETL may be raised (never past +50% or the type's top: T1 4, T1 FLAIR 10, PD 12, T2 28, STIR 16, T2 FLAIR 24). Bandwidth may only be lowered, one GE menu step at a time (250/n kHz), never below 15.63, never on gradient echo, DWI, 3D or metal protocols.
 
 When you finish a task, tell Otis in plain words: what you changed, which checks passed, and which failed.
 
