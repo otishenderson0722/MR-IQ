@@ -3392,7 +3392,39 @@ function applyMriqRenames(text) {
   });
   return out;
 }
+// Spine name tags (2026-12-03, Otis): CS/TS/LS read as CSP/TSP/LSP so they
+// can't be mistaken for anything else. Only whole words in Spine protocols
+// and Spine exam lists change (e.g. "SAG T2 LS HW" -> "SAG T2 LSP HW").
+const SPINE_TAG_RE = /(^|\s)(CS|TS|LS)(?=\s|$)/g;
+const spineTagName = n => String(n).replace(SPINE_TAG_RE, (m, sp, t) => sp + t + 'P');
+function renameSpineTags(protocolsArr, examSetsArr) {
+  let changed = false;
+  (Array.isArray(protocolsArr) ? protocolsArr : []).forEach(p => {
+    if (!p || p.region !== 'Spine' || typeof p.name !== 'string') return;
+    const n = spineTagName(p.name);
+    if (n !== p.name) { p.name = n; changed = true; }
+  });
+  (Array.isArray(examSetsArr) ? examSetsArr : []).forEach(e => {
+    if (!e || e.region !== 'Spine' || !Array.isArray(e.protocols)) return;
+    e.protocols = e.protocols.map(n => {
+      if (typeof n !== 'string') return n;
+      const m = spineTagName(n);
+      if (m !== n) changed = true;
+      return m;
+    });
+  });
+  return changed;
+}
 (function renameSavedData() {
+  try {
+    const P = 'mriq.protocolLibrary.v1', E = 'mriq.examSets.v1';
+    const ps = JSON.parse(localStorage.getItem(P) || 'null');
+    const es = JSON.parse(localStorage.getItem(E) || 'null');
+    if (renameSpineTags(ps, es)) {
+      if (Array.isArray(ps)) localStorage.setItem(P, JSON.stringify(ps));
+      if (Array.isArray(es)) localStorage.setItem(E, JSON.stringify(es));
+    }
+  } catch (e) { /* leave saved data as it is */ }
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -7552,6 +7584,7 @@ function applyMriqRenames(text) {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(applyMriqRenames(reader.result));
+        if (parsed && typeof parsed === 'object') renameSpineTags(Array.isArray(parsed) ? parsed : parsed.protocols, parsed.examSets);
 
         // Support both the bundled format and a bare array of protocols
         // (older exports, from before ACR/TR-range data was included).

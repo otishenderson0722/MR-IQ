@@ -2545,7 +2545,7 @@
   },
   {
    "id": "9e88a5a8-1d13-53b4-9b86-35e6e280e687",
-   "name": "SAG T2 LS",
+   "name": "SAG T2 LSP",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -2608,7 +2608,7 @@
   },
   {
    "id": "35acd5a9-60d5-5ffc-935c-54e9b9024416",
-   "name": "SAG T1 LS",
+   "name": "SAG T1 LSP",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -2671,7 +2671,7 @@
   },
   {
    "id": "af8f60d5-c4e9-5add-a26b-f5c03a4c0528",
-   "name": "SAG STIR LS",
+   "name": "SAG STIR LSP",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -2734,7 +2734,7 @@
   },
   {
    "id": "3223738a-86eb-56a5-a79b-cda135da9077",
-   "name": "Ax T1 1 Stck LS",
+   "name": "Ax T1 1 Stck LSP",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -2797,7 +2797,7 @@
   },
   {
    "id": "8795a40b-e33e-5527-9339-89c642208225",
-   "name": "Ax T2 2 Stck LS",
+   "name": "Ax T2 2 Stck LSP",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -2864,7 +2864,7 @@
   },
   {
    "id": "64634080-7a08-5447-abc1-8b8f4149d1a0",
-   "name": "SAG T1 FS C+ LS",
+   "name": "SAG T1 FS C+ LSP",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -2927,7 +2927,7 @@
   },
   {
    "id": "25f4c208-94a1-52b4-babe-f847474c8ebe",
-   "name": "Ax T1FS 1 C+ LS",
+   "name": "Ax T1FS 1 C+ LSP",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -2990,7 +2990,7 @@
   },
   {
    "id": "7ae31e3b-10e4-5121-be04-6a600a528f22",
-   "name": "SAG T2 LS HW",
+   "name": "SAG T2 LSP HW",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -3053,7 +3053,7 @@
   },
   {
    "id": "973f65ec-274f-52b3-ac54-3c1fd2cfe29e",
-   "name": "SAG T1 LS HW",
+   "name": "SAG T1 LSP HW",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -3116,7 +3116,7 @@
   },
   {
    "id": "694d4a10-f9cf-5217-81f1-4423553520b5",
-   "name": "SAG STIR LS HW",
+   "name": "SAG STIR LSP HW",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -3179,7 +3179,7 @@
   },
   {
    "id": "702f9488-70c5-5698-8ac5-491abb94723f",
-   "name": "Ax T1 1 Stck LS HW",
+   "name": "Ax T1 1 Stck LSP HW",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -3242,7 +3242,7 @@
   },
   {
    "id": "fbbc60e5-db0f-544d-bdb5-7cbec17c6e14",
-   "name": "Ax T2 2 Stck LS HW",
+   "name": "Ax T2 2 Stck LSP HW",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -3309,7 +3309,7 @@
   },
   {
    "id": "6d15913d-f463-5c82-a858-c443c851be0f",
-   "name": "SAG T1 C+ LS HW",
+   "name": "SAG T1 C+ LSP HW",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -3372,7 +3372,7 @@
   },
   {
    "id": "28892038-658d-5b51-994f-17c725cb75c5",
-   "name": "AX T1 C+ LS HW",
+   "name": "AX T1 C+ LSP HW",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "St. Anne's/Fall River",
@@ -20255,7 +20255,7 @@
   },
   {
    "id": "61acabf4-4731-55e1-8389-133c1160968e",
-   "name": "COR T2 CS GE",
+   "name": "COR T2 CSP GE",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "Gila Regional NM",
@@ -20323,7 +20323,7 @@
   },
   {
    "id": "4843edb0-e482-5025-be95-333db7b254f4",
-   "name": "SAG T2 CS GE",
+   "name": "SAG T2 CSP GE",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "Gila Regional NM",
@@ -20391,7 +20391,7 @@
   },
   {
    "id": "fe9d23cc-8f41-55cc-abce-9a848219dfc8",
-   "name": "SAG T1 FLAIR CS GE",
+   "name": "SAG T1 FLAIR CSP GE",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "Gila Regional NM",
@@ -20459,7 +20459,7 @@
   },
   {
    "id": "2cda7797-4a43-55fe-8539-b153d2646e43",
-   "name": "SAG STIR CS GE",
+   "name": "SAG STIR CSP GE",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "Gila Regional NM",
@@ -20527,7 +20527,7 @@
   },
   {
    "id": "680e09b4-aca8-571b-a28e-2ed5a9f2f977",
-   "name": "AX T2 CS GE",
+   "name": "AX T2 CSP GE",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "Gila Regional NM",
@@ -20595,7 +20595,7 @@
   },
   {
    "id": "9ba1f1fa-17a8-53f0-b638-45366dc7bbda",
-   "name": "AX T1 CS GE",
+   "name": "AX T1 CSP GE",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "Gila Regional NM",
@@ -20663,7 +20663,7 @@
   },
   {
    "id": "d6f15d50-d531-5ea6-b549-28332107d54c",
-   "name": "C+ AX T1 FS CS GE",
+   "name": "C+ AX T1 FS CSP GE",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "Gila Regional NM",
@@ -20731,7 +20731,7 @@
   },
   {
    "id": "f457a9b8-c9da-5df4-866b-6da4e1db2ce6",
-   "name": "C+ SAG T1 FS CS GE",
+   "name": "C+ SAG T1 FS CSP GE",
    "region": "Spine",
    "subRegion": "C-spine",
    "facility": "Gila Regional NM",
@@ -20799,7 +20799,7 @@
   },
   {
    "id": "3b35a2c0-bf87-547f-aadd-6609677b5165",
-   "name": "COR T2 LS GE",
+   "name": "COR T2 LSP GE",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "Gila Regional NM",
@@ -20867,7 +20867,7 @@
   },
   {
    "id": "e4f1fd14-e509-5a49-8b11-31870e773781",
-   "name": "SAG T2 LS GE",
+   "name": "SAG T2 LSP GE",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "Gila Regional NM",
@@ -20935,7 +20935,7 @@
   },
   {
    "id": "63f24eec-da64-5629-9ac3-22ac4299aeff",
-   "name": "SAG T1 FLAIR LS GE",
+   "name": "SAG T1 FLAIR LSP GE",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "Gila Regional NM",
@@ -21003,7 +21003,7 @@
   },
   {
    "id": "b57d04b7-3fe0-5b9e-9327-9b428006295f",
-   "name": "SAG STIR LS GE",
+   "name": "SAG STIR LSP GE",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "Gila Regional NM",
@@ -21071,7 +21071,7 @@
   },
   {
    "id": "2274647e-3793-55ce-9d89-9ebc2d003911",
-   "name": "AX T2 DISC LS GE",
+   "name": "AX T2 DISC LSP GE",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "Gila Regional NM",
@@ -21139,7 +21139,7 @@
   },
   {
    "id": "58ee0438-a4f6-564c-a88d-f33f9b1c343e",
-   "name": "AX T2 STACK LS GE",
+   "name": "AX T2 STACK LSP GE",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "Gila Regional NM",
@@ -21207,7 +21207,7 @@
   },
   {
    "id": "7c6efd54-1475-595f-8eec-c2c6b69ff4e0",
-   "name": "AX T1 LS GE",
+   "name": "AX T1 LSP GE",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "Gila Regional NM",
@@ -21275,7 +21275,7 @@
   },
   {
    "id": "6e572f14-6c59-5cbc-859a-1c3f6b0f5cbf",
-   "name": "C+ AX T1 FS LS GE",
+   "name": "C+ AX T1 FS LSP GE",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "Gila Regional NM",
@@ -21343,7 +21343,7 @@
   },
   {
    "id": "9bcfdd3e-055e-5007-ba77-f2d6dcbce914",
-   "name": "C+ SAG T1 FS LS GE",
+   "name": "C+ SAG T1 FS LSP GE",
    "region": "Spine",
    "subRegion": "L-spine",
    "facility": "Gila Regional NM",
@@ -21411,7 +21411,7 @@
   },
   {
    "id": "18a4c54e-75b2-5a19-87e7-8b6a1d167500",
-   "name": "SAG COUNTING TS GE",
+   "name": "SAG COUNTING TSP GE",
    "region": "Spine",
    "subRegion": "T-spine",
    "facility": "Gila Regional NM",
@@ -21479,7 +21479,7 @@
   },
   {
    "id": "4b7b1205-70b9-5964-9bd8-84e5255b8e07",
-   "name": "SAG T2 TS GE",
+   "name": "SAG T2 TSP GE",
    "region": "Spine",
    "subRegion": "T-spine",
    "facility": "Gila Regional NM",
@@ -21547,7 +21547,7 @@
   },
   {
    "id": "231452b5-b636-5e63-98fa-18510a752f84",
-   "name": "SAG T1 FLAIR TS GE",
+   "name": "SAG T1 FLAIR TSP GE",
    "region": "Spine",
    "subRegion": "T-spine",
    "facility": "Gila Regional NM",
@@ -21615,7 +21615,7 @@
   },
   {
    "id": "01d0958c-d25e-519d-9aa0-d2dcb45e4098",
-   "name": "SAG STIR TS GE",
+   "name": "SAG STIR TSP GE",
    "region": "Spine",
    "subRegion": "T-spine",
    "facility": "Gila Regional NM",
@@ -21683,7 +21683,7 @@
   },
   {
    "id": "7547c455-edae-551d-b783-b5ec786e35e1",
-   "name": "AX T2 UPPER TS GE",
+   "name": "AX T2 UPPER TSP GE",
    "region": "Spine",
    "subRegion": "T-spine",
    "facility": "Gila Regional NM",
@@ -21755,7 +21755,7 @@
   },
   {
    "id": "f7578129-72b4-5255-9eb3-d9f26258bbc4",
-   "name": "AX T2 LOWER TS GE",
+   "name": "AX T2 LOWER TSP GE",
    "region": "Spine",
    "subRegion": "T-spine",
    "facility": "Gila Regional NM",
@@ -21827,7 +21827,7 @@
   },
   {
    "id": "f1a75941-78e3-5a4c-8db9-a12cadf5f9f4",
-   "name": "AX T1 UPPER TS GE",
+   "name": "AX T1 UPPER TSP GE",
    "region": "Spine",
    "subRegion": "T-spine",
    "facility": "Gila Regional NM",
@@ -21899,7 +21899,7 @@
   },
   {
    "id": "86c449e6-8afa-53e6-9fac-46c56c4c22af",
-   "name": "AX T1 LOWER TS GE",
+   "name": "AX T1 LOWER TSP GE",
    "region": "Spine",
    "subRegion": "T-spine",
    "facility": "Gila Regional NM",
@@ -21971,7 +21971,7 @@
   },
   {
    "id": "e99ecabb-4cbf-540b-82f3-9a940fd3b54b",
-   "name": "C+ SAG T1 FS TS GE",
+   "name": "C+ SAG T1 FS TSP GE",
    "region": "Spine",
    "subRegion": "T-spine",
    "facility": "Gila Regional NM",
@@ -22039,7 +22039,7 @@
   },
   {
    "id": "850f71b3-6074-571e-92b7-c3071729b987",
-   "name": "C+ AX T1 FS UPPER TS GE",
+   "name": "C+ AX T1 FS UPPER TSP GE",
    "region": "Spine",
    "subRegion": "T-spine",
    "facility": "Gila Regional NM",
@@ -22111,7 +22111,7 @@
   },
   {
    "id": "8acd8290-61ef-55c1-bd07-dd4f420a5b2b",
-   "name": "C+ AX T1 FS LOWER TS GE",
+   "name": "C+ AX T1 FS LOWER TSP GE",
    "region": "Spine",
    "subRegion": "T-spine",
    "facility": "Gila Regional NM",
@@ -23177,11 +23177,11 @@
    "region": "Spine",
    "subRegion": "L-spine",
    "protocols": [
-    "SAG T2 LS",
-    "SAG T1 LS",
-    "SAG STIR LS",
-    "Ax T1 1 Stck LS",
-    "Ax T2 2 Stck LS"
+    "SAG T2 LSP",
+    "SAG T1 LSP",
+    "SAG STIR LSP",
+    "Ax T1 1 Stck LSP",
+    "Ax T2 2 Stck LSP"
    ],
    "protocolIds": [
     "9e88a5a8-1d13-53b4-9b86-35e6e280e687",
@@ -23199,13 +23199,13 @@
    "region": "Spine",
    "subRegion": "L-spine",
    "protocols": [
-    "SAG T2 LS",
-    "SAG T1 LS",
-    "SAG STIR LS",
-    "Ax T1 1 Stck LS",
-    "Ax T2 2 Stck LS",
-    "SAG T1 FS C+ LS",
-    "Ax T1FS 1 C+ LS"
+    "SAG T2 LSP",
+    "SAG T1 LSP",
+    "SAG STIR LSP",
+    "Ax T1 1 Stck LSP",
+    "Ax T2 2 Stck LSP",
+    "SAG T1 FS C+ LSP",
+    "Ax T1FS 1 C+ LSP"
    ],
    "protocolIds": [
     "9e88a5a8-1d13-53b4-9b86-35e6e280e687",
@@ -23225,11 +23225,11 @@
    "region": "Spine",
    "subRegion": "L-spine",
    "protocols": [
-    "SAG T2 LS HW",
-    "SAG T1 LS HW",
-    "SAG STIR LS HW",
-    "Ax T1 1 Stck LS HW",
-    "Ax T2 2 Stck LS HW"
+    "SAG T2 LSP HW",
+    "SAG T1 LSP HW",
+    "SAG STIR LSP HW",
+    "Ax T1 1 Stck LSP HW",
+    "Ax T2 2 Stck LSP HW"
    ],
    "protocolIds": [
     "7ae31e3b-10e4-5121-be04-6a600a528f22",
@@ -23247,13 +23247,13 @@
    "region": "Spine",
    "subRegion": "L-spine",
    "protocols": [
-    "SAG T2 LS HW",
-    "SAG T1 LS HW",
-    "SAG STIR LS HW",
-    "Ax T1 1 Stck LS HW",
-    "Ax T2 2 Stck LS HW",
-    "SAG T1 C+ LS HW",
-    "AX T1 C+ LS HW"
+    "SAG T2 LSP HW",
+    "SAG T1 LSP HW",
+    "SAG STIR LSP HW",
+    "Ax T1 1 Stck LSP HW",
+    "Ax T2 2 Stck LSP HW",
+    "SAG T1 C+ LSP HW",
+    "AX T1 C+ LSP HW"
    ],
    "protocolIds": [
     "7ae31e3b-10e4-5121-be04-6a600a528f22",
@@ -25901,11 +25901,11 @@
    "region": "Spine",
    "subRegion": "C-spine",
    "protocols": [
-    "COR T2 CS GE",
-    "SAG T2 CS GE",
-    "SAG T1 FLAIR CS GE",
-    "SAG STIR CS GE",
-    "AX T2 CS GE"
+    "COR T2 CSP GE",
+    "SAG T2 CSP GE",
+    "SAG T1 FLAIR CSP GE",
+    "SAG STIR CSP GE",
+    "AX T2 CSP GE"
    ],
    "protocolIds": [
     "61acabf4-4731-55e1-8389-133c1160968e",
@@ -25923,14 +25923,14 @@
    "region": "Spine",
    "subRegion": "C-spine",
    "protocols": [
-    "COR T2 CS GE",
-    "SAG T2 CS GE",
-    "SAG T1 FLAIR CS GE",
-    "SAG STIR CS GE",
-    "AX T2 CS GE",
-    "AX T1 CS GE",
-    "C+ AX T1 FS CS GE",
-    "C+ SAG T1 FS CS GE"
+    "COR T2 CSP GE",
+    "SAG T2 CSP GE",
+    "SAG T1 FLAIR CSP GE",
+    "SAG STIR CSP GE",
+    "AX T2 CSP GE",
+    "AX T1 CSP GE",
+    "C+ AX T1 FS CSP GE",
+    "C+ SAG T1 FS CSP GE"
    ],
    "protocolIds": [
     "61acabf4-4731-55e1-8389-133c1160968e",
@@ -25951,12 +25951,12 @@
    "region": "Spine",
    "subRegion": "L-spine",
    "protocols": [
-    "COR T2 LS GE",
-    "SAG T2 LS GE",
-    "SAG T1 FLAIR LS GE",
-    "SAG STIR LS GE",
-    "AX T2 DISC LS GE",
-    "AX T2 STACK LS GE"
+    "COR T2 LSP GE",
+    "SAG T2 LSP GE",
+    "SAG T1 FLAIR LSP GE",
+    "SAG STIR LSP GE",
+    "AX T2 DISC LSP GE",
+    "AX T2 STACK LSP GE"
    ],
    "protocolIds": [
     "3b35a2c0-bf87-547f-aadd-6609677b5165",
@@ -25975,14 +25975,14 @@
    "region": "Spine",
    "subRegion": "L-spine",
    "protocols": [
-    "COR T2 LS GE",
-    "SAG T2 LS GE",
-    "SAG T1 FLAIR LS GE",
-    "SAG STIR LS GE",
-    "AX T2 DISC LS GE",
-    "AX T1 LS GE",
-    "C+ AX T1 FS LS GE",
-    "C+ SAG T1 FS LS GE"
+    "COR T2 LSP GE",
+    "SAG T2 LSP GE",
+    "SAG T1 FLAIR LSP GE",
+    "SAG STIR LSP GE",
+    "AX T2 DISC LSP GE",
+    "AX T1 LSP GE",
+    "C+ AX T1 FS LSP GE",
+    "C+ SAG T1 FS LSP GE"
    ],
    "protocolIds": [
     "3b35a2c0-bf87-547f-aadd-6609677b5165",
@@ -26003,12 +26003,12 @@
    "region": "Spine",
    "subRegion": "T-spine",
    "protocols": [
-    "SAG COUNTING TS GE",
-    "SAG T2 TS GE",
-    "SAG T1 FLAIR TS GE",
-    "SAG STIR TS GE",
-    "AX T2 UPPER TS GE",
-    "AX T2 LOWER TS GE"
+    "SAG COUNTING TSP GE",
+    "SAG T2 TSP GE",
+    "SAG T1 FLAIR TSP GE",
+    "SAG STIR TSP GE",
+    "AX T2 UPPER TSP GE",
+    "AX T2 LOWER TSP GE"
    ],
    "protocolIds": [
     "18a4c54e-75b2-5a19-87e7-8b6a1d167500",
@@ -26027,17 +26027,17 @@
    "region": "Spine",
    "subRegion": "T-spine",
    "protocols": [
-    "SAG COUNTING TS GE",
-    "SAG T2 TS GE",
-    "SAG T1 FLAIR TS GE",
-    "SAG STIR TS GE",
-    "AX T2 UPPER TS GE",
-    "AX T2 LOWER TS GE",
-    "AX T1 UPPER TS GE",
-    "AX T1 LOWER TS GE",
-    "C+ SAG T1 FS TS GE",
-    "C+ AX T1 FS UPPER TS GE",
-    "C+ AX T1 FS LOWER TS GE"
+    "SAG COUNTING TSP GE",
+    "SAG T2 TSP GE",
+    "SAG T1 FLAIR TSP GE",
+    "SAG STIR TSP GE",
+    "AX T2 UPPER TSP GE",
+    "AX T2 LOWER TSP GE",
+    "AX T1 UPPER TSP GE",
+    "AX T1 LOWER TSP GE",
+    "C+ SAG T1 FS TSP GE",
+    "C+ AX T1 FS UPPER TSP GE",
+    "C+ AX T1 FS LOWER TSP GE"
    ],
    "protocolIds": [
     "18a4c54e-75b2-5a19-87e7-8b6a1d167500",
