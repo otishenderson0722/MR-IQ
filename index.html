@@ -438,6 +438,12 @@
   .qr-dim { color: var(--text-dim); font-size: 0.82rem; }
   .qr-save { color: var(--good); font-weight: 800; }
   .qr-over { color: var(--bad); font-weight: 800; font-size: 0.95rem; }
+  /* Pre/post contrast mismatch (Otis, 2026-12-16): big and bold, phone width. */
+  .prepost-warn { margin: 8px 0; padding: 10px 12px; border: 3px solid var(--bad); border-radius: 12px; background: rgba(240, 103, 79, 0.16); color: #ffd2c9; overflow-wrap: anywhere; }
+  .prepost-head { font-size: 1.2rem; font-weight: 900; color: var(--bad); letter-spacing: 0.02em; margin-bottom: 4px; }
+  .prepost-item { margin-top: 6px; font-size: 1.05rem; line-height: 1.35; }
+  .prepost-item strong { font-weight: 900; }
+  .prepost-detail { font-size: 0.9rem; font-weight: 600; opacity: 0.9; margin-top: 2px; }
   .qr-budget { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 6px; }
   .qr-budget-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.85rem; }
   .qr-budget-top strong { font-size: 1.05rem; }
@@ -3518,6 +3524,118 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     }
   } catch (e) { /* storage unavailable: nothing saved to rename */ }
 })();
+
+// Protocol value updates (2026-12-16, Otis): when a protocol is changed at the
+// scanner, its saved copy is updated by id on load and in any backup being
+// imported (import skips protocols you already have, so this is the only way
+// an old saved copy picks up the change). `when` keeps a hand edit safe: the
+// update only runs while the saved copy still has the old values.
+const PROTOCOL_UPDATES = [
+  {
+    // Gila C-spine C+ SAG T1 FS: was a T1 FLAIR, now FSE to match the FSE AX post.
+    id: 'f457a9b8-c9da-5df4-866b-6da4e1db2ce6',
+    when: p => /flair/i.test(String(p.sequenceType || '')),
+    set: {
+      "tr": 767,
+      "te": 13.9,
+      "etl": 4,
+      "nsa": 2,
+      "bwKhz": 15.63,
+      "acqs": 2,
+      "fovFreq": 220,
+      "fovPhase": 220,
+      "freqMatrix": 288,
+      "phaseMatrix": 192,
+      "sliceThicknessMm": 3,
+      "sliceGapMm": 1,
+      "slices": 15,
+      "consoleTimeSec": 151,
+      "sequenceType": "T1 FSE FS",
+      "notes": "Changed at the scanner 2026-12-16 (Otis): was a T1 FLAIR, now FSE so it matches the FSE AX post (C+ AX T1 FS). From console photo 2026-12-16. Post contrast. FSE, fat sat F:cl (classic). TE Min Full (13.9 shown as the minimum). Auto TR 767 (inside the T1 range 400-800). ETL 4, BW 15.63. 2 acqs (max 8 slices per acq). NPW on (GE no phase wrap): console NEX shown. Console note: load seq, prescan, have pt clear throat, swallow a few times, then tell them to refrain, start.",
+      "planningNotes": "2D FSE T1 with fat sat (F:cl), post contrast. Auto TR 767, TE min full, ETL 4, BW 15.63. FOV 22, 288 x 192, NEX 2, NPW. 15 x 3 mm, spacing 1. Freq A/P. Same slices as the pre SAG T1. Rx Scan Time 2:31.",
+      "updatedAt": "2026-12-16T23:59:00.000Z"
+    },
+  },
+];
+function applyProtocolUpdates(protocolsArr) {
+  let changed = false;
+  (Array.isArray(protocolsArr) ? protocolsArr : []).forEach(p => {
+    if (!p) return;
+    const u = PROTOCOL_UPDATES.find(x => x.id === p.id);
+    if (u && u.when(p)) { Object.assign(p, u.set); changed = true; }
+  });
+  return changed;
+}
+(function updateSavedProtocols() {
+  try {
+    const P = 'mriq.protocolLibrary.v1';
+    const ps = JSON.parse(localStorage.getItem(P) || 'null');
+    if (applyProtocolUpdates(ps)) localStorage.setItem(P, JSON.stringify(ps));
+  } catch (e) { /* leave saved data as it is */ }
+})();
+
+// Pre/post contrast match (2026-12-16, Otis): a post-contrast sequence should
+// be the same kind of sequence as the pre in the same plane (pre T1 FSE, post
+// T1 FSE + fat sat), or the radiologist can't compare them. Fat sat is
+// expected on the post, so it's ignored. 3D posts, DWI, MRA, dynamic and
+// in/out phase aren't compared. A plane with no pre T1 is normal (many exams
+// do one pre T1 plane and posts in others), so that is not flagged; a post
+// that isn't a T1 (e.g. C+ T2 FLAIR) is flagged when no pre in its plane has
+// the same weighting.
+function contrastSeqInfo(p) {
+  const name = ' ' + String(p && p.name || '').toLowerCase() + ' ';
+  const txt = ' ' + (String(p && p.name || '') + ' ' + String(p && p.sequenceType || '')).toLowerCase() + ' ';
+  const cleaned = name.replace(/\b(?:pre|non|without|w\/o)[\s-]?(?:contrast|gad\w*|c)\b/g, ' ');
+  const post = /\bpost\b|\+\s?c\b|\bc\s?\+|\bgad|contrast|enhanc|\bpc\b/.test(cleaned);
+  const so = String(p && p.sliceOrientation || '').toLowerCase();
+  let plane = /sag/.test(so) ? 'sag' : /ax|tra/.test(so) ? 'ax' : /cor/.test(so) ? 'cor' : '';
+  if (!plane) plane = /\bsag/.test(name) ? 'sag' : /\b(ax|tra)/.test(name) ? 'ax' : /\bcor/.test(name) ? 'cor' : '';
+  const threeD = /\b3d\b|\bcube\b|\bspace\b|\bvista\b|\bbravo\b|\bmprage\b|\bisotrop|\bvibe\b|\bthrive\b|\blava\b|\btfe\b/.test(txt);
+  const skip = /\bdwi\b|diffusion|\badc\b|\bmra\b|\btof\b|dynamic|in.?phase|out.?phase|\bopp|dixon|\bswi\b|mrcp/.test(txt);
+  const t1 = /\bt1/.test(txt);
+  let weight = '';
+  if (/\bflair\b/.test(txt) && !/t1\s*flair/.test(txt)) weight = 'T2 FLAIR';
+  else if (/\bstir\b|\btirm\b/.test(txt) && !t1) weight = 'STIR';
+  else if (/t2\*|\bgre\b|\bffe\b|t2 ?star|\bmedic\b|\bmerge\b/.test(txt) && !t1) weight = 'T2*';
+  else if (t1) weight = 'T1';
+  else if (/\bpd/.test(txt)) weight = 'PD';
+  else if (/\bt2/.test(txt)) weight = 'T2';
+  let tech = 'spin echo';
+  if (weight === 'T1' && /t1\s*flair|fse-ir|\binversion\b/.test(txt)) tech = 'T1 FLAIR';
+  else if (/\bgre\b|\bffe\b|\bspgr\b|\bfspgr\b|\bflash\b|gradient|\bfl2d\b/.test(txt)) tech = 'gradient echo';
+  const kind = weight === 'T1' ? (tech === 'spin echo' ? 'T1 FSE' : tech === 'gradient echo' ? 'T1 gradient echo' : 'T1 FLAIR') : weight;
+  return { post, plane, threeD, skip, weight, tech, kind, usable: Boolean(plane && weight && !threeD && !skip) };
+}
+const PLANE_WORD = { sag: 'sagittal', ax: 'axial', cor: 'coronal' };
+function prePostMismatches(list) {
+  const items = (Array.isArray(list) ? list : []).filter(Boolean).map(p => ({ p, i: contrastSeqInfo(p) }));
+  const out = [];
+  items.forEach(({ p, i }) => {
+    if (!i.post || !i.usable) return;
+    const pres = items.filter(x => x.p !== p && !x.i.post && x.i.usable && x.i.plane === i.plane);
+    if (!pres.length) return;
+    const sameWeight = pres.filter(x => x.i.weight === i.weight);
+    const plane = PLANE_WORD[i.plane];
+    if (!sameWeight.length) {
+      if (i.weight === 'T1') return;
+      out.push({ post: p, pre: pres[0].p, title: `${p.name}: no ${i.weight} before contrast in the ${plane} plane`,
+        why: `The post is a ${i.weight}, but the ${plane} pre-contrast sequences are ${pres.map(x => x.i.kind).join(', ')}. The radiologist needs the same weighting before and after to see what enhanced.` });
+      return;
+    }
+    if (sameWeight.some(x => x.i.tech === i.tech)) return;
+    const pre = sameWeight[0];
+    out.push({ post: p, pre: pre.p, title: `Post is ${i.kind}, pre is ${pre.i.kind} (${plane})`,
+      detail: `${p.name} vs ${pre.p.name}. Make them the same kind at the console.`,
+      why: `Pre and post in the same plane should be the same kind of sequence, so the only change is the contrast. A ${pre.i.kind} and a ${i.kind} show tissue differently, which can look like enhancement or hide it.` });
+  });
+  return out;
+}
+function prePostWarningHtml(list, esc) {
+  const m = prePostMismatches(list);
+  if (!m.length) return '';
+  return `<div class="prepost-warn" role="alert"><div class="prepost-head">⚠ PRE AND POST DON'T MATCH</div>${m.map(x =>
+    `<div class="prepost-item"><strong>${esc(x.title)}</strong>${x.detail ? `<div class="prepost-detail">${esc(x.detail)}</div>` : ''}<span class="learn-hint lh-after">${esc(x.why)}</span></div>`).join('')}</div>`;
+}
 
 (function () {
   const ids = ['tr', 'nsa', 'sense', 'freq', 'phase', 'te', 'etl', 'slices', 'thickness'];
@@ -7939,7 +8057,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(applyMriqRenames(reader.result));
-        if (parsed && typeof parsed === 'object') renameSpineTags(Array.isArray(parsed) ? parsed : parsed.protocols, parsed.examSets);
+        if (parsed && typeof parsed === 'object') { renameSpineTags(Array.isArray(parsed) ? parsed : parsed.protocols, parsed.examSets); applyProtocolUpdates(Array.isArray(parsed) ? parsed : parsed.protocols); }
 
         // Support both the bundled format and a bare array of protocols
         // (older exports, from before ACR/TR-range data was included).
@@ -10891,6 +11009,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
           <input type="range" id="qr-budget" min="${lo}" max="${hi}" step="60" value="${budget}" aria-label="Time the patient can hold still">
           <div class="qr-budget-top qr-dim"><span>${Math.round(lo / 60)} min</span><span>${Math.round(hi / 60)} min</span></div></div>` : ''}
       </div>
+      ${prePostWarningHtml(rows.map((r, i) => runPick(r, i)), escapeHtml)}
       <div class="qr-list">${rowHtml}</div>
       <div class="qr-foot"><button type="button" class="primary" data-action="cards">📋 Console cards</button><button type="button" data-action="reorder" class="${run.reorder ? 'on' : ''}" aria-pressed="${run.reorder}">${run.reorder ? '✓ Done ordering' : '↕ Change order'}</button><button type="button" data-action="reset">↺ New patient</button></div>`;
   }
@@ -12021,6 +12140,7 @@ function renameSpineTags(protocolsArr, examSetsArr) {
     const missing = members.length - withTime;
     bodyEl.innerHTML = `<div class="exam-meta">${escapeHtml([set.facility, set.scannerModel, set.region + (set.subRegion ? ' · ' + set.subRegion : '')].filter(Boolean).join(' · '))}${set.basedOn ? ` · based on ${escapeHtml(set.basedOn)}` : ''}</div>`
       + (set.note ? `<div class="lib-note" style="margin-bottom:8px;">${escapeHtml(set.note)}</div>` : '')
+      + prePostWarningHtml(members.map(m => m.protocol), escapeHtml)
       + `<table class="exam-table"><thead><tr><th>#</th><th>Protocol</th><th>Time</th><th>Order</th></tr></thead><tbody>${rows}</tbody></table>`
       + `<div class="exam-total">Total console time: ${withTime ? formatConsoleTime(total) : '—'}</div>`
       + `<button type="button" class="btn-primary cc-open-btn" id="exam-cards-btn" style="margin-top:10px;">📋 Console cards — swipe through this exam</button>`

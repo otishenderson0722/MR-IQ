@@ -373,6 +373,48 @@ async function check11(w) {
     problems.length ? problems.slice(0, 12).join('\n') : lines.join('\n'));
 }
 
+async function check12(w) {
+  const problems = [], lines = [];
+  if (typeof w.prePostMismatches !== 'function') { record(12, 'Pre/post contrast match check', false, 'prePostMismatches is missing from index.html'); return; }
+  const sag = (name, sequenceType, extra = {}) => ({ name, sequenceType, sliceOrientation: 'sagittal', ...extra });
+  // 1) The Gila case: pre T1 FLAIR, post T1 FSE in the same plane -> flagged.
+  const bad = w.prePostMismatches([sag('SAG T1 FLAIR CSP GE', 'T1 FLAIR (FSE-IR)'), sag('C+ SAG T1 FS CSP GE', 'T1 FSE FS')]);
+  if (bad.length !== 1) problems.push(`Pre T1 FLAIR + post T1 FSE (sag): expected 1 flag, saw ${bad.length}`);
+  else { lines.push(`Flagged: "${bad[0].title}"`); if (!/T1 FLAIR/.test(bad[0].title) || !/T1 FSE/.test(bad[0].title)) problems.push(`Flag text doesn't name both kinds: "${bad[0].title}"`); }
+  // 2) Same kind, fat sat only on the post -> no flag.
+  const ok = w.prePostMismatches([sag('SAG T1 CSP', 'T1 FSE'), sag('C+ SAG T1 FS CSP', 'T1 FSE FS')]);
+  if (ok.length) problems.push(`Pre T1 FSE + post T1 FSE FS: expected no flag, saw "${ok[0].title}"`);
+  // 3) Different planes are never compared.
+  const planes = w.prePostMismatches([sag('SAG T1 FLAIR', 'T1 FLAIR'), { name: 'C+ AX T1 FS', sequenceType: 'T1 FSE FS', sliceOrientation: 'axial' }]);
+  if (planes.length) problems.push(`Pre sag FLAIR + post AX FSE: expected no flag, saw "${planes[0].title}"`);
+  // 4) Gradient echo post vs spin echo pre in the same plane -> flagged.
+  const gre = w.prePostMismatches([{ name: 'AX T1 SE', sequenceType: 'T1', sliceOrientation: 'axial' }, { name: 'AX T1 FFE C+', sequenceType: 'T1 FFE', sliceOrientation: 'axial' }]);
+  if (gre.length !== 1) problems.push(`Pre AX T1 SE + post AX T1 FFE: expected 1 flag, saw ${gre.length}`);
+  // 5) Old saved copy of the Gila C+ SAG T1 FS (T1 FLAIR) gets the new FSE values; a hand-edited copy is left alone.
+  const old = { id: 'f457a9b8-c9da-5df4-866b-6da4e1db2ce6', name: 'C+ SAG T1 FS CSP GE', sequenceType: 'T1 FLAIR (FSE-IR) FS', tr: 2175, etl: 9, nsa: 3, slices: 16, consoleTimeSec: 169, bwKhz: 31.25 };
+  w.applyProtocolUpdates([old]);
+  const want = { tr: 767, etl: 4, nsa: 2, slices: 15, consoleTimeSec: 151, bwKhz: 15.63, sequenceType: 'T1 FSE FS' };
+  Object.entries(want).forEach(([k, v]) => { if (old[k] !== v) problems.push(`Saved C+ SAG T1 FS: ${k} expected ${v}, saw ${old[k]}`); });
+  const edited = { id: old.id, sequenceType: 'T1 FSE FS', tr: 700 };
+  w.applyProtocolUpdates([edited]);
+  if (edited.tr !== 700) problems.push('A hand-edited C+ SAG T1 FS was overwritten');
+  // 6) Every exam in the import file: list what gets flagged.
+  const data = await (await fetch('protocols.json', { cache: 'no-store' })).json();
+  const byId = new Map(data.protocols.map(p => [p.id, p]));
+  const gila = data.protocols.find(p => p.id === old.id);
+  if (!gila || gila.tr !== 767 || gila.sequenceType !== 'T1 FSE FS') problems.push('protocols.json still has the old Gila C+ SAG T1 FS');
+  let flagged = 0;
+  data.examSets.forEach(e => {
+    const m = w.prePostMismatches((e.protocolIds || []).map(id => byId.get(id)));
+    m.forEach(x => { flagged += 1; lines.push(`${e.name}: ${x.title} (${x.detail})`); });
+  });
+  lines.push(`${flagged} flag(s) across ${data.examSets.length} exams`);
+  const html = w.prePostWarningHtml(bad.map(x => null).concat([sag('SAG T1 FLAIR', 'T1 FLAIR'), sag('C+ SAG T1 FS', 'T1 FSE FS')]), s => String(s));
+  if (!/PRE AND POST DON/.test(html)) problems.push('The warning box text is missing');
+  record(12, 'Pre/post contrast: a post that is a different kind of sequence than its pre in the same plane is flagged', problems.length === 0,
+    problems.length ? problems.join('\n') : lines.join('\n'));
+}
+
 function show() {
   const passed = results.filter(r => r.pass).length;
   document.getElementById('summary').textContent = `${passed} of ${results.length} checks passed`;
@@ -394,6 +436,7 @@ function show() {
     try { await check9(w); } catch (e) { record(9, 'Seizure/MS brain exams', false, 'The check itself crashed: ' + e.message); }
     try { await check10(w); } catch (e) { record(10, 'GE Signa Excite HDx optimizer', false, 'The check itself crashed: ' + e.message); }
     try { await check11(w); } catch (e) { record(11, 'DWI model', false, 'The check itself crashed: ' + e.message); }
+    try { await check12(w); } catch (e) { record(12, 'Pre/post contrast match', false, 'The check itself crashed: ' + e.message); }
     try { await check6(w); } catch (e) { record(6, 'Quality-first never lowers SNR', false, 'The check itself crashed: ' + e.message); }
   } catch (e) {
     record(0, 'Load the app', false, e.message);

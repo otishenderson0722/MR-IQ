@@ -65,6 +65,7 @@ Keep a small set of automatic checks for the rules above. Run them after every c
 9. Seizure brain and MS brain find all their brain protocols (exam names match inside the exam's own region).
 10. GE Signa Excite HDx (Gila): the optimizer never suggests ASSET, only suggests matrix values the console offers (every 32 from 128 to 512), and uses ETL and bandwidth as levers.
 11. DWI: every DWI gets options from its own rough model (time = TR x (b0 + each b-value x directions x NEX)); Fastest is faster, Quality-first raises SNR, no ASSET suggested on the Excite HDx, GE matrix only on console steps, CS-SENSE never suggested on DWI.
+12. Pre/post contrast: a post-contrast sequence that is a different kind than the pre in the same plane (e.g. pre T1 FLAIR, post T1 FSE) shows a big red warning in the Quick run sheet and the Exams view. Fat sat on the post alone is not a mismatch; a plane with no pre T1 is not flagged.
 
 ## DWI model (added 2026-12-03, Otis approved)
 - DWI (single-shot EPI) has its own simple model, separate from the TSE model. Every DWI number is marked "Rough estimate: check at console".
