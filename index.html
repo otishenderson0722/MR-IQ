@@ -241,6 +241,9 @@
      class learn-hint or learn-only shows only while body has .learn-on. */
   body:not(.learn-on) .learn-hint,
   body:not(.learn-on) .learn-only { display: none !important; }
+  /* Free TR Cheat Sheet link (2026-12-16), sits in the tab row so it shows on every tab. */
+  .view-nav .cheat-link { flex: 0 0 auto; align-self: center; color: var(--accent); text-decoration: none; font-size: 0.85rem; font-weight: 700; padding: 5px 10px; border: 1px solid var(--accent); border-radius: 14px; white-space: nowrap; }
+  body.quick-active .view-nav .cheat-link { padding: 3px 8px; font-size: 0.8rem; }
   .view-nav .learn-toggle {
     position: sticky; left: 0; z-index: 2; flex: 0 0 auto;
     align-self: center; margin: 0 4px 4px 0; padding: 6px 12px;
@@ -1500,6 +1503,7 @@
 
   <nav class="view-nav">
     <button type="button" class="learn-toggle" id="learn-toggle" aria-pressed="false" title="Learn mode: extra explanations for students and new techs">🎓 Learn: Off</button>
+    <a class="cheat-link" href="tr-cheat-sheet.html">📋 Free TR Cheat Sheet</a>
     <button type="button" data-view="quick">Quick</button>
     <button type="button" data-view="newsite">First Day</button>
     <button type="button" class="active" data-view="calculator">Calculator</button>
