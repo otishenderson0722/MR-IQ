@@ -1,4 +1,5 @@
-/* MR IQ TE guide: a computer-drawn brain "phantom" (not a patient).
+/* MR IQ TE guide: a simulated brain image (not a patient).
+   Anatomy: MNI ICBM152 average brain (see brain-slice.js for its notice).
    Each pixel holds how much of each tissue it contains. The image for a
    given TR / TE is made from textbook 1.5T relaxation times:
      spin echo:     S = PD * (1 - e^(-TR/T1)) * e^(-TE/T2)
@@ -27,53 +28,63 @@
     gre: { label: 'Gradient echo (T2*)', short: 'Gradient echo', kind: 'gre', tr: 500, flip: 25, min: 3, max: 40, def: 15, presets: [4, 12, 24, 40] }
   };
 
-  var BLEED = { x: -0.42, y: 0.30, r: 0.014 };
+  // Brain anatomy comes from brain-slice.js (window.MRIQ_BRAIN): tissue
+  // fractions from the MNI ICBM152 template, an average of 152 adults.
+  // A made-up edema patch and a tiny old bleed are painted on top.
+  var LESION = { x: 52, y: 82, r: 12 };   // patient's right frontal white matter
+  var BLEED = { x: 134, y: 150, r: 1.6 }; // patient's left posterior white matter
 
-  function inEllipse(x, y, cx, cy, a, b, rotDeg) {
-    var dx = x - cx, dy = y - cy;
-    if (rotDeg) {
-      var t = rotDeg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
-      var rx = dx * c + dy * s, ry = -dx * s + dy * c; dx = rx; dy = ry;
-    }
-    return (dx * dx) / (a * a) + (dy * dy) / (b * b) <= 1;
+  function decode(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
   }
 
-  // Which tissue sits at (x, y), both -1..1, y negative = front of head.
-  function classify(x, y) {
-    var ex = x / 0.86, ey = y / 0.98;
-    var rho = Math.sqrt(ex * ex + ey * ey);
-    var th = Math.atan2(ey, ex);
-    if (rho > 1.0) return 'air';
-    if (rho > 0.94) return 'fat';
-    if (rho > 0.87) return 'bone';
-    var edge = 0.835 + 0.012 * Math.sin(13 * th + 0.7) + 0.008 * Math.sin(29 * th);
-    if (rho > edge) return 'csf';
-    // Sulci: thin clefts of fluid reaching into the cortex.
-    var sul = Math.sin(17 * th + 1.3 + 0.6 * Math.sin(5 * th));
-    var depth = 0.05 + 0.08 * (0.5 + 0.5 * Math.sin(7 * th + 2.1));
-    var into = (rho - (edge - depth)) / depth; // 0 at the bottom of the sulcus, 1 at the surface
-    if (into > 0 && sul > 0.975 - 0.07 * into) return 'csf';
-    // Interhemispheric fissure.
-    if (Math.abs(x) < 0.011 && rho > 0.42) return 'csf';
-    // Small lesion with edema (right side of the patient = left of image).
-    if (inEllipse(x, y, 0.42, -0.30, 0.12, 0.09, -25)) return 'edema';
-    // Old microbleed.
-    if (inEllipse(x, y, BLEED.x, BLEED.y, BLEED.r, BLEED.r, 0)) return 'bleed';
-    // Ventricles.
-    if (inEllipse(x, y, -0.085, -0.13, 0.045, 0.19, 14)) return 'csf';
-    if (inEllipse(x, y, 0.085, -0.13, 0.045, 0.19, -14)) return 'csf';
-    if (inEllipse(x, y, -0.15, 0.27, 0.05, 0.085, -30)) return 'csf';
-    if (inEllipse(x, y, 0.15, 0.27, 0.05, 0.085, 30)) return 'csf';
-    if (inEllipse(x, y, 0, 0.10, 0.014, 0.075, 0)) return 'csf';
-    // Deep gray: caudate heads + thalami.
-    if (inEllipse(x, y, -0.165, -0.14, 0.05, 0.085, 10)) return 'gm';
-    if (inEllipse(x, y, 0.165, -0.14, 0.05, 0.085, -10)) return 'gm';
-    if (inEllipse(x, y, -0.115, 0.11, 0.09, 0.12, 0)) return 'gm';
-    if (inEllipse(x, y, 0.115, 0.11, 0.09, 0.12, 0)) return 'gm';
-    // Cortex ribbon.
-    var cortex = edge - depth - 0.03 + 0.025 * sul;
-    if (rho > cortex) return 'gm';
-    return 'wm';
+  function Phantom(scale) {
+    var B = global.MRIQ_BRAIN, sw = B.w, sh = B.h, raw = decode(B.data);
+    scale = scale || 2;
+    var w = Math.round(sw * scale), h = Math.round(sh * scale), n = w * h, k;
+    this.w = w; this.h = h;
+    this.frac = {};
+    for (k = 0; k < ORDER.length; k++) this.frac[ORDER[k]] = new Float32Array(n);
+    this.bleedRate = new Float32Array(n);
+    var chans = B.channels;
+    for (var j = 0; j < h; j++) {
+      var fy = Math.min(Math.max((j + 0.5) / scale - 0.5, 0), sh - 1.001), y0 = Math.floor(fy), ty = fy - y0;
+      for (var i = 0; i < w; i++) {
+        var fx = Math.min(Math.max((i + 0.5) / scale - 0.5, 0), sw - 1.001), x0 = Math.floor(fx), tx = fx - x0;
+        var p = j * w + i, sum = 0;
+        for (var c = 0; c < chans.length; c++) {
+          var o = c * sw * sh + y0 * sw + x0;
+          var v = ((raw[o] * (1 - tx) + raw[o + 1] * tx) * (1 - ty) + (raw[o + sw] * (1 - tx) + raw[o + sw + 1] * tx) * ty) / 255;
+          this.frac[chans[c]][p] = v; sum += v;
+        }
+        this.frac.air[p] = Math.max(0, 1 - sum);
+        // Edema: an irregular soft patch that takes over brain tissue.
+        var lx = fx - LESION.x, ly = fy - LESION.y, ang = Math.atan2(ly, lx);
+        var lr = LESION.r * (1 + 0.22 * Math.sin(3 * ang + 0.8) + 0.12 * Math.sin(5 * ang + 2));
+        var m = 1 / (1 + Math.exp((Math.sqrt(lx * lx + ly * ly) - lr) / 1.6));
+        if (m > 0.01) {
+          var take = m * 0.9, t = take * (this.frac.wm[p] + this.frac.gm[p]);
+          this.frac.wm[p] *= 1 - take; this.frac.gm[p] *= 1 - take; this.frac.edema[p] = t;
+        }
+        // Old microbleed, plus how fast it dephases nearby tissue on gradient echo.
+        var bx = fx - BLEED.x, by = fy - BLEED.y, d = Math.sqrt(bx * bx + by * by);
+        var bm = 1 / (1 + Math.exp((d - BLEED.r) / 0.5));
+        if (bm > 0.01) {
+          var keep = 1 - bm;
+          this.frac.wm[p] *= keep; this.frac.gm[p] *= keep; this.frac.csf[p] *= keep; this.frac.bleed[p] = bm;
+        }
+        this.bleedRate[p] = 400 * Math.pow(3 / Math.max(d, 1.2), 3);
+      }
+    }
+    var r = rng(20261217);
+    this.n1 = new Float32Array(n); this.n2 = new Float32Array(n);
+    for (k = 0; k < n; k++) {
+      var u = Math.max(r(), 1e-9), vv = r(), mm = Math.sqrt(-2 * Math.log(u));
+      this.n1[k] = mm * Math.cos(2 * Math.PI * vv);
+      this.n2[k] = mm * Math.sin(2 * Math.PI * vv);
+    }
   }
 
   // Seeded random numbers so the noise pattern stays still while sliding.
@@ -84,39 +95,6 @@
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
-  }
-
-  function Phantom(size) {
-    this.size = size;
-    var n = size * size, ss = 3, k, t;
-    this.frac = {};
-    for (k = 0; k < ORDER.length; k++) this.frac[ORDER[k]] = new Float32Array(n);
-    this.bleedRate = new Float32Array(n); // extra T2* loss near the bleed (1/s)
-    for (var j = 0; j < size; j++) {
-      for (var i = 0; i < size; i++) {
-        var p = j * size + i;
-        for (var sj = 0; sj < ss; sj++) {
-          for (var si = 0; si < ss; si++) {
-            var x = ((i + (si + 0.5) / ss) / size) * 2 - 1;
-            var y = ((j + (sj + 0.5) / ss) / size) * 2 - 1;
-            t = classify(x * 1.04, y * 1.04);
-            this.frac[t][p] += 1 / (ss * ss);
-          }
-        }
-        var cx = ((i + 0.5) / size) * 2 - 1, cy = ((j + 0.5) / size) * 2 - 1;
-        var d = Math.sqrt(Math.pow(cx * 1.04 - BLEED.x, 2) + Math.pow(cy * 1.04 - BLEED.y, 2));
-        d = Math.max(d, 0.012);
-        this.bleedRate[p] = 400 * Math.pow(0.03 / d, 3);
-      }
-    }
-    var r = rng(20261217);
-    this.n1 = new Float32Array(n); this.n2 = new Float32Array(n);
-    for (k = 0; k < n; k++) {
-      var u = Math.max(r(), 1e-9), v = r();
-      var m = Math.sqrt(-2 * Math.log(u));
-      this.n1[k] = m * Math.cos(2 * Math.PI * v);
-      this.n2[k] = m * Math.sin(2 * Math.PI * v);
-    }
   }
 
   // Signal of one tissue (no noise) for a mode and TE.
@@ -140,7 +118,7 @@
 
   Phantom.prototype.render = function (ctx, modeKey, te, opts) {
     opts = opts || {};
-    var mode = MODES[modeKey], size = this.size, n = size * size;
+    var mode = MODES[modeKey], n = this.w * this.h;
     var sig = {}, k, maxSig = 0;
     for (k = 0; k < ORDER.length; k++) {
       sig[ORDER[k]] = signal(ORDER[k], mode, te);
@@ -148,7 +126,7 @@
     }
     var sigma = 0.018 * refSignal(mode) * (opts.noise == null ? 1 : opts.noise);
     var win = maxSig > 0 ? 1 / (maxSig * 1.02) : 1; // console-style auto window
-    var img = ctx.createImageData(size, size), d = img.data;
+    var img = ctx.createImageData(this.w, this.h), d = img.data;
     var gre = mode.kind === 'gre';
     for (var p = 0; p < n; p++) {
       var s = 0;

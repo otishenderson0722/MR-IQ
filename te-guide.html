@@ -23,7 +23,7 @@
   .modes button.on { background:var(--accent); color:var(--bg); border-color:var(--accent); }
   .card { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:12px; }
   .viewer { position:relative; }
-  #img { display:block; width:100%; aspect-ratio:1/1; border-radius:10px; background:#000; image-rendering:auto; }
+  #img { display:block; width:100%; height:auto; border-radius:10px; background:#000; image-rendering:auto; }
   .stamp { position:absolute; left:10px; top:8px; font:700 0.8rem ui-monospace,Menlo,monospace; color:#d6e2ee; text-shadow:0 1px 2px #000; line-height:1.35; }
   .sim { text-align:right; font-size:0.72rem; color:var(--dim); margin-top:4px; }
   .lbl { position:absolute; font-size:0.72rem; font-weight:700; text-shadow:0 1px 2px #000,0 0 4px #000; white-space:nowrap; pointer-events:none; }
@@ -37,7 +37,7 @@
   .presets { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; }
   .presets button { background:var(--panel-2); border:2px solid var(--border); border-radius:10px; padding:4px; color:var(--text); font-size:0.75rem; font-weight:700; cursor:pointer; }
   .presets button.on { border-color:var(--accent); }
-  .presets canvas { display:block; width:100%; aspect-ratio:1/1; border-radius:6px; margin-bottom:3px; }
+  .presets canvas { display:block; width:100%; height:auto; border-radius:6px; margin-bottom:3px; }
   .verdict { margin-top:12px; background:var(--panel-2); border-left:5px solid var(--accent); border-radius:10px; padding:12px 14px; }
   .verdict .h { font-weight:900; font-size:1.1rem; color:var(--accent); }
   .verdict ul { margin:6px 0 0; padding-left:18px; line-height:1.45; font-size:0.95rem; }
@@ -76,12 +76,12 @@
 
   <div class="card">
     <div class="viewer" id="viewer">
-      <canvas id="img" width="192" height="192" aria-label="Simulated brain image"></canvas>
+      <canvas id="img" aria-label="Simulated brain image"></canvas>
       <div class="stamp" id="stamp"></div>
       <div class="lbl" style="left:4%;top:44%;color:#ffd166">fat</div>
-      <div class="lbl" id="lbl-edema" style="left:69%;top:23%;color:#5fd38a">edema</div>
-      <div class="lbl" style="left:61%;top:60%;color:#7cc4ff">fluid</div>
-      <div class="lbl" id="lbl-bleed" style="left:13%;top:68%;color:#ff8b8b">old bleed</div>
+      <div class="lbl" id="lbl-edema" style="left:15%;top:26%;color:#5fd38a">edema</div>
+      <div class="lbl" style="left:54%;top:34%;color:#7cc4ff">fluid</div>
+      <div class="lbl" id="lbl-bleed" style="left:63%;top:70%;color:#ff8b8b">old bleed</div>
     </div>
     <div class="sim">Simulated image · not a patient</div>
 
@@ -115,20 +115,22 @@
   </div>
 
   <div class="rule"><b>TE</b> = how long you wait to listen for the echo.<br>Short TE = <b>T1 / PD</b>. Long TE = <b>T2</b>. Longer = brighter fluid, less signal, more grain.</div>
-  <p class="note">The images are drawn by a computer from textbook 1.5T tissue values, not taken from a patient. Real scans also depend on TR, echo train, bandwidth and the scanner. Your site's protocols come first, and the console always has the final say.</p>
+  <p class="note">The images are simulated by a computer from textbook 1.5T tissue values. The brain shape is the MNI ICBM152 average brain (152 healthy adults; © 1993–2009 Louis Collins, McConnell Brain Imaging Centre, MNI, McGill University), not a patient. The edema and the bleed are painted in for teaching. Real scans also depend on TR, echo train, bandwidth and the scanner. Your site's protocols come first, and the console always has the final say.</p>
 
   <a class="cta" href="./">Check your own protocols in MR IQ<small>Free · scan time + image quality in seconds</small></a>
   <a class="save" href="te-guide.png" download>Save the guide image</a>
   <a class="save" href="tr-cheat-sheet.html">Also free: the TR Range Cheat Sheet</a>
   <footer>MR IQ · made by a travel MRI tech</footer>
 </main>
+<script src="brain-slice.js"></script>
 <script src="te-phantom.js"></script>
 <script>
 (function () {
   'use strict';
   var P = window.TEPhantom, M = P.MODES;
-  var phantom = new P.Phantom(192);
-  var thumb = new P.Phantom(96);
+  var phantom = new P.Phantom(2);
+  var thumb = new P.Phantom(0.5);
+  var cvs = document.getElementById('img'); cvs.width = phantom.w; cvs.height = phantom.h;
   var mode = 't2';
   var te = M[mode].def;
   var img = document.getElementById('img').getContext('2d');
@@ -171,7 +173,7 @@
     var box = document.getElementById('presets'); box.innerHTML = '';
     M[mode].presets.forEach(function (t) {
       var b = document.createElement('button'); b.type = 'button'; b.dataset.te = t;
-      var c = document.createElement('canvas'); c.width = c.height = 96;
+      var c = document.createElement('canvas'); c.width = thumb.w; c.height = thumb.h;
       thumb.render(c.getContext('2d'), mode, t);
       b.appendChild(c); b.appendChild(document.createTextNode('TE ' + t));
       b.addEventListener('click', function () { te = t; slider.value = t; draw(); });
