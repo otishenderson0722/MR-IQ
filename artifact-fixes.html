@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MRI Artifact Fix Guide · MR IQ</title>
+<meta name="claude:search" content="A phone-friendly guide to eight common MRI artifacts. Each card shows a simulated artifact image next to the fixed image, explains the cause in plain words, and lists the console parameters to change with Philips, GE and Siemens names. Dark theme, like a cheat sheet.">
+<meta name="description" content="Free guide: 8 common MRI artifacts, what causes them, and which parameters to change to fix them. Philips, GE and Siemens names.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f1720;color:#e6edf3;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+.tag{display:inline-block;background:#4fa8e0;color:#0f1720;font-weight:800;font-size:12px;letter-spacing:1.5px;padding:5px 12px;border-radius:20px}
+h1{font-size:30px;line-height:1.1;margin:12px 0 6px;letter-spacing:-.5px} h1 span{color:#4fa8e0}
+.sub{color:#8b98a5;font-size:15px;margin:0 0 12px}
+.key{background:#1c2733;border-left:5px solid #4fa8e0;border-radius:8px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+.key b{color:#4fa8e0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.chips a{color:#e6edf3;text-decoration:none;background:#161f2b;border:1px solid #2a3646;border-radius:16px;padding:6px 11px;font-size:13px;font-weight:600}
+.card{background:#161f2b;border:1px solid #2a3646;border-radius:16px;padding:14px;margin:0 0 16px;scroll-margin-top:10px}
+.hd{display:flex;gap:10px;align-items:center}
+.n{flex:none;width:32px;height:32px;border-radius:50%;background:#4fa8e0;color:#0f1720;font-weight:900;display:flex;align-items:center;justify-content:center}
+h2{margin:0;font-size:22px} .aka{color:#8b98a5;font-size:13px}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+figure{margin:0;min-width:0}
+.box{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:1/1;display:flex;align-items:center}
+.box img{width:100%;display:block}
+.dir{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:700;background:rgba(15,23,32,.85);color:#ffd166;padding:2px 6px;border-radius:6px}
+figcaption{text-align:center;font-weight:800;font-size:14px;margin-top:5px}
+.bad{color:#ff6b6b} .ok{color:#5fd38a}
+.lbl{margin:12px 0 2px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#4fa8e0}
+p{margin:0 0 4px;font-size:15px}
+ol{margin:4px 0 0;padding-left:20px} li{margin:0 0 8px;font-size:15px} li span{display:block;color:#8b98a5;font-size:13px;margin-top:1px}
+.cost{background:#2a2216;border-radius:8px;padding:8px 10px;font-size:14px;margin-top:8px} .cost b{color:#ffb86b}
+.tip{font-size:14px;color:#c9d4de;margin-top:8px}
+.note{color:#8b98a5;font-size:13px;margin:6px 0 16px}
+.cta{display:block;text-decoration:none;background:#4fa8e0;color:#0f1720;border-radius:16px;padding:16px;font-weight:900;font-size:18px;text-align:center}
+.cta small{display:block;font-weight:700;font-size:13px;margin-top:3px}
+.more{text-align:center;margin-top:12px;font-size:14px} .more a{color:#4fa8e0}
+</style></head><body><div class="wrap">
+<span class="tag">FREE GUIDE</span>
+<h1>MRI Artifact <span>Fix Guide</span></h1>
+<p class="sub">8 artifacts you will see on shift: what they look like, why they happen, and what to change at the console.</p>
+<div class="key"><b>Phase</b> and <b>frequency</b> are the two directions of the image. Most artifacts run in one of them, so knowing which one tells you what to change. The yellow tag on each picture shows the direction.</div>
+<nav class="chips"><a href="#wrap">Wrap</a><a href="#motion">Motion</a><a href="#metal">Metal</a><a href="#chem">Chemical shift</a><a href="#gibbs">Gibbs</a><a href="#zipper">Zipper</a><a href="#flow">Flow</a><a href="#fatsat">Fat sat failure</a></nav>
+<section class="card" id="wrap">
+<div class="hd"><span class="n">1</span><div><h2>Wrap</h2><div class="aka">Aliasing / fold-over</div></div></div>
+<div class="pics"><figure><div class="box"><img src="artifact-fixes/wrap_bad.png" alt="Simulated Wrap artifact"><i class="dir">↕ phase</i></div><figcaption class="bad">✗ Artifact</figcaption></figure>
+<figure><div class="box"><img src="artifact-fixes/wrap_fix.png" alt="Same image after the fix"></div><figcaption class="ok">✓ Fixed</figcaption></figure></div>
+<p class="lbl">What you see</p><p>Part of the body outside the box shows up on the other side of the image. Here the nose lands on the back of the head.</p>
+<p class="lbl">Why it happens</p><p>The FOV is smaller than the body part in the phase direction. The scanner cannot tell where the extra signal came from, so it folds it in.</p>
+<p class="lbl">How to fix it</p><ol><li><b>Make the phase FOV bigger, or turn on phase oversampling</b><span>Philips: Fold-over suppression · GE: No Phase Wrap (NPW) · Siemens: Phase oversampling % · Canon: PWS</span></li><li><b>Swap phase and frequency so the long side of the body is in frequency</b><span>Philips: Fold-over direction · GE: Freq DIR · Siemens: Phase enc. dir.</span></li><li><b>Put a sat band on the part sticking out</b><span>Philips: REST slab · GE: SAT · Siemens: Saturation region</span></li></ol>
+<p class="cost"><b>Trade-off:</b> Oversampling adds time (Philips, Siemens). GE NPW keeps time about the same by halving NEX.</p>
+<p class="tip">💡 Frequency direction does not wrap. Only phase does.</p>
+</section><section class="card" id="motion">
+<div class="hd"><span class="n">2</span><div><h2>Motion</h2><div class="aka">Ghosting / smearing</div></div></div>
+<div class="pics"><figure><div class="box"><img src="artifact-fixes/motion_bad.png" alt="Simulated Motion artifact"><i class="dir">↕ phase</i></div><figcaption class="bad">✗ Artifact</figcaption></figure>
+<figure><div class="box"><img src="artifact-fixes/motion_fix.png" alt="Same image after the fix"></div><figcaption class="ok">✓ Fixed</figcaption></figure></div>
+<p class="lbl">What you see</p><p>Blurry copies of the anatomy smeared across the image, always in the phase direction.</p>
+<p class="lbl">Why it happens</p><p>The patient moved, breathed or swallowed while the scanner was filling the lines of the image.</p>
+<p class="lbl">How to fix it</p><ol><li><b>Comfort first: pads, a warm blanket, explain how long each scan is</b><span>No setting for this one. It works best.</span></li><li><b>Use a radial (blade) sequence that cancels motion</b><span>Philips: MultiVane XD · GE: PROPELLER · Siemens: BLADE · Canon: JET</span></li><li><b>Make the scan shorter</b><span>Fewer NSA/NEX, more SENSE/ASSET/GRAPPA, higher ETL, lower phase matrix</span></li><li><b>Swap phase direction so ghosts miss the anatomy you care about</b><span>Philips: Fold-over direction · GE: Freq DIR · Siemens: Phase enc. dir.</span></li></ol>
+<p class="cost"><b>Trade-off:</b> Shorter scans and more acceleration cost some SNR. Blade sequences take a bit longer.</p>
+<p class="tip">💡 Swallowing on a C-spine? Put a sat band over the throat.</p>
+</section><section class="card" id="metal">
+<div class="hd"><span class="n">3</span><div><h2>Metal</h2><div class="aka">Susceptibility</div></div></div>
+<div class="pics"><figure><div class="box"><img src="artifact-fixes/metal_bad.png" alt="Simulated Metal artifact"><i class="dir">↔ freq</i></div><figcaption class="bad">✗ Artifact</figcaption></figure>
+<figure><div class="box"><img src="artifact-fixes/metal_fix.png" alt="Same image after the fix"></div><figcaption class="ok">✓ Fixed</figcaption></figure></div>
+<p class="lbl">What you see</p><p>A black hole with a bright rim, and the anatomy around it looks bent or stretched.</p>
+<p class="lbl">Why it happens</p><p>Metal (and air) bends the magnetic field nearby, so signal goes missing or gets put in the wrong place.</p>
+<p class="lbl">How to fix it</p><ol><li><b>Use turbo / fast spin echo, not gradient echo</b><span>Philips: TSE · GE: FSE · Siemens: TSE</span></li><li><b>Raise the bandwidth</b><span>Philips: lower Water-fat shift · GE: higher Bandwidth (kHz) · Siemens: higher Bandwidth (Hz/Px)</span></li><li><b>Use STIR instead of fat sat</b><span>Fat sat almost always fails near metal</span></li><li><b>Turn on metal software if you have it</b><span>Philips: O-MAR / O-MAR XD · GE: MAVRIC SL · Siemens: WARP (SEMAC)</span></li><li><b>Thinner slices and smaller pixels, short TE</b></li></ol>
+<p class="cost"><b>Trade-off:</b> Higher bandwidth = less SNR, so you may need a bit more NSA. Older GE (Signa Excite) has no MAVRIC.</p>
+<p class="tip">💡 1.5T is kinder to metal than 3T.</p>
+</section><section class="card" id="chem">
+<div class="hd"><span class="n">4</span><div><h2>Chemical shift</h2><div class="aka">Fat-water shift</div></div></div>
+<div class="pics"><figure><div class="box"><img src="artifact-fixes/chem_bad.png" alt="Simulated Chemical shift artifact"><i class="dir">↔ freq</i></div><figcaption class="bad">✗ Artifact</figcaption></figure>
+<figure><div class="box"><img src="artifact-fixes/chem_fix.png" alt="Same image after the fix"></div><figcaption class="ok">✓ Fixed</figcaption></figure></div>
+<p class="lbl">What you see</p><p>A dark band on one side and a bright band on the other side wherever fat meets water, in the frequency direction.</p>
+<p class="lbl">Why it happens</p><p>Fat and water spin at slightly different speeds, so the scanner draws the fat a few pixels off from where it really is.</p>
+<p class="lbl">How to fix it</p><ol><li><b>Raise the bandwidth</b><span>Philips: lower Water-fat shift (pixels) · GE: higher Bandwidth (kHz) · Siemens: higher Bandwidth (Hz/Px)</span></li><li><b>Get rid of the fat signal</b><span>Fat sat, STIR, or Dixon (Philips: mDIXON · GE: IDEAL / FLEX · Siemens: Dixon)</span></li><li><b>Swap frequency direction to move the band off the anatomy</b></li></ol>
+<p class="cost"><b>Trade-off:</b> Higher bandwidth costs SNR. Twice as bad at 3T as at 1.5T.</p>
+<p class="tip">💡 On Philips, a smaller water-fat shift number is the fix.</p>
+</section><section class="card" id="gibbs">
+<div class="hd"><span class="n">5</span><div><h2>Gibbs</h2><div class="aka">Truncation / ringing</div></div></div>
+<div class="pics"><figure><div class="box"><img src="artifact-fixes/gibbs_bad.png" alt="Simulated Gibbs artifact"><i class="dir">↕ phase</i></div><figcaption class="bad">✗ Artifact</figcaption></figure>
+<figure><div class="box"><img src="artifact-fixes/gibbs_fix.png" alt="Same image after the fix"></div><figcaption class="ok">✓ Fixed</figcaption></figure></div>
+<p class="lbl">What you see</p><p>Thin parallel lines right next to sharp edges, like ripples in water. In a sag C-spine it can look like a fake syrinx.</p>
+<p class="lbl">Why it happens</p><p>Too few phase steps (a low matrix) to draw a sharp edge, so the edge &quot;rings&quot;.</p>
+<p class="lbl">How to fix it</p><ol><li><b>Raise the phase matrix (smaller pixels)</b><span>Philips: Matrix / Scan %  · GE: Phase matrix (steps of 32) · Siemens: Base res + Phase res %</span></li><li><b>Turn on a smoothing filter</b><span>Softens the ripples, a little blur</span></li></ol>
+<p class="cost"><b>Trade-off:</b> More phase steps = more time and a little less SNR per pixel.</p>
+<p class="tip">💡 If a thin line in the cord follows the shape of the cord edge, think Gibbs first.</p>
+</section><section class="card" id="zipper">
+<div class="hd"><span class="n">6</span><div><h2>Zipper</h2><div class="aka">RF leak</div></div></div>
+<div class="pics"><figure><div class="box"><img src="artifact-fixes/zipper_bad.png" alt="Simulated Zipper artifact"><i class="dir">↕ phase</i></div><figcaption class="bad">✗ Artifact</figcaption></figure>
+<figure><div class="box"><img src="artifact-fixes/zipper_fix.png" alt="Same image after the fix"></div><figcaption class="ok">✓ Fixed</figcaption></figure></div>
+<p class="lbl">What you see</p><p>A line of bright dots running straight across the image, at one spot, in the phase direction.</p>
+<p class="lbl">Why it happens</p><p>Outside radio noise is getting into the room: the door is not fully shut, or something electronic is in the room.</p>
+<p class="lbl">How to fix it</p><ol><li><b>This is not a parameter fix. Close the door all the way</b><span>Check the door seal</span></li><li><b>Take out electronics: pumps, phones, monitors not MR safe</b><span>Run lines through the waveguide, not the door</span></li><li><b>Re-scan. If it keeps happening, call service</b><span>The RF shield may be damaged</span></li></ol>
+<p class="cost"><b>Trade-off:</b> No trade-off. Find the source.</p>
+<p class="tip">💡 Same spot every scan, every patient? Call service.</p>
+</section><section class="card" id="flow">
+<div class="hd"><span class="n">7</span><div><h2>Flow</h2><div class="aka">Pulsation ghosts</div></div></div>
+<div class="pics"><figure><div class="box"><img src="artifact-fixes/flow_bad.png" alt="Simulated Flow artifact"><i class="dir">↕ phase</i></div><figcaption class="bad">✗ Artifact</figcaption></figure>
+<figure><div class="box"><img src="artifact-fixes/flow_fix.png" alt="Same image after the fix"></div><figcaption class="ok">✓ Fixed</figcaption></figure></div>
+<p class="lbl">What you see</p><p>Copies of a vessel stacked in a line, bright or dark, in the phase direction.</p>
+<p class="lbl">Why it happens</p><p>Blood (or CSF) moves and pulses during the scan, so the scanner places it in more than one spot.</p>
+<p class="lbl">How to fix it</p><ol><li><b>Put sat bands above and below the slices</b><span>Philips: REST slab · GE: SAT (S/I) · Siemens: Saturation region</span></li><li><b>Turn on flow comp</b><span>Philips: Flow comp · GE: Flow Comp · Siemens: Flow comp (GMR)</span></li><li><b>Swap phase direction so the ghosts miss the anatomy</b><span>Philips: Fold-over direction · GE: Freq DIR · Siemens: Phase enc. dir.</span></li><li><b>Gate to the heartbeat if the ghosts are bad</b><span>Cardiac or peripheral (finger) gating</span></li></ol>
+<p class="cost"><b>Trade-off:</b> Sat bands and flow comp can add a little time or raise the minimum TE.</p>
+<p class="tip">💡 The ghosts line up with the vessel. That is how you know it is flow, not motion.</p>
+</section><section class="card" id="fatsat">
+<div class="hd"><span class="n">8</span><div><h2>Fat sat failure</h2><div class="aka">Uneven fat suppression</div></div></div>
+<div class="pics"><figure><div class="box"><img src="artifact-fixes/fatsat_bad.png" alt="Simulated Fat sat failure artifact"></div><figcaption class="bad">✗ Artifact</figcaption></figure>
+<figure><div class="box"><img src="artifact-fixes/fatsat_fix.png" alt="Same image after the fix"></div><figcaption class="ok">✓ Fixed</figcaption></figure></div>
+<p class="lbl">What you see</p><p>Fat is dark in most of the image but bright in patches, usually at the edges, off center, or near air or metal.</p>
+<p class="lbl">Why it happens</p><p>The magnetic field is not even where that fat sits, so the fat sat pulse misses it.</p>
+<p class="lbl">How to fix it</p><ol><li><b>Center the body part in the magnet (isocenter)</b><span>Off-center knees, shoulders and ankles fail most</span></li><li><b>Put the shim box over the anatomy</b><span>Philips: Shim volume · GE: Localized shim · Siemens: Adjust volume</span></li><li><b>Fill air gaps with pads or gel / saline bags</b><span>Air next to skin bends the field too</span></li><li><b>Switch to STIR or Dixon</b><span>Philips: mDIXON · GE: IDEAL / FLEX · Siemens: Dixon</span></li></ol>
+<p class="cost"><b>Trade-off:</b> STIR takes longer and has lower SNR. Do not use STIR after contrast.</p>
+<p class="tip">💡 Near metal, go straight to STIR.</p>
+</section>
+<p class="note">All pictures are simulated on a computer from a drawn test object. No patient images. Names are from Philips, GE and Siemens; menus move between software versions. Your site's protocols come first, and the console always has the final say.</p>
+<a class="cta" href="./">Check your own protocols free<small>MR IQ: scan time + image quality in seconds</small></a>
+<p class="more"><a href="tr-cheat-sheet.html">Free TR Range Cheat Sheet →</a></p>
+</div></body></html>
