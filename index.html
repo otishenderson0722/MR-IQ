@@ -1519,6 +1519,7 @@
     <button type="button" class="active" data-view="calculator">Calculator</button>
     <button type="button" data-view="library">Protocol Library</button>
     <button type="button" data-view="translator">Translator</button>
+    <button type="button" data-view="practice">Practice Console</button>
     <button type="button" data-view="lists">Manage Lists</button>
     <button type="button" data-view="exams">Exams</button>
     <button type="button" data-view="acr">ACR Reference</button>
@@ -2508,6 +2509,392 @@
           if (on) render();
         }));
         renderChips(); render();
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    })();
+    </script>
+  </div>
+  <!-- Practice Console (2026-12-18): practice scanner with a drawn sample brain. Change TR/TE/TI/FA/ETL/slices/FOV/matrix/NEX/bandwidth/parallel imaging and see time, SNR and contrast. Self-contained (own style + script); does not read or change saved protocols. -->
+  <div class="view" id="view-practice">
+    <style>
+      body.practice-active .header-row, body.practice-active .settings-row { display: none !important; }
+      #view-practice { font-variant-numeric: tabular-nums; }
+      #view-practice * { box-sizing: border-box; min-width: 0; }
+      .pc-wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+      .pc-head h2 { margin: 0 0 4px; font-size: 1.3rem; }
+      .pc-head p { margin: 0; color: var(--text-dim); font-size: 0.9rem; line-height: 1.4; }
+      .pc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      @media (min-width: 880px) { .pc-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+      .pc-imgbox { position: relative; background: #000; border-radius: 10px; overflow: hidden; aspect-ratio: 1 / 1; border: 1px solid var(--border); }
+      .pc-imgbox canvas { display: block; width: 100%; height: 100%; }
+      .pc-ov { position: absolute; font-size: 12px; line-height: 1.35; color: #d6e6e3; text-shadow: 0 1px 2px #000; pointer-events: none; }
+      .pc-ov.tl { top: 8px; left: 10px; } .pc-ov.tr { top: 8px; right: 10px; text-align: right; }
+      .pc-ov.bl { bottom: 8px; left: 10px; } .pc-ov.br { bottom: 8px; right: 10px; text-align: right; }
+      .pc-note { font-size: 0.8rem; color: var(--text-dim); margin: 6px 2px 0; line-height: 1.4; }
+      .pc-read { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+      .pc-big { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+      .pc-big span { display: block; font-size: 0.8rem; color: var(--text-dim); }
+      .pc-big b { display: block; font-size: 1.6rem; line-height: 1.15; font-weight: 700; color: var(--accent); }
+      .pc-big small { display: block; font-size: 0.78rem; color: var(--text-dim); line-height: 1.3; }
+      .pc-big.pc-look { grid-column: 1 / -1; }
+      .pc-big.pc-look b { font-size: 1.05rem; color: var(--text); }
+      .pc-bars { margin-top: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+      .pc-bar { display: grid; grid-template-columns: 7em minmax(0, 1fr) 3.2em; gap: 8px; align-items: center; font-size: 0.85rem; margin: 6px 0; }
+      .pc-track { height: 12px; background: var(--panel-2); border-radius: 6px; overflow: hidden; }
+      .pc-fill { height: 100%; background: var(--accent); border-radius: 6px; }
+      .pc-bar em { font-style: normal; text-align: right; color: var(--text-dim); }
+      ul.pc-msgs { list-style: none; padding: 0; margin: 10px 0 0; }
+      ul.pc-msgs li { padding: 8px 12px; border-radius: 8px; margin-top: 6px; font-size: 0.9rem; line-height: 1.4; background: var(--panel); border: 1px solid var(--border); }
+      ul.pc-msgs li.w { background: var(--warn-bg); border: 2px solid var(--warn-border); color: var(--warn-text); font-weight: 700; font-size: 1rem; }
+      .pc-ctl { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+      .pc-lab { font-size: 0.85rem; color: var(--text-dim); margin: 12px 0 4px; font-weight: 600; }
+      .pc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .pc-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 6px; }
+      #view-practice button { font: inherit; font-size: 0.9rem; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; min-height: 44px; padding: 8px 12px; cursor: pointer; }
+      #view-practice button.on { background: var(--accent); border-color: var(--accent); color: #06121c; font-weight: 700; }
+      #view-practice button:focus-visible, #view-practice input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .pc-row { display: grid; grid-template-columns: minmax(0, 1fr) 6em; gap: 10px; align-items: center; margin-top: 10px; }
+      .pc-row label { display: block; font-size: 0.92rem; }
+      .pc-row label small { color: var(--text-dim); font-size: 0.78rem; }
+      .pc-row input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); margin: 0; }
+      .pc-row input[type=number] { width: 100%; font: inherit; font-size: 16px; min-height: 44px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); text-align: right; }
+      .pc-row.off { opacity: .38; }
+      .pc-acts { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+      .pc-math h3 { margin: 0 0 8px; font-size: 1.1rem; }
+      .pc-mgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      @media (min-width: 880px) { .pc-mgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+      .pc-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+      .pc-card h4 { margin: 0 0 6px; font-size: 1rem; }
+      .pc-card p { margin: 4px 0; font-size: 0.88rem; color: var(--text-dim); line-height: 1.45; overflow-wrap: anywhere; }
+      .pc-card .res { color: var(--text); font-weight: 700; }
+      .pc-scroll { overflow-x: auto; }
+      .pc-card table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+      .pc-card th, .pc-card td { padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+      .pc-card th:first-child, .pc-card td:first-child { text-align: left; }
+      .pc-card th { color: var(--text-dim); font-weight: 500; }
+      .pc-about { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+      .pc-about summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+      .pc-about li { margin: 6px 0; font-size: 0.88rem; color: var(--text-dim); line-height: 1.45; }
+    </style>
+    <div class="pc-wrap">
+      <div class="pc-head">
+        <h2>🎛️ Practice Console</h2>
+        <p>Change the scan settings and watch scan time, SNR and contrast change on a sample brain. Practice only: nothing here changes your saved protocols.</p>
+      </div>
+      <div class="pc-grid">
+        <section>
+          <div class="pc-imgbox">
+            <canvas id="pc-img" width="256" height="256" aria-label="Simulated axial brain image"></canvas>
+            <div class="pc-ov tl" id="pc-ovtl"></div><div class="pc-ov tr" id="pc-ovtr"></div>
+            <div class="pc-ov bl" id="pc-ovbl"></div><div class="pc-ov br" id="pc-ovbr"></div>
+          </div>
+          <p class="pc-note">The brain is a drawn sample (made of tissue maps), not a real patient.</p>
+          <div class="pc-read">
+            <div class="pc-big"><span>Scan time</span><b id="pc-time">0:00</b><small id="pc-timeSub"></small></div>
+            <div class="pc-big"><span>SNR</span><b id="pc-snr">100%</b><small>vs a standard 1.5T brain</small></div>
+            <div class="pc-big pc-look"><span>Looks like</span><b id="pc-wt">-</b></div>
+          </div>
+          <div class="pc-bars" id="pc-bars"></div>
+          <ul class="pc-msgs" id="pc-msgs"></ul>
+        </section>
+        <section class="pc-ctl">
+          <div class="pc-lab" style="margin-top:0">Start from a protocol</div>
+          <div class="pc-chips" id="pc-presets"></div>
+          <div class="pc-lab">Field strength</div>
+          <div class="pc-seg" id="pc-fields"></div>
+          <div class="pc-lab">Sequence</div>
+          <div class="pc-seg" id="pc-seqs"></div>
+          <div id="pc-rows"></div>
+          <div class="pc-acts"><button id="pc-undo" type="button">Undo</button><button id="pc-reset" type="button">Reset to protocol</button></div>
+        </section>
+      </div>
+      <section class="pc-math">
+        <h3>How the numbers are worked out</h3>
+        <div class="pc-mgrid">
+          <div class="pc-card" id="pc-mTime"></div>
+          <div class="pc-card" id="pc-mSnr"></div>
+          <div class="pc-card" id="pc-mSig"></div>
+          <div class="pc-card"><h4>Tissue values used</h4><div class="pc-scroll"><table id="pc-tTab"></table></div>
+            <p class="pc-note">Typical values, about, chosen inside published ranges (for example Stanisz 2005 and similar papers). Real tissue varies by person, age and how it was measured.</p></div>
+        </div>
+      </section>
+      <details class="pc-about">
+        <summary>What this practice scanner leaves out</summary>
+        <ul>
+          <li>It uses the standard textbook signal equations. It does not build the image from k-space, so there is no real blurring from long echo trains, no ghosting and no motion.</li>
+          <li>Phase wrap is only warned about, not drawn. Slice thickness and gap change SNR and slice count only, not partial volume in the picture.</li>
+          <li>SNR is relative. It covers field, voxel size, phase lines, NEX, bandwidth and parallel imaging. Coils, the patient and vendor tricks are left out. 3T is counted as 2 times 1.5T, which is the textbook rule; real gains are often a bit less.</li>
+          <li>Minimum TE, minimum TR and slices per TR are rough estimates. Your scanner's numbers will differ by vendor and gradients. Verify at console.</li>
+          <li>Fast spin echo fat is drawn with plain T2, so it looks darker than on a real FSE, where fat stays bright.</li>
+        </ul>
+      </details>
+    </div>
+    <script>
+    (function () {
+      const TIS = {
+        1.5: { csf: { T1: 4000, T2: 2000, T2s: 1000, PD: 1 }, gm: { T1: 1150, T2: 95, T2s: 80, PD: .8 }, wm: { T1: 780, T2: 75, T2s: 65, PD: .7 }, fat: { T1: 260, T2: 85, T2s: 40, PD: .9 }, bone: { T1: 500, T2: 5, T2s: 2, PD: .03 } },
+        3: { csf: { T1: 4200, T2: 1800, T2s: 1000, PD: 1 }, gm: { T1: 1650, T2: 90, T2s: 55, PD: .8 }, wm: { T1: 1080, T2: 70, T2s: 45, PD: .7 }, fat: { T1: 330, T2: 75, T2s: 30, PD: .9 }, bone: { T1: 600, T2: 5, T2s: 2, PD: .03 } }
+      };
+      const REF = { vox: (240 / 256) * (240 / 256) * 5, lines: 256, bw: 130 };
+      const ro = p => 1000 / p.BW;
+      const esp = p => Math.max(8, ro(p) + 4);
+      function sig(t, p) {
+        const E1 = Math.exp(-p.TR / t.T1);
+        if (p.seq === 'GRE') { const a = p.FA * Math.PI / 180; return t.PD * Math.sin(a) * (1 - E1) / (1 - Math.cos(a) * E1) * Math.exp(-p.TE / t.T2s); }
+        if (p.seq === 'IR') return t.PD * Math.abs(1 - 2 * Math.exp(-p.TI / t.T1) + E1) * Math.exp(-p.TE / t.T2);
+        return t.PD * (1 - E1) * Math.exp(-p.TE / t.T2);
+      }
+      const etl = p => (p.seq === 'FSE' || p.seq === 'IR') ? p.ETL : 1;
+      function perSlice(p) {
+        if (p.seq === 'SE') return p.TE + ro(p) / 2 + 8;
+        if (p.seq === 'GRE') return p.TE + ro(p) / 2 + 3;
+        return etl(p) * esp(p) + 10;
+      }
+      function minTE(p) {
+        if (p.seq === 'SE') return ro(p) + 6;
+        if (p.seq === 'GRE') return ro(p) / 2 + 1.5;
+        return esp(p);
+      }
+      const minTR = p => p.seq === 'IR' ? p.TI + perSlice(p) : perSlice(p);
+      function timing(p) {
+        const lines = Math.round(p.NP * p.PFOV / 100);
+        const shots = Math.ceil(lines / p.R / etl(p));
+        const fit = Math.max(1, Math.floor(p.TR / perSlice(p)));
+        const pk = Math.ceil(p.SL / fit);
+        const ms = p.TR * shots * p.NEX * pk;
+        return { lines, shots, fit, pk, ms, sec: ms / 1000 };
+      }
+      const gfac = R => 1 + .1 * (R - 1);
+      function snr(p) {
+        const lines = Math.round(p.NP * p.PFOV / 100);
+        const fld = p.B / 1.5;
+        const vox = (p.FOV / p.NP) * (p.FOV / p.NF) * p.THK;
+        const v = vox / REF.vox;
+        const s = Math.sqrt((lines * p.NEX / p.BW) / (REF.lines / REF.bw));
+        const par = gfac(p.R) * Math.sqrt(p.R);
+        return { fld, vox, v, s, par, lines, pct: 100 * fld * v * s / par };
+      }
+      const ernst = (T1, TR) => Math.acos(Math.exp(-TR / T1)) * 180 / Math.PI;
+      const nullTI = (T1, TR) => T1 * Math.log(2 / (1 + Math.exp(-TR / T1)));
+      function look(S, p) {
+        const { csf, gm, wm, fat } = S, mx = Math.max(csf, gm, wm, fat);
+        if (p.seq === 'IR' && fat < .15 * mx && csf > gm) return 'STIR: fat dark, fluid bright';
+        if (csf < .25 * gm && gm > wm) return 'T2 FLAIR: CSF dark, gray brighter than white';
+        if (wm > gm && gm > csf) return 'T1-weighted: white matter brighter, CSF dark';
+        if (csf > gm && gm > wm) return p.seq === 'GRE' ? 'T2*-weighted: CSF bright' : 'T2-weighted: CSF bright';
+        if (gm > wm && csf <= gm) return 'PD-weighted: gray a bit brighter, CSF gray';
+        return 'Mixed: weak, flat contrast';
+      }
+
+      const $ = id => document.getElementById('pc-' + id);
+      const PRESETS = {
+        'T1 SE': B => ({ seq: 'SE', TR: B == 3 ? 600 : 500, TE: 12, TI: 0, FA: 90, ETL: 1, THK: 5, SL: 20, FOV: 230, NF: 256, NP: 192, PFOV: 100, NEX: 2, BW: 130, R: 1 }),
+        'T2 FSE': B => ({ seq: 'FSE', TR: B == 3 ? 5000 : 4000, TE: 100, TI: 0, FA: 90, ETL: 16, THK: 5, SL: 22, FOV: 230, NF: 320, NP: 256, PFOV: 100, NEX: 2, BW: 150, R: 1 }),
+        'PD FSE': B => ({ seq: 'FSE', TR: 3000, TE: 15, TI: 0, FA: 90, ETL: 8, THK: 5, SL: 22, FOV: 230, NF: 256, NP: 256, PFOV: 100, NEX: 1, BW: 150, R: 1 }),
+        'T2 FLAIR': B => ({ seq: 'IR', TR: 9000, TI: B == 3 ? 2500 : 2400, TE: 120, FA: 90, ETL: 20, THK: 5, SL: 22, FOV: 230, NF: 256, NP: 224, PFOV: 100, NEX: 1, BW: 150, R: 1 }),
+        'STIR': B => ({ seq: 'IR', TR: 4000, TI: B == 3 ? 230 : 180, TE: 60, FA: 90, ETL: 12, THK: 5, SL: 20, FOV: 230, NF: 256, NP: 192, PFOV: 100, NEX: 2, BW: 200, R: 1 }),
+        'T1 GRE': B => ({ seq: 'GRE', TR: 250, TE: B == 3 ? 2.3 : 4.6, TI: 0, FA: 70, ETL: 1, THK: 5, SL: 20, FOV: 230, NF: 256, NP: 192, PFOV: 100, NEX: 1, BW: 260, R: 1 }),
+        'T2* GRE': B => ({ seq: 'GRE', TR: 600, TE: B == 3 ? 15 : 20, TI: 0, FA: 20, ETL: 1, THK: 5, SL: 20, FOV: 230, NF: 256, NP: 192, PFOV: 100, NEX: 1, BW: 130, R: 1 })
+      };
+      const SEQS = [['SE', 'Spin echo'], ['FSE', 'Fast SE'], ['GRE', 'Gradient'], ['IR', 'Inversion']];
+      const CTRL = [
+        ['TR', 'TR', 'ms', 10, 12000, 10],
+        ['TE', 'TE', 'ms', 1, 300, 0.1],
+        ['TI', 'TI', 'ms', 20, 4000, 10, 'inversion only'],
+        ['FA', 'Flip angle', '°', 2, 90, 1, 'gradient echo only'],
+        ['ETL', 'Echo train', 'echoes', 1, 64, 1, 'fast SE and inversion'],
+        ['THK', 'Slice thickness', 'mm', 1, 10, 0.5],
+        ['SL', 'Slices', '', 1, 60, 1],
+        ['FOV', 'FOV', 'mm', 160, 400, 5],
+        ['NF', 'Matrix, frequency', '', 128, 512, 16],
+        ['NP', 'Matrix, phase', '', 64, 512, 16],
+        ['PFOV', 'Phase FOV', '%', 50, 100, 5],
+        ['NEX', 'NEX / NSA', '', 1, 8, 1],
+        ['BW', 'Bandwidth', 'Hz/pixel', 50, 800, 10],
+        ['R', 'Parallel imaging', '× speed-up', 1, 4, 1]
+      ];
+      const LS_KEY = 'mriq.practiceConsole.v1';
+      let st, proto = 'T1 SE', hist = [], ready = false;
+      function load() {
+        try { const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (s && s.st && s.st.TR) { st = s.st; proto = s.proto || proto; return; } } catch (e) {}
+        st = Object.assign({ B: 1.5 }, PRESETS['T1 SE'](1.5));
+      }
+      function save() { try { localStorage.setItem(LS_KEY, JSON.stringify({ st, proto })); } catch (e) {} }
+      function push() { hist.push(JSON.stringify(st)); if (hist.length > 60) hist.shift(); }
+
+      // Sample brain: tissue counts on a 512 grid covering 300 mm.
+      const N = 512, MM = 300, PX = MM / N, T = ['air', 'fat', 'bone', 'csf', 'gm', 'wm'];
+      const cnt = T.map(() => new Uint8Array(N * N));
+      function el(x, y, cx, cy, a, b, rot) { const c = Math.cos(rot), s = Math.sin(rot), dx = x - cx, dy = y - cy, u = (dx * c + dy * s) / a, v = (-dx * s + dy * c) / b; return u * u + v * v < 1; }
+      function label(x, y) {
+        const r = Math.hypot(x / 76, y / 95);
+        if (r >= 1) return 0;
+        if (r > .95) return 1;
+        if (r > .865) { if (r > .9 && r < .915) return 1; return 2; }
+        if (r > .84) return 3;
+        const th = Math.atan2(y, x), s = Math.sin(th * 22 + 1.7 * Math.sin(th * 3));
+        const ax = Math.abs(x);
+        if (ax < 1.3 && (y > 14 || y < -34)) return 3;
+        if (r > .74 && s > .9) return 3;
+        const wmEdge = .70 + .08 * Math.max(0, -s);
+        if (r > wmEdge) return 4;
+        if (ax < 5 && (y > 18 || y < -38)) return 4;
+        for (const k of [-1, 1]) {
+          if (el(x, y, k * 9, 2, 6, 27, k * .21)) return 3;
+          if (el(x, y, k * 16, 15, 4.5, 8, k * .2)) return 4;
+          if (el(x, y, k * 9, -15, 7, 10, 0)) return 4;
+          if (el(x, y, k * 25, 2, 5, 14, k * .1)) return 4;
+        }
+        if (ax < 1.4 && y > -24 && y < -4) return 3;
+        return 5;
+      }
+      function buildPhantom() {
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+          for (let q = 0; q < 4; q++) {
+            const x = (i + .25 + .5 * (q & 1)) * PX - MM / 2, y = MM / 2 - (j + .25 + .5 * (q >> 1)) * PX;
+            cnt[label(x, y)][j * N + i]++;
+          }
+        }
+      }
+      const sat = new Float64Array((N + 1) * (N + 1)), base = new Float32Array(N * N);
+      const gcache = {};
+      function gauss(w, h) {
+        const k = w + 'x' + h; if (gcache[k]) return gcache[k];
+        let a = 1234567; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+        const g = new Float32Array(2 * w * h);
+        for (let i = 0; i < g.length; i += 2) { const u = rnd() || 1e-9, v = rnd(), m = Math.sqrt(-2 * Math.log(u)); g[i] = m * Math.cos(2 * Math.PI * v); g[i + 1] = m * Math.sin(2 * Math.PI * v); }
+        return gcache[k] = g;
+      }
+      function draw(S, sn) {
+        const sv = [0, S.fat, S.bone, S.csf, S.gm, S.wm];
+        for (let i = 0; i < N * N; i++) { let v = 0; for (let t = 1; t < 6; t++) v += cnt[t][i] * sv[t]; base[i] = v / 4; }
+        const W = N + 1;
+        for (let j = 0; j < N; j++) { let rs = 0; for (let i = 0; i < N; i++) { rs += base[j * N + i]; sat[(j + 1) * W + i + 1] = sat[j * W + i + 1] + rs; } }
+        const w = st.NP, h = st.NF, cv = $('img');
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        const ctx = cv.getContext('2d'), im = ctx.createImageData(w, h), d = im.data;
+        const g = gauss(w, h), sigma = .018 * 100 / Math.max(sn, 1);
+        const mx = Math.max(S.fat, S.csf, S.gm, S.wm) * 1.05 || 1;
+        const x0 = (MM - st.FOV) / 2 / PX, sc = st.FOV / PX;
+        const box = (a, b, c, e) => { a = Math.max(0, Math.min(N, a)); b = Math.max(0, Math.min(N, b)); c = Math.max(0, Math.min(N, c)); e = Math.max(0, Math.min(N, e)); const n = (b - a) * (e - c); if (n <= 0) return 0; return (sat[e * W + b] - sat[c * W + b] - sat[e * W + a] + sat[c * W + a]) / n; };
+        for (let j = 0; j < h; j++) {
+          const r0 = Math.floor(x0 + j * sc / h), r1 = Math.max(r0 + 1, Math.floor(x0 + (j + 1) * sc / h));
+          for (let i = 0; i < w; i++) {
+            const c0 = Math.floor(x0 + i * sc / w), c1 = Math.max(c0 + 1, Math.floor(x0 + (i + 1) * sc / w));
+            const s = box(c0, c1, r0, r1), k = j * w + i, n1 = g[2 * k] * sigma, n2 = g[2 * k + 1] * sigma;
+            const v = Math.sqrt((s + n1) ** 2 + n2 * n2) / mx * 255, o = 4 * k;
+            const c = v > 255 ? 255 : v; d[o] = d[o + 1] = d[o + 2] = c; d[o + 3] = 255;
+          }
+        }
+        ctx.putImageData(im, 0, 0);
+      }
+
+      const f1 = (x, n = 0) => Number(x).toFixed(n);
+      const clock = s => { s = Math.round(s); const m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); };
+      const seqName = () => SEQS.find(s => s[0] === st.seq)[1];
+
+      function buildUI() {
+        $('presets').innerHTML = Object.keys(PRESETS).map(k => `<button type="button" data-p="${k}">${k}</button>`).join('');
+        $('fields').innerHTML = [1.5, 3].map(b => `<button type="button" data-b="${b}">${b}T</button>`).join('');
+        $('seqs').innerHTML = SEQS.map(s => `<button type="button" data-s="${s[0]}">${s[1]}</button>`).join('');
+        $('rows').innerHTML = CTRL.map(([k, l, u, mn, mx, sp, hint]) => `<div class="pc-row" id="pc-row${k}"><div><label for="pc-r${k}">${l}${u ? ' <small>' + u + '</small>' : ''}${hint ? ' <small>(' + hint + ')</small>' : ''}</label><input type="range" id="pc-r${k}" min="${mn}" max="${mx}" step="${sp}" aria-label="${l}"></div><input type="number" id="pc-n${k}" min="${mn}" max="${mx}" step="${sp}" inputmode="decimal" aria-label="${l} value"></div>`).join('');
+        $('presets').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; push(); proto = b.dataset.p; st = Object.assign({ B: st.B }, PRESETS[proto](st.B)); upd(); };
+        $('fields').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; push(); st.B = +b.dataset.b; upd(); };
+        $('seqs').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const s = b.dataset.s; push(); st.seq = s; if (s === 'IR' && !st.TI) st.TI = 2400; if ((s === 'FSE' || s === 'IR') && st.ETL < 2) st.ETL = 16; if (s === 'GRE' && st.FA === 90) st.FA = 30; upd(); };
+        for (const [k, , , mn, mx] of CTRL) {
+          const r = $('r' + k), n = $('n' + k);
+          r.addEventListener('pointerdown', push); r.addEventListener('keydown', e => { if (!e.repeat) push(); });
+          r.addEventListener('input', () => { st[k] = +r.value; upd(); });
+          n.addEventListener('focus', push);
+          n.addEventListener('change', () => { let v = +n.value; if (!isFinite(v) || n.value === '') v = st[k]; v = Math.min(mx, Math.max(mn, v)); st[k] = v; upd(); });
+        }
+        $('undo').onclick = () => { const s = hist.pop(); if (s) { st = JSON.parse(s); upd(); } };
+        $('reset').onclick = () => { push(); st = Object.assign({ B: st.B }, PRESETS[proto](st.B)); upd(); };
+      }
+
+      function upd() {
+        const p = st, tis = TIS[p.B], S = {};
+        for (const k in tis) S[k] = sig(tis[k], p);
+        const tm = timing(p), sn = snr(p), lk = look(S, p);
+        for (const [k] of CTRL) { $('r' + k).value = p[k]; if (document.activeElement !== $('n' + k)) $('n' + k).value = +(+p[k]).toFixed(1); }
+        $('rowTI').classList.toggle('off', p.seq !== 'IR');
+        $('rowFA').classList.toggle('off', p.seq !== 'GRE');
+        $('rowETL').classList.toggle('off', !(p.seq === 'FSE' || p.seq === 'IR'));
+        const root = document.getElementById('view-practice');
+        for (const b of root.querySelectorAll('[data-b]')) b.classList.toggle('on', +b.dataset.b === p.B);
+        for (const b of root.querySelectorAll('[data-s]')) b.classList.toggle('on', b.dataset.s === p.seq);
+        for (const b of root.querySelectorAll('[data-p]')) b.classList.toggle('on', b.dataset.p === proto);
+        $('time').textContent = clock(tm.sec);
+        $('timeSub').textContent = tm.pk > 1 ? `${tm.pk} packages (slices don't all fit in one TR)` : `${p.SL} slices in one TR`;
+        $('snr').textContent = f1(sn.pct) + '%';
+        $('wt').textContent = lk;
+        $('ovtl').innerHTML = `${p.B}T · ${seqName()}<br>TR ${f1(p.TR)} · TE ${+(+p.TE).toFixed(1)}${p.seq === 'IR' ? ' · TI ' + f1(p.TI) : ''}${p.seq === 'GRE' ? ' · FA ' + p.FA + '°' : ''}`;
+        $('ovtr').innerHTML = `ETL ${etl(p)} · NEX ${p.NEX}<br>R ${p.R}`;
+        $('ovbl').innerHTML = `FOV ${p.FOV} mm · ${p.NF}×${p.NP}<br>${p.THK} mm · ${p.BW} Hz/px`;
+        $('ovbr').innerHTML = `Phase L-R<br>${clock(tm.sec)}`;
+        const names = { csf: 'CSF', gm: 'Gray matter', wm: 'White matter', fat: 'Fat (scalp)' };
+        const mx = Math.max(S.csf, S.gm, S.wm, S.fat) || 1;
+        $('bars').innerHTML = '<div style="font-size:0.85rem;color:var(--text-dim)">Tissue signal (brightest = full bar)</div>' + ['csf', 'gm', 'wm', 'fat'].map(k => `<div class="pc-bar"><span>${names[k]}</span><div class="pc-track"><div class="pc-fill" style="width:${f1(100 * S[k] / mx, 1)}%"></div></div><em>${f1(S[k], 3)}</em></div>`).join('');
+        const m = [], w = [];
+        const mte = minTE(p), mtr = minTR(p);
+        if (p.TE < mte - .05) w.push(`⚠️ TE ${+(+p.TE).toFixed(1)} is shorter than this setup can likely do (about ${f1(mte, 1)} ms at ${p.BW} Hz/pixel). Raise bandwidth or TE.`);
+        if (p.TR < mtr) w.push(`⚠️ TR is shorter than one slice needs (about ${f1(mtr)} ms). Raise TR.`);
+        if ((p.seq === 'FSE' || p.seq === 'IR') && p.TE > p.ETL * esp(p)) w.push(`⚠️ TE is past the end of the echo train (${p.ETL} echoes × ${f1(esp(p), 1)} ms spacing = ${f1(p.ETL * esp(p))} ms). Raise echo train or lower TE.`);
+        if (p.FOV * p.PFOV / 100 < 160) w.push(`⚠️ Phase FOV is ${f1(p.FOV * p.PFOV / 100)} mm, narrower than the head (about 155 mm side to side). A real image would wrap.`);
+        if (p.R > 1 && p.NP * p.PFOV / 100 / p.R < 64) w.push('⚠️ Very few phase lines per coil speed-up. Real parallel imaging would get noisy or show artifacts.');
+        if (sn.pct < 40) w.push('⚠️ SNR is low, so the image looks grainy. Thicker slices, more NEX, lower bandwidth or a bigger FOV will help.');
+        const gT1 = tis.gm.T1, cs = tis.csf;
+        if (p.seq === 'GRE') {
+          m.push(`Ernst angle (most signal) for gray matter at this TR: ${f1(ernst(gT1, p.TR))}°. Flip angles well above it push T1 weighting; small angles lean toward PD and T2*.`);
+        } else if (p.seq === 'IR') {
+          m.push(`TI to null CSF at this TR: about ${f1(nullTI(cs.T1, p.TR))} ms. TI to null fat: about ${f1(nullTI(tis.fat.T1, p.TR))} ms.`);
+        } else {
+          if (p.TR < 1.2 * gT1) m.push('Short TR: tissues don\'t fully recover, so T1 differences show. CSF, with long T1, stays dark.');
+          else if (p.TR > 2.5 * gT1) m.push('Long TR: almost all tissue recovers, so T1 differences fade.');
+        }
+        if (p.TE < 30) m.push('Short TE: little T2 decay yet, so T2 differences stay small.');
+        else if (p.TE > 80 && p.seq !== 'GRE') m.push('Long TE: tissue with long T2 (CSF, fluid) stays bright while the rest fades.');
+        m.push(`Fat-water shift: ${f1(220 * p.B / 1.5 / p.BW, 1)} pixels at ${p.BW} Hz/pixel.`);
+        const cnr = Math.abs(S.gm - S.wm) / (.018 * 100 / Math.max(sn.pct, 1));
+        m.push(`Gray-white contrast-to-noise: ${f1(cnr, 1)}.`);
+        $('msgs').innerHTML = w.map(t => `<li class="w">${t}</li>`).join('') + m.map(t => `<li>${t}</li>`).join('');
+        const E = etl(p);
+        $('mTime').innerHTML = `<h4>Scan time</h4>
+          <p>Phase lines = phase matrix × phase FOV = ${p.NP} × ${p.PFOV}% = <span class="res">${tm.lines}</span></p>
+          <p>Shots = phase lines ÷ (speed-up × echo train) = ${tm.lines} ÷ (${p.R} × ${E}) = <span class="res">${tm.shots}</span> (rounded up)</p>
+          <p>Slices per TR ≈ TR ÷ time per slice = ${f1(p.TR)} ÷ ${f1(perSlice(p), 1)} = <span class="res">${tm.fit}</span>, so ${p.SL} slices need <span class="res">${tm.pk}</span> package${tm.pk > 1 ? 's' : ''}</p>
+          <p>Time = TR × shots × NEX × packages = ${f1(p.TR)} ms × ${tm.shots} × ${p.NEX} × ${tm.pk} = <span class="res">${clock(tm.sec)}</span></p>`;
+        $('mSnr').innerHTML = `<h4>Relative SNR</h4>
+          <p>Compared with 1.5T, 240 mm FOV, 256 × 256, 5 mm, 1 NEX, 130 Hz/pixel (= 100%).</p>
+          <p>Field: ${p.B} ÷ 1.5 = <span class="res">${f1(sn.fld, 2)}</span></p>
+          <p>Voxel: ${f1(p.FOV / p.NP, 2)} × ${f1(p.FOV / p.NF, 2)} × ${p.THK} = ${f1(sn.vox, 2)} mm³ vs ${f1(REF.vox, 2)} = <span class="res">${f1(sn.v, 2)}</span></p>
+          <p>Sampling: √(lines × NEX ÷ bandwidth) vs reference = √(${sn.lines} × ${p.NEX} ÷ ${p.BW}) ÷ √(256 ÷ 130) = <span class="res">${f1(sn.s, 2)}</span></p>
+          <p>Parallel imaging loss: g × √R = ${f1(gfac(p.R), 1)} × √${p.R} = <span class="res">${f1(sn.par, 2)}</span> (g is a typical guess)</p>
+          <p>SNR = ${f1(sn.fld, 2)} × ${f1(sn.v, 2)} × ${f1(sn.s, 2)} ÷ ${f1(sn.par, 2)} = <span class="res">${f1(sn.pct)}%</span></p>`;
+        let eq;
+        if (p.seq === 'GRE') eq = 'S = PD × sin(FA) × (1 − e<sup>−TR/T1</sup>) ÷ (1 − cos(FA) × e<sup>−TR/T1</sup>) × e<sup>−TE/T2*</sup>';
+        else if (p.seq === 'IR') eq = 'S = PD × |1 − 2e<sup>−TI/T1</sup> + e<sup>−TR/T1</sup>| × e<sup>−TE/T2</sup>';
+        else eq = 'S = PD × (1 − e<sup>−TR/T1</sup>) × e<sup>−TE/T2</sup>' + (p.seq === 'FSE' ? ' (TE = effective TE)' : '');
+        $('mSig').innerHTML = `<h4>Image contrast</h4><p>${eq}</p>` + ['csf', 'gm', 'wm', 'fat'].map(k => `<p>${names[k]}: <span class="res">${f1(S[k], 3)}</span></p>`).join('') + `<p>Brightest tissue is drawn white. Noise is added to match the SNR.</p>`;
+        $('tTab').innerHTML = `<tr><th>${p.B}T</th><th>T1 ms</th><th>T2 ms</th><th>T2* ms</th><th>PD</th></tr>` + ['csf', 'gm', 'wm', 'fat'].map(k => `<tr><td>${names[k]}</td><td>${tis[k].T1}</td><td>${tis[k].T2}</td><td>${tis[k].T2s}</td><td>${tis[k].PD}</td></tr>`).join('');
+        draw(S, sn.pct);
+        save();
+      }
+
+      // Built the first time the tab opens, so the rest of MR IQ loads as fast as before.
+      function open() {
+        if (!ready) { load(); buildUI(); buildPhantom(); ready = true; }
+        upd();
+      }
+      window.mriqPracticeConsole = { open, state: () => st, timing: p => timing(p || st), snr: p => snr(p || st) };
+      function init() {
+        // The main switchView() does not know this view, so show/hide it from the same nav clicks.
+        document.querySelectorAll('.view-nav button[data-view]').forEach(btn => btn.addEventListener('click', () => {
+          const on = btn.dataset.view === 'practice';
+          document.getElementById('view-practice').classList.toggle('active', on);
+          document.body.classList.toggle('practice-active', on);
+          if (on) open();
+        }));
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
     })();
