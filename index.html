@@ -2559,6 +2559,17 @@
       .pc-row input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); margin: 0; }
       .pc-row input[type=number] { width: 100%; font: inherit; font-size: 16px; min-height: 44px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); text-align: right; }
       .pc-row.off { opacity: .38; }
+      .pc-mini { display: none; }
+      @media (max-width: 879px) {
+        .pc-mini { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; position: sticky; top: 0; z-index: 5; margin: -12px -12px 4px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--border); border-radius: 10px 10px 0 0; box-shadow: 0 6px 12px rgba(0,0,0,.35); }
+        .pc-mini canvas { width: 112px; height: 112px; background: #000; border-radius: 6px; display: block; }
+        .pc-mini-nums { display: flex; gap: 14px; }
+        .pc-mini-nums span { display: block; font-size: 0.72rem; color: var(--text-dim); }
+        .pc-mini-nums b { display: block; font-size: 1.35rem; line-height: 1.1; color: var(--accent); }
+        .pc-mini-look { font-size: 0.82rem; font-weight: 700; margin-top: 4px; line-height: 1.3; }
+        .pc-mini-warn { font-size: 0.8rem; font-weight: 700; color: var(--warn-text); background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 6px; padding: 2px 6px; margin-top: 4px; display: inline-block; }
+        .pc-mini-warn:empty { display: none; }
+      }
       .pc-acts { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
       .pc-math h3 { margin: 0 0 8px; font-size: 1.1rem; }
       .pc-mgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -2598,6 +2609,14 @@
           <ul class="pc-msgs" id="pc-msgs"></ul>
         </section>
         <section class="pc-ctl">
+          <div class="pc-mini" aria-live="polite">
+            <canvas id="pc-mimg" width="224" height="224" aria-label="Small copy of the brain image"></canvas>
+            <div>
+              <div class="pc-mini-nums"><div><span>Scan time</span><b id="pc-mtime">0:00</b></div><div><span>SNR</span><b id="pc-msnr">100%</b></div></div>
+              <div class="pc-mini-look" id="pc-mlook"></div>
+              <div class="pc-mini-warn" id="pc-mwarn"></div>
+            </div>
+          </div>
           <div class="pc-lab" style="margin-top:0">Start from a protocol</div>
           <div class="pc-chips" id="pc-presets"></div>
           <div class="pc-lab">Field strength</div>
@@ -2878,6 +2897,14 @@
         $('mSig').innerHTML = `<h4>Image contrast</h4><p>${eq}</p>` + ['csf', 'gm', 'wm', 'fat'].map(k => `<p>${names[k]}: <span class="res">${f1(S[k], 3)}</span></p>`).join('') + `<p>Brightest tissue is drawn white. Noise is added to match the SNR.</p>`;
         $('tTab').innerHTML = `<tr><th>${p.B}T</th><th>T1 ms</th><th>T2 ms</th><th>T2* ms</th><th>PD</th></tr>` + ['csf', 'gm', 'wm', 'fat'].map(k => `<tr><td>${names[k]}</td><td>${tis[k].T1}</td><td>${tis[k].T2}</td><td>${tis[k].T2s}</td><td>${tis[k].PD}</td></tr>`).join('');
         draw(S, sn.pct);
+        // Pinned mini preview (phones): same picture and numbers, so the sliders and the result are on screen together.
+        $('mtime').textContent = clock(tm.sec);
+        $('msnr').textContent = f1(sn.pct) + '%';
+        $('mlook').textContent = lk;
+        $('mwarn').textContent = w.length ? `⚠️ ${w.length} warning${w.length > 1 ? 's' : ''} (see under the image)` : '';
+        const mc = $('mimg'), mctx = mc.getContext('2d');
+        mctx.fillStyle = '#000'; mctx.fillRect(0, 0, mc.width, mc.height);
+        mctx.drawImage($('img'), 0, 0, mc.width, mc.height);
         save();
       }
 
