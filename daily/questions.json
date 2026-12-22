@@ -1,7 +1,7 @@
 [
 {
 "No.": "1",
-"Checked?": "Needs Otis review",
+"Checked?": "Yes",
 "Level": "Student",
 "Topic": "Safety",
 "Question": "Which safety zone is the MRI scanner room itself?",
@@ -18,7 +18,7 @@
 },
 {
 "No.": "2",
-"Checked?": "Needs Otis review",
+"Checked?": "Yes",
 "Level": "Student",
 "Topic": "Physics",
 "Question": "What does a longer TE do to a T2 image?",
@@ -35,7 +35,7 @@
 },
 {
 "No.": "3",
-"Checked?": "Needs Otis review",
+"Checked?": "Yes",
 "Level": "Student",
 "Topic": "Safety",
 "Question": "When is the magnetic field of a superconducting MRI scanner on?",
@@ -52,7 +52,7 @@
 },
 {
 "No.": "4",
-"Checked?": "Needs Otis review",
+"Checked?": "Yes",
 "Level": "Student",
 "Topic": "Safety",
 "Question": "What does an \"MR Conditional\" label mean?",
@@ -69,7 +69,7 @@
 },
 {
 "No.": "5",
-"Checked?": "Needs Otis review",
+"Checked?": "Yes",
 "Level": "Student",
 "Topic": "Safety",
 "Question": "Which symbol marks an item as MR Unsafe?",
@@ -93,13 +93,13 @@
 "A": "Bring the crash cart to the table",
 "B": "Wait for the code team to come in",
 "C": "Quench first, then start CPR",
-"D": "Start CPR and move the patient out of the magnet room",
+"D": "Move the patient out of the magnet room, then start CPR",
 "Correct": "D",
-"Why": "Start basic life support while you move the patient to a safe spot outside. Crash carts and oxygen tanks can fly into the magnet.",
+"Why": "Get the patient out of the magnet room to a safe spot fast, then start CPR right away. Crash carts and oxygen tanks can fly into the magnet. Follow your site's code plan.",
 "Link": "MR IQ",
 "Picture": "",
 "Daily date": "",
-"Note for Otis": "Matches general ACR advice. Check it against your site's code policy."
+"Note for Otis": "Order set by Otis, 2026-12-22. UCSF also says move out first. An ACR guidance paper says start CPR while the patient is being moved out. Check it against your site's code policy."
 },
 {
 "No.": "7",
@@ -112,7 +112,7 @@
 "C": "The helium pump is very loud",
 "D": "The magnet turns on and off",
 "Correct": "A",
-"Why": "Gradients switch on and off very fast inside a strong field. That makes the coils vibrate, which is the knocking you hear.",
+"Why": "Gradients switch on and off very fast inside a strong field. That makes the coils vibrate, which is the knocking you hear. Loud sequences like EPI can go over 110 to 120 decibels, so every patient needs hearing protection.",
 "Link": "MR IQ",
 "Picture": "",
 "Daily date": "",
@@ -120,7 +120,7 @@
 },
 {
 "No.": "8",
-"Checked?": "Needs Otis review",
+"Checked?": "Yes",
 "Level": "Student",
 "Topic": "Physics",
 "Question": "What is TR?",
@@ -137,7 +137,7 @@
 },
 {
 "No.": "9",
-"Checked?": "Needs Otis review",
+"Checked?": "Yes",
 "Level": "Student",
 "Topic": "Physics",
 "Question": "What is TE?",
@@ -154,7 +154,7 @@
 },
 {
 "No.": "10",
-"Checked?": "Needs Otis review",
+"Checked?": "Yes",
 "Level": "Student",
 "Topic": "Physics",
 "Question": "Which settings make a T1-weighted spin echo?",
