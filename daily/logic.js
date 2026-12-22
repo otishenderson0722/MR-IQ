@@ -5,23 +5,6 @@
   const LEVELS = ['Student', 'New tech', 'Seasoned'];
   const TOPICS = ['Safety', 'Artifacts', 'Sequences and contrast', 'Physics', 'Anatomy', 'Protocols'];
 
-  function parseCSV(text) {
-    const rows = []; let row = [], cell = '', quoted = false;
-    text = String(text).replace(/^\uFEFF/, '');
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (quoted) {
-        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; } else cell += c;
-      } else if (c === '"') quoted = true;
-      else if (c === ',') { row.push(cell); cell = ''; }
-      else if (c === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; }
-      else cell += c;
-    }
-    if (cell || row.length) { row.push(cell); rows.push(row); }
-    const head = (rows.shift() || []).map(h => h.trim());
-    return rows.map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
-  }
-
   // "12/25/2026", "12/25/26" or "2026-12-25" become "2026-12-25". Anything else is ignored.
   function readDate(s) {
     s = String(s || '').trim();
@@ -32,7 +15,7 @@
     return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   }
 
-  // One sheet row becomes one question. A row with a missing piece gets a "problem" and is never shown to players.
+  // One row of questions.json becomes one question. A row with a missing piece gets a "problem" and is never shown to players.
   function toQuestion(r) {
     const find = (list, v) => list.find(x => x.toLowerCase() === String(v || '').trim().toLowerCase()) || '';
     const mark = String(r['Checked?'] || '').trim().toLowerCase();
@@ -69,7 +52,7 @@
     return (h ^ (h >>> 16)) >>> 0;
   }
   // The same day and the same list always give the same question, on every phone.
-  // A date typed in the sheet wins. Otherwise the game walks from the first day to this one. Each day every
+  // A date typed in Daily date wins. Otherwise the game walks from the first day to this one. Each day every
   // question gets a score, and the top one that was not used in the last few weeks is picked.
   const FIRST_DAY = '2026-12-20';
   function dailyQuestion(qs, key) {
@@ -99,6 +82,18 @@
     return { now, best };
   }
 
+  // Changes when the words, answer or picture change, so an approval only ever counts for what Otis actually read.
+  const stamp = q => hash(JSON.stringify([q.level, q.topic, q.text, q.options, q.correct, q.why, q.picture])).toString(36);
+  function reviewText(qs, picks) {
+    const of = p => qs.filter(q => !q.checked && !q.off && picks[q.id] && picks[q.id].pick === p), ids = p => of(p).map(q => q.id).join(', ');
+    const out = ['MR IQ Daily: my question choices'];
+    if (ids('yes')) out.push('', 'RIGHT, USE IT: ' + ids('yes'));
+    if (ids('no')) out.push('', "DON'T USE: " + ids('no'));
+    if (ids('change')) out.push('', 'NEEDS A CHANGE:', ...of('change').map(q => `No. ${q.id}: ${picks[q.id].note.replace(/\s+/g, ' ')}`));
+    const all = qs.filter(q => !q.checked && !q.off && picks[q.id]).map(q => q.id + stamp(q)).join('|');
+    return out.concat('', 'Check code: ' + hash(all).toString(36)).join('\n');
+  }
+
   const APP = '../';
   const practice = (preset, extra) => APP + '#practice&preset=' + encodeURIComponent(preset) + (extra || '');
   const LINKS = {
@@ -119,6 +114,6 @@
   function caption(q) {
     return `MR IQ Daily: ${q.text}\n\n${q.options.map((o, i) => 'ABCD'[i] + '. ' + o).join('\n')}\n\nComment your answer, then swipe to see if you got it.\n\nPlay a new MRI question every day, free. Link in bio.\n\n#MRI #MRITech #RadTech #MRIStudent #RadiologicTechnologist #Radiology ${TAGS[q.topic] || ''} #MRIQ`;
   }
-  const api = { LEVELS, TOPICS, parseCSV, readDate, toQuestions, live, dayKey, addDays, dailyQuestion, streak, linkFor, LINKS, caption };
+  const api = { LEVELS, TOPICS, stamp, reviewText, readDate, toQuestions, live, dayKey, addDays, dailyQuestion, streak, linkFor, LINKS, caption };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MRIQDaily = api;
 })(this);

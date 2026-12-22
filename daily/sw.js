@@ -1,5 +1,5 @@
 /* Keeps a copy of the game on the phone so it still opens with no signal. The newest version always comes first. */
-const NAME = 'mriq-daily-1';
+const NAME = 'mriq-daily-2';
 const FILES = ['./', 'index.html', 'style.css', 'logic.js', 'app.js', 'questions.json', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png',
   ...['chem', 'fatsat', 'flow', 'gibbs', 'metal', 'motion', 'wrap', 'zipper', 'seq-t1', 'seq-t2', 'seq-pd', 'seq-flair', 'seq-stir', 'seq-gre'].map(n => `img/${n}.jpg`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

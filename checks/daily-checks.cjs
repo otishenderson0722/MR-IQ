@@ -1,13 +1,13 @@
 // Checks MR IQ Daily (the daily folder) and the practice console link.
 // 1) Start the preview server in the MR IQ folder:  python3 -m http.server 4173
 // 2) Then run:  node checks/daily-checks.cjs   (add a folder name to also save screenshots there)
-// The Google Sheet is replaced by a test copy, so these checks never touch the real list.
+// The question list is replaced by a test copy, so these checks never touch the real one.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const L = require('../daily/logic.js');
 const URL0 = 'http://127.0.0.1:4173/daily/', shots = process.argv[2];
-const rows = JSON.parse(fs.readFileSync(path.join(__dirname, '../daily/questions.json')));
-const csv = rs => { const head = Object.keys(rs[0]), c = v => '"' + String(v).replace(/"/g, '""') + '"'; return [head, ...rs.map(r => head.map(h => r[h]))].map(r => r.map(c).join(',')).join('\n'); };
+const real = JSON.parse(fs.readFileSync(path.join(__dirname, '../daily/questions.json')));
+const rows = real.map(r => ({ ...r, 'Checked?': 'Needs Otis review' }));
 const results = [];
 function check(title, expected, saw) { const pass = JSON.stringify(expected) === JSON.stringify(saw); results.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${title}\n      expected ${JSON.stringify(expected)}\n      saw      ${JSON.stringify(saw)}`); }
 
@@ -15,16 +15,15 @@ function check(title, expected, saw) { const pass = JSON.stringify(expected) ===
   /* ---- the question list ---- */
   const qs = L.toQuestions(rows);
   check('Every question is complete', [], qs.filter(q => q.problem).map(q => q.id + ' ' + q.problem));
-  check('Every question starts as "needs Otis review"', rows.length, rows.filter(r => r['Checked?'] === 'Needs Otis review').length);
+  check('Every question is marked Yes, Needs Otis review or Don\'t use', [], real.filter(r => !['Yes', 'Needs Otis review', "Don't use"].includes(r['Checked?'])).map(r => r['No.']));
   check('Every picture named in the list exists', [], qs.filter(q => q.picture && !fs.existsSync(path.join(__dirname, '../daily/img', q.picture))).map(q => q.picture));
   check('Every Link word is one the game knows', [], qs.filter(q => !(q.link.toLowerCase() in L.LINKS)).map(q => q.id + ' ' + q.link));
-  check('The sheet text survives being read back', rows, L.parseCSV(csv(rows)));
   check('Players see nothing until a question is checked', 0, L.live(qs).length);
   const yes = rows.map(r => ({ ...r, 'Checked?': 'Yes' })), all = L.toQuestions(yes);
   check("Don't use, and rows with a missing answer, are never shown", 1, L.live(L.toQuestions([{ ...yes[0] }, { ...yes[1], 'Checked?': "Don't use" }, { ...yes[2], Correct: '' }])).length);
   const day = '2026-12-22';
-  check('Same daily question even if the sheet rows are sorted differently', L.dailyQuestion(all, day).id, L.dailyQuestion([...all].reverse(), day).id);
-  check('A date typed in the sheet picks that question', '5', L.dailyQuestion(L.toQuestions(yes.map(r => r['No.'] === '5' ? { ...r, 'Daily date': '12/22/2026' } : r)), day).id);
+  check('Same daily question even if the list is sorted differently', L.dailyQuestion(all, day).id, L.dailyQuestion([...all].reverse(), day).id);
+  check('A date typed in Daily date picks that question', '5', L.dailyQuestion(L.toQuestions(yes.map(r => r['No.'] === '5' ? { ...r, 'Daily date': '12/22/2026' } : r)), day).id);
   const year = Array.from({ length: 365 }, (_, i) => L.dailyQuestion(all, L.addDays(day, i)).id);
   check('No daily question repeats inside 30 days, for a year', 0, year.filter((x, i) => year.slice(Math.max(0, i - 30), i).includes(x)).length);
   const less = L.toQuestions(yes.slice(0, 102));
@@ -36,10 +35,11 @@ function check(title, expected, saw) { const pass = JSON.stringify(expected) ===
   /* ---- the screens ---- */
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   const errors = [];
-  async function open(opts, sheet) {
+  async function open(opts, list) {
     const ctx = await browser.newContext(opts), page = await ctx.newPage();
     page.on('pageerror', e => errors.push(String(e)));
-    await ctx.route(/^https:/, r => r.request().url().includes('docs.google.com') && sheet ? r.fulfill({ contentType: 'text/csv', headers: { 'access-control-allow-origin': '*' }, body: csv(sheet) }) : r.abort());
+    await ctx.route(/^https:/, r => r.abort());
+    await ctx.route('**/questions.json', r => list ? r.fulfill({ json: list }) : r.abort());
     await page.goto(URL0); await page.waitForSelector('.levels');
     return page;
   }
@@ -79,7 +79,7 @@ function check(title, expected, saw) { const pass = JSON.stringify(expected) ===
   check('The image round shows a picture', true, true); await snap(p, '05-image');
   await p.click('text=Back'); for (let i = 0; i < 5; i++) await p.click('.logo');
   check('Five taps on the name open Otis tools', true, await p.isVisible('text=Otis tools')); await snap(p, '06-tools');
-  await p.click('text=/Review questions/'); await p.click('text=Show every question'); check('Review lists every question', rows.length, await p.locator('strong').count()); if (shots) await p.screenshot({ path: path.join(shots, '07-review.png') });
+  await p.click('text=See every question'); check('See every question lists them all', rows.length, await p.locator('.card').count());
   await p.click('text=Back'); await p.click("text=Make today's Instagram post"); await p.waitForSelector('.slides img');
   await p.waitForFunction(() => [...document.querySelectorAll('.slides img')].every(i => i.naturalWidth)); check('Two square 1080 slides are made', [1080, 1080, 1080, 1080], await p.$$eval('.slides img', a => a.flatMap(i => [i.naturalWidth, i.naturalHeight]))); await snap(p, '08-post');
   check('The caption has the question and hashtags', true, (await p.textContent('.caption')).includes(dq.text) && (await p.textContent('.caption')).includes('#MRI'));
@@ -100,12 +100,33 @@ function check(title, expected, saw) { const pass = JSON.stringify(expected) ===
   check('The covered area is really black in the saved picture', true, await p.locator('.card .pic').evaluate(async i => { await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(c.width * .25, c.height * .12, 1, 1).data[0] < 6; }));
   // Computer
   p = await open({ viewport: { width: 1280, height: 800 } }, yes); await snap(p, '10-computer'); await p.click('text=Mixed questions'); await p.locator('.opts button').first().click(); await snap(p, '11-computer-q'); check('Nothing runs off the side on a computer', true, await wide(p) <= 0);
+  // Checking questions on the phone
+  p = await open(phone, rows); await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.copied = t; } } }));
+  for (let i = 0; i < 5; i++) await p.click('.logo'); await snap(p, '12-tools'); await p.click('text=/Check questions/');
+  check('Checking starts at question 1 and shows its answer and why', [qs[0].text, true, true], [await p.textContent('h1'), (await p.textContent('.answers .right')).includes(qs[0].options[qs[0].correct]), (await p.textContent('#app')).includes(qs[0].why)]); await snap(p, '13-check');
+  await p.click('text=Right, use it'); await p.click("text=Don't use it"); await p.click('text=Undo the last one');
+  check('Undo goes back to that question', qs[1].text, await p.textContent('h1'));
+  await p.click("text=Don't use it"); await p.click('text=Needs a change'); await p.click('text=Save and go to the next one');
+  check('A change needs words before it saves', true, await p.isVisible('text=Type what should change first.')); await p.fill('#r-note', 'Say NSA too\nplease'); await snap(p, '14-change'); await p.click('text=Save and go to the next one');
+  await p.reload(); await p.waitForSelector('.levels'); await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.copied = t; } } }));
+  check('Choices are kept after closing the game, and players still see nothing new', [true, true], [await p.isVisible('text=Send my choices (3)'), (await p.textContent('#app')).includes('coming soon')]);
+  await p.click('text=Send my choices (3)'); await p.click('button:has-text("Copy my choices")'); await snap(p, '15-send'); const sent = await p.evaluate(() => window.copied);
+  check('The copied message lists each choice', ['RIGHT, USE IT: 1', "DON'T USE: 2", 'No. 3: Say NSA too please'], sent.split('\n').filter(l => /^(RIGHT|DON|No\.)/.test(l)));
+  check('Nothing runs off the side while checking', true, await wide(p) <= 0);
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'daily-')), run = (list, msg) => { for (const d of ['checks', 'daily']) fs.mkdirSync(path.join(dir, d), { recursive: true }); fs.copyFileSync(path.join(__dirname, 'daily-review.cjs'), path.join(dir, 'checks/r.cjs')); fs.copyFileSync(path.join(__dirname, '../daily/logic.js'), path.join(dir, 'daily/logic.js')); fs.writeFileSync(path.join(dir, 'daily/questions.json'), JSON.stringify(list)); fs.writeFileSync(path.join(dir, 'm.txt'), msg); const x = require('child_process').spawnSync('node', [path.join(dir, 'checks/r.cjs'), path.join(dir, 'm.txt'), '--save']); return [x.status, JSON.parse(fs.readFileSync(path.join(dir, 'daily/questions.json')))]; };
+  const [ok, saved] = run(rows, sent);
+  check('The pasted message marks only question 1 Yes and only 2 as not used', [0, ['1'], ['2']], [ok, saved.filter(r => r['Checked?'] === 'Yes').map(r => r['No.']), saved.filter(r => r['Checked?'] === "Don't use").map(r => r['No.'])]);
+  const [bad, same] = run(rows.map(r => r['No.'] === '1' ? { ...r, Why: 'Different words.' } : r), sent);
+  check('If a question was reworded since Otis read it, nothing is approved', [1, 0], [bad, same.filter(r => r['Checked?'] === 'Yes').length]);
+  await p.context().unroute('**/questions.json'); await p.context().route('**/questions.json', r => r.fulfill({ json: saved })); await p.reload(); await p.waitForSelector('.levels');
+  check('Once added, those choices leave the waiting list and the daily question opens', [true, true], [await p.isVisible('text=Send my choices (1)'), await p.isVisible("text=Play today's question")]);
+
   // The Share button, with a stand-in for the iPhone share menu
   p = await open(phone, yes); await p.evaluate(() => { window.matchMedia = () => ({ matches: true }); navigator.canShare = () => true; navigator.share = async d => { window.shared = d.files.map(f => f.type); }; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.copied = t; } } }); });
   for (let i = 0; i < 5; i++) await p.click('.logo'); await p.click("text=Make today's Instagram post"); await p.click('text=Share to Instagram'); await p.waitForFunction(() => window.shared);
   check('One tap on Share sends both slides and copies the caption', [['image/jpeg', 'image/jpeg'], true], [await p.evaluate(() => window.shared), (await p.evaluate(() => window.copied)).includes(dq.text)]);
   // No signal at all
-  p = await open(phone, null); check('With the sheet unreachable, the game still opens', true, await p.isVisible('.levels'));
+  p = await open(phone, null); check('With the question list unreachable, the game still opens', true, await p.isVisible('.levels'));
 
   /* ---- the practice console link in MR IQ ---- */
   const m = await browser.newPage(); await m.route(/^https:/, r => r.abort()); m.on('pageerror', e => errors.push('MR IQ: ' + e));

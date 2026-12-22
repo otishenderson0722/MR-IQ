@@ -1,14 +1,13 @@
-/* MR IQ Daily: the screens. Questions come from Otis's Google Sheet. */
+/* MR IQ Daily: the screens. Questions come from questions.json, next to this file. */
 (function () {
   'use strict';
   const L = window.MRIQDaily;
-  const SHEET = 'https://docs.google.com/spreadsheets/d/176jWpVxa8Jf9SvLJluNYv-w2fofK2N6FT9Nesx31ILU';
   const SITE = 'https://otishenderson0722.github.io/MR-IQ/daily/';
   const app = document.getElementById('app');
 
   /* ---------- saved on this phone ---------- */
   const KEY = 'mriqDaily.v1';
-  const store = Object.assign({ level: 'Student', right: 0, total: 0, days: {}, seen: {}, otis: false, unchecked: true }, read(KEY));
+  const store = Object.assign({ level: 'Student', right: 0, total: 0, days: {}, seen: {}, otis: false, unchecked: true, review: {} }, read(KEY));
   function read(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* the game still works without saving */ } }
 
@@ -21,7 +20,7 @@
       o.onsuccess = () => { const t = o.result.transaction('mine', mode), r = fn(t.objectStore('mine')); t.oncomplete = () => { ok(r.result); o.result.close(); }; t.onerror = () => no(t.error); };
     });
   }
-  let mine = [], questions = [], fromSheet = false;
+  let mine = [], questions = [], fresh = false;
 
   /* ---------- small helper: builds elements, always as plain text ---------- */
   function h(tag, attrs, ...kids) {
@@ -42,21 +41,17 @@
 
   /* ---------- questions ---------- */
   async function load() {
-    const saved = read(KEY + '.questions');
-    if (Array.isArray(saved.rows)) questions = L.toQuestions(saved.rows);
-    else try { questions = L.toQuestions(await (await fetch('questions.json')).json()); } catch (e) { questions = []; }
     try { mine = await db('readonly', s => s.getAll()); } catch (e) { mine = []; }
     await refresh();
   }
   async function refresh() {
-    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 7000);
     try {
-      const r = await fetch(SHEET + '/gviz/tq?tqx=out:csv&headers=1&sheet=Questions', { signal: stop.signal });
-      const rows = L.parseCSV(await r.text());
-      if (!r.ok || !rows.length || !('Question' in rows[0])) throw new Error('sheet not readable');
-      questions = L.toQuestions(rows); fromSheet = true;
-      try { localStorage.setItem(KEY + '.questions', JSON.stringify({ rows })); } catch (e) { /* no room: fine */ }
-    } catch (e) { fromSheet = false; } finally { clearTimeout(t); }
+      const r = await fetch('questions.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('list not found');
+      questions = L.toQuestions(await r.json()); fresh = true;
+    } catch (e) { fresh = false; }
+    // A choice is done once the list shows it, or once the question was reworded and needs a new look.
+    for (const [id, c] of Object.entries(store.review)) { const q = questions.find(x => x.id === id); if (q && (q.checked || q.off || L.stamp(q) !== c.stamp)) delete store.review[id]; }
+    save();
   }
   const usable = () => store.otis && store.unchecked ? questions.filter(q => !q.off && !q.problem) : L.live(questions);
   const picture = q => q.data || (/^https:\/\//i.test(q.picture) ? q.picture : 'img/' + encodeURIComponent(q.picture));
@@ -85,12 +80,13 @@
         btn('Pick a topic', '', topics))
         : h('p', { class: 'dim' }, 'Questions for this level are being checked. Please come back soon.'),
       store.otis && h('section', { class: 'card' }, h('h2', {}, 'Otis tools'),
-        btn("Make today's Instagram post", 'line', () => post(key)),
-        btn(`Review questions (${questions.filter(x => !x.checked && !x.off).length} left)`, 'quiet', () => review()),
-        h('a', { class: 'btn quiet', href: SHEET + '/edit', target: '_blank', rel: 'noopener' }, 'Open my question sheet'),
+        btn(`Check questions (${toCheck().length} left)`, 'main', () => review()),
+        chosen().length > 0 && btn(`Send my choices (${chosen().length})`, 'line', sendChoices),
+        btn('See every question', 'quiet', everyQuestion),
+        btn("Make today's Instagram post", 'quiet', () => post(key)),
         btn('Add my own picture', 'quiet', addPicture),
         h('label', { class: 'tick' }, h('input', { type: 'checkbox', checked: store.unchecked, onchange: e => { store.unchecked = e.target.checked; save(); home(); } }), 'Let me play questions I have not checked yet. Only on this phone.'),
-        !fromSheet && h('p', { class: 'warn small' }, "Couldn't reach the question sheet just now, so this is the last saved copy.")),
+        !fresh && h('p', { class: 'warn small' }, "Couldn't load the questions. Check your signal, then close the game and open it again.")),
       h('div', { class: 'foot push' }, h('span', {}, store.total ? `Correct so far: ${store.right} of ${store.total}` : 'Your score is saved on this phone.'), h('a', { href: '../' }, 'Open MR IQ')));
   }
   function topics() {
@@ -155,22 +151,47 @@
   }
   async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } }
 
-  /* ---------- Otis: review ---------- */
-  function review(filter) {
-    filter = filter || 'left';
-    const list = questions.filter(q => filter === 'all' || (!q.checked && !q.off));
-    screen(back('Review'), h('h1', {}, `${questions.filter(q => q.checked).length} of ${questions.length} questions checked`),
-      h('p', { class: 'dim' }, 'Read each one here. To approve or change it, open your sheet, find the same No., and pick Yes in the Checked? box.'),
-      h('a', { class: 'btn main', href: SHEET + '/edit', target: '_blank', rel: 'noopener' }, 'Open my question sheet'),
-      btn(filter === 'all' ? 'Show only the ones left' : 'Show every question', 'quiet', () => review(filter === 'all' ? 'left' : 'all')),
-      btn('Get the newest from my sheet', 'quiet', async e => { e.target.textContent = 'Checking...'; await refresh(); review(filter); }),
-      list.map(q => h('section', { class: 'card' },
-        h('div', { class: 'top' }, h('span', {}, 'No. ' + q.id), h('span', {}, `${q.level}, ${q.topic}`)),
-        h('span', { class: 'badge' + (q.checked && !q.problem ? ' yes' : '') }, q.problem || (q.off ? "Don't use" : q.checked ? 'Checked' : 'Needs Otis review')),
-        h('strong', {}, q.text), q.picture && h('img', { class: 'pic', src: picture(q), alt: '', loading: 'lazy' }),
-        q.options.map((o, i) => h('p', i === q.correct ? { style: 'color:#7be08d;font-weight:700' } : {}, `${'ABCD'[i]}. ${o}${i === q.correct ? ' (correct)' : ''}`)),
-        h('p', {}, 'Why: ' + q.why), q.note && h('p', { class: 'dim small' }, 'Note: ' + q.note),
-        h('a', { href: L.linkFor(q).url, target: '_blank', rel: 'noopener' }, L.linkFor(q).label))));
+  /* ---------- Otis: check questions ---------- */
+  // Choices wait on this phone until Otis sends them. Players only see a question once the list itself says Yes.
+  const PICKS = { yes: 'Right, use it', change: 'Needs a change', no: "Don't use it" };
+  const waiting = () => questions.filter(q => !q.checked && !q.off);
+  const toCheck = () => waiting().filter(q => !store.review[q.id]);
+  const chosen = () => waiting().filter(q => store.review[q.id]);
+  function facts(q) {
+    return [h('p', { class: 'dim small' }, `No. ${q.id}, ${q.level}, ${q.topic}`), h('h1', {}, q.text),
+      q.picture && h('img', { class: 'pic', src: picture(q), alt: 'Picture for this question', loading: 'lazy' }),
+      h('div', { class: 'answers' }, q.options.map((o, i) => h('p', { class: i === q.correct ? 'right' : '' }, `${'ABCD'[i]}. ${o}`, i === q.correct && h('strong', {}, ' Correct')))),
+      h('p', {}, h('strong', {}, 'Why: '), q.why), q.note && h('p', { class: 'dim small' }, 'Note for you: ' + q.note)];
+  }
+  function review(id, undo) {
+    const q = id ? questions.find(x => x.id === id) : toCheck()[0];
+    if (!q) return chosen().length ? sendChoices() : screen(back('Check questions'), h('h1', {}, 'All done. Every question is checked.'));
+    const total = waiting().length, pick = (p, note) => { store.review[q.id] = { pick: p, note: note || '', stamp: L.stamp(q) }; save(); review(null, q.id); };
+    const change = h('textarea', { id: 'r-note', rows: 3, placeholder: 'Example: the TR range should be 400 to 800' }), say = h('p', { class: 'warn', hidden: true }, 'Type what should change first.');
+    const old = store.review[q.id]; if (old) change.value = old.note;
+    const form = h('div', { class: 'stack', hidden: true }, h('label', { for: 'r-note' }, 'What should change?', change), say,
+      btn('Save and go to the next one', 'main', () => { const t = change.value.trim(); if (!t) { say.hidden = false; return; } pick('change', t); }), btn('Cancel', 'quiet', () => { form.hidden = true; picks.hidden = false; }));
+    const picks = h('div', { class: 'stack' }, btn(PICKS.yes, 'yes', () => pick('yes')),
+      btn(PICKS.change, 'quiet', () => { picks.hidden = true; form.hidden = false; change.focus(); }), btn(PICKS.no, 'quiet', () => pick('no')));
+    screen(back(`${chosen().length} of ${total} done`), undo && btn('Undo the last one', 'back', () => { delete store.review[undo]; save(); review(undo); }),
+      facts(q), picks, form, chosen().length > 0 && btn(`Stop here and send my choices (${chosen().length})`, 'line', sendChoices));
+  }
+  function sendChoices() {
+    const text = L.reviewText(questions, store.review), n = chosen().length; if (!n) return home();
+    const box = h('textarea', { id: 'r-text', rows: 11, readonly: true }); box.value = text;
+    const say = h('p', { class: 'warn', hidden: true, 'aria-live': 'polite' });
+    screen(back('Send my choices'), h('h1', {}, n === 1 ? '1 choice is ready to send' : `${n} choices are ready to send`),
+      h('p', {}, '1. Tap Copy my choices.'), h('p', {}, '2. Open your MR IQ Daily project in Claude.'), h('p', {}, '3. Paste it as a message and send it.'),
+      btn('Copy my choices', 'main', async e => { const ok = await copy(text); e.target.textContent = ok ? 'Copied. Now paste it in Claude.' : 'Copy my choices'; if (!ok) { say.textContent = 'Copy did not work. Press and hold the words below, then tap Select All and Copy.'; say.hidden = false; } }), say,
+      h('p', { class: 'dim small' }, 'Players see the approved questions after Claude adds them to the game. Your choices stay on this phone until then.'),
+      h('label', { for: 'r-text' }, 'What gets sent', box), toCheck().length > 0 && btn('Check more questions', 'quiet', () => review()));
+  }
+  function everyQuestion() {
+    screen(back('Every question'), h('h1', {}, `${L.live(questions).length} of ${questions.length} questions are in the game`),
+      h('p', { class: 'dim' }, 'To change, add or remove one that is already in the game, just ask in your MR IQ Daily project in Claude. Use its No.'),
+      questions.map(q => { const c = store.review[q.id]; return h('section', { class: 'card' },
+        h('span', { class: 'badge' + (q.checked && !q.problem ? ' yes' : '') }, q.problem || (q.off ? 'Not used' : q.checked ? 'In the game' : c ? 'Your choice: ' + PICKS[c.pick] : 'Needs Otis review')),
+        facts(q), !q.checked && !q.off && btn(c ? 'Change my choice' : 'Check this one', 'quiet', () => review(q.id))); }));
   }
 
   /* ---------- Otis: Instagram post ---------- */
@@ -222,7 +243,7 @@
     const isToday = key === today(), move = btn(isToday ? "Show tomorrow's post" : "Back to today's post", 'quiet', () => post(isToday ? L.addDays(key, 1) : today()));
     if (!q) return screen(back('Instagram post'), h('p', {}, 'There are no questions yet.'));
     screen(back('Instagram post'), h('h1', {}, 'Making the pictures...'));
-    let files; try { files = await slides(q); } catch (e) { return screen(back('Instagram post'), h('h1', {}, "The picture for this question wouldn't load."), h('p', { class: 'dim' }, `Look at No. ${q.id} in your sheet.`), move); }
+    let files; try { files = await slides(q); } catch (e) { return screen(back('Instagram post'), h('h1', {}, "The picture for this question wouldn't load."), h('p', { class: 'dim' }, `It is No. ${q.id}. Tell Claude in your MR IQ Daily project.`), move); }
     urls = files.map(f => URL.createObjectURL(f));
     const text = L.caption(q), canShare = !!(navigator.canShare && navigator.canShare({ files })), phone = matchMedia('(pointer: coarse)').matches;
     const say = h('p', { class: 'dim small', 'aria-live': 'polite' }, canShare && phone ? 'This copies the caption and opens your share menu. Tap Instagram, then paste the caption.' : 'Instagram posts are easiest from your iPhone. On a computer, save the pictures and copy the caption.');
@@ -233,7 +254,7 @@
     const get = btn('Save both pictures', canShare && phone ? 'quiet' : 'main', () => files.forEach((f, i) => setTimeout(() => { const a = h('a', { href: urls[i], download: f.name }); document.body.append(a); a.click(); a.remove(); }, i * 400)));
     const cap = btn('Copy caption', 'quiet', async () => { cap.textContent = await copy(text) ? 'Caption copied' : 'Press and hold the caption to copy it'; });
     screen(back(pretty(key)), h('h1', {}, real ? (isToday ? "Today's post is ready" : "Tomorrow's post") : 'This is only a preview'),
-      !real && h('p', { class: 'warn' }, 'You have no checked questions yet, so there is no daily question to post. Mark at least one question Yes in your sheet first.'),
+      !real && h('p', { class: 'warn' }, 'No questions are in the game yet, so there is no daily question to post. Check some questions and send your choices first.'),
       h('div', { class: 'slides' }, urls.map((u, i) => h('img', { src: u, alt: 'Slide ' + (i + 1) }))),
       real && canShare && phone && go, real && say, real && !phone && get, real && cap,
       real && canShare && phone && h('p', { class: 'dim small' }, 'If Instagram only takes one slide, tap Share again and pick Save 2 Images. Then start a new post in Instagram and choose both from your photos.'),

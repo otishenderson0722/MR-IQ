@@ -46,3 +46,5 @@ a{color:var(--accent)}
 .foot a{padding:8px 0}
 [hidden]{display:none!important}
 @media(min-width:700px){#app{padding-top:36px}.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+button.yes{background:var(--good);border-color:var(--good);color:#08130b;text-align:center}
+.answers{display:flex;flex-direction:column;gap:8px}.answers p{border:2px solid var(--border);border-radius:12px;padding:9px 12px;background:var(--panel-2)}.answers strong{color:#7be08d}
