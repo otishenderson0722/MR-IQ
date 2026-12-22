@@ -304,6 +304,10 @@
   /* ---------- start ---------- */
   let opened = today();
   document.addEventListener('visibilitychange', async () => { if (document.hidden) return; if (today() !== opened) { opened = today(); await refresh(); home(); } });
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // When a newer version of the game arrives, load it right away. Not on the very first visit.
+    if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
+  }
   load().then(home);
 })();

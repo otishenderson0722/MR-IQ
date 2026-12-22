@@ -36,7 +36,7 @@ function check(title, expected, saw) { const pass = JSON.stringify(expected) ===
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   const errors = [];
   async function open(opts, list) {
-    const ctx = await browser.newContext(opts), page = await ctx.newPage();
+    const ctx = await browser.newContext({ serviceWorkers: 'block', ...opts }), page = await ctx.newPage();
     page.on('pageerror', e => errors.push(String(e)));
     await ctx.route(/^https:/, r => r.abort());
     await ctx.route('**/questions.json', r => list ? r.fulfill({ json: list }) : r.abort());

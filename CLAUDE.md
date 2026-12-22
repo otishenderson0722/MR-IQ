@@ -97,5 +97,5 @@ The checks live in the `checks` folder next to index.html.
 - Tapping the MR IQ Daily name five times opens Otis's tools (check questions, Instagram post, add a picture).
 - Pictures must be free to use or added by Otis, with all patient information removed. List the source in `daily/img/CREDITS.txt`.
 - It opens the Practice Console with links like `index.html#practice&preset=T2%20FSE&TE=120`. Keep the preset names, or update `daily/logic.js` too.
-- When a file in `daily` changes, raise the number in `daily/sw.js` (`mriq-daily-2`). Not needed for `questions.json`.
-- Checks: with the preview running, `node checks/daily-checks.cjs`.
+- When a file in `daily` changes, raise the number in `daily/sw.js` (`mriq-daily-3`). Not needed for `questions.json`.
+- Checks: with the preview running, `node checks/daily-checks.cjs`. Then `node checks/daily-update-check.cjs` (phones move to a new version by themselves).
