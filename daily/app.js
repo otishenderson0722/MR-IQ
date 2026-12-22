@@ -207,33 +207,41 @@
   }
   function put(c, f, x, y, color) { c.font = `${f.weight} ${f.s}px ${FONT}`; c.fillStyle = color; c.textBaseline = 'top'; c.textAlign = 'left'; f.lines.forEach((l, i) => c.fillText(l, x, y + i * f.s * 1.25 + f.s * .1)); }
   function box(c, x, y, w, hh, fill, line, r) { c.beginPath(); c.roundRect(x, y, w, hh, r || 26); c.fillStyle = fill; c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = 4; c.stroke(); } }
+  // Instagram opens a new post at 4:5, so the slides are 1080 x 1350 and nothing needs resizing.
+  // Its profile grid trims about 34 off each side. EDGE keeps every word well inside that.
+  const TALL = 1350, EDGE = 84, WIDE = 1080 - EDGE * 2, TOP = 202, FOOT = TALL - 84 - 100, LOW = FOOT - 40;
   function base(tag, foot) {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 1080; const c = cv.getContext('2d');
-    c.fillStyle = '#0f1720'; c.fillRect(0, 0, 1080, 1080);
-    c.font = `800 32px ${FONT}`; const w = c.measureText(tag).width + 56; box(c, 64, 60, w, 62, '#4fa8e0', null, 31);
-    c.fillStyle = '#0f1720'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(tag, 92, 92);
-    box(c, 64, 924, 952, 92, '#4fa8e0', null, 26); c.fillStyle = '#08131c'; c.font = `800 34px ${FONT}`; c.fillText(foot, 96, 971); c.textAlign = 'right'; c.fillText('@mriq.app', 984, 971);
+    const cv = document.createElement('canvas'); cv.width = 1080; cv.height = TALL; const c = cv.getContext('2d');
+    c.fillStyle = '#0f1720'; c.fillRect(0, 0, 1080, TALL);
+    c.font = `800 34px ${FONT}`; const w = c.measureText(tag).width + 60; box(c, EDGE, 84, w, 70, '#4fa8e0', null, 35);
+    c.fillStyle = '#0f1720'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(tag, EDGE + 30, 120);
+    box(c, EDGE, FOOT, WIDE, 100, '#4fa8e0', null, 26); c.fillStyle = '#08131c'; c.font = `800 36px ${FONT}`; c.fillText(foot, EDGE + 32, FOOT + 51); c.textAlign = 'right'; c.fillText('@mriq.app', 1080 - EDGE - 32, FOOT + 51);
     return [cv, c];
   }
-  function options(c, q, y, bottom, mark) {
-    const two = !!q.picture || q.options.every(o => o.length <= 22), cols = two ? 2 : 1, rows = 4 / cols, gap = 18, w = (952 - gap * (cols - 1)) / cols, hh = Math.min(120, (bottom - y - gap * (rows - 1)) / rows);
-    const size = Math.min(...q.options.map((o, i) => fit(c, `${'ABCD'[i]}. ${o}`, w - 56, hh - 20, 40, 22, 700).s));
-    q.options.forEach((o, i) => { const x = 64 + (i % cols) * (w + gap), yy = y + Math.floor(i / cols) * (hh + gap); box(c, x, yy, w, hh, '#161f2b', '#2a3646'); const f = fit(c, `${'ABCD'[i]}. ${o}`, w - 56, hh - 20, size, 22, 700); put(c, f, x + 28, yy + (hh - f.h) / 2, '#e6edf3'); });
-    return y + rows * hh + (rows - 1) * gap;
+  // Works out the four answer boxes in the room given. Call draw(y) to put them on the slide.
+  function options(c, q, room) {
+    const two = !!q.picture || q.options.every(o => o.length <= 22), cols = two ? 2 : 1, rows = 4 / cols, gap = 20, w = (WIDE - gap * (cols - 1)) / cols, hh = Math.min(q.picture ? 110 : 150, (room - gap * (rows - 1)) / rows);
+    const size = Math.min(...q.options.map((o, i) => fit(c, `${'ABCD'[i]}. ${o}`, w - 56, hh - 20, 44, 22, 700).s));
+    return { h: rows * hh + (rows - 1) * gap, draw: y => q.options.forEach((o, i) => { const x = EDGE + (i % cols) * (w + gap), yy = y + Math.floor(i / cols) * (hh + gap); box(c, x, yy, w, hh, '#161f2b', '#2a3646'); const f = fit(c, `${'ABCD'[i]}. ${o}`, w - 56, hh - 20, size, 22, 700); put(c, f, x + 28, yy + (hh - f.h) / 2, '#e6edf3'); }) };
   }
   async function slides(q) {
     let img = null;
     if (q.picture) { img = new Image(); if (/^https/i.test(q.picture)) img.crossOrigin = 'anonymous'; img.src = picture(q); await img.decode(); }
     const [one, a] = base('MR IQ Daily', 'Swipe for the answer');
-    const t = fit(a, q.text, 952, img ? 130 : 300, img ? 56 : 68, 34, 800); put(a, t, 64, 154, '#e6edf3');
-    let y = 154 + t.h + 24; const need = 218; // picture questions always use two columns, so the picture stays big
-    if (img) { const room = 924 - 30 - need - 24 - y, k = Math.min(952 / img.width, room / img.height), w = img.width * k, hh = img.height * k; a.save(); a.beginPath(); a.roundRect(540 - w / 2, y, w, hh, 18); a.clip(); a.drawImage(img, 540 - w / 2, y, w, hh); a.restore(); y += hh + 24; }
-    options(a, q, y + (img ? 0 : 16), 894);
+    const t = fit(a, q.text, WIDE, img ? 150 : 340, img ? 60 : 76, 34, 800);
+    if (img) {
+      const o = options(a, q, 240), room = LOW - TOP - t.h - o.h - 60, k = Math.min(WIDE / img.width, room / img.height), w = img.width * k, hh = img.height * k;
+      let y = TOP + (room - hh) / 2; put(a, t, EDGE, y, '#e6edf3'); y += t.h + 30;
+      a.save(); a.beginPath(); a.roundRect(540 - w / 2, y, w, hh, 18); a.clip(); a.drawImage(img, 540 - w / 2, y, w, hh); a.restore(); o.draw(y + hh + 30);
+    } else { const o = options(a, q, LOW - TOP - t.h - 48), y = TOP + (LOW - TOP - t.h - 48 - o.h) / 2; put(a, t, EDGE, y, '#e6edf3'); o.draw(y + t.h + 48); }
     const [twoC, b] = base('The answer', 'Play free, link in bio');
-    const f = fit(b, `${'ABCD'[q.correct]}. ${q.options[q.correct]}`, 880, 170, 56, 36, 800); box(b, 64, 160, 952, f.h + 56, '#12301b', '#3fb950'); put(b, f, 100, 188, '#e6edf3');
-    let z = 160 + f.h + 56 + 44; put(b, { lines: ['Why?'], s: 50, weight: 800 }, 64, z, '#4fa8e0'); z += 80;
-    put(b, fit(b, q.why, 952, 890 - z, 48, 28, 500), 64, z, '#e6edf3');
-    return Promise.all([one, twoC].map((cv, i) => new Promise((ok, no) => cv.toBlob(bl => bl ? ok(new File([bl], `mriq-daily-${i + 1}.jpg`, { type: 'image/jpeg' })) : no(new Error('picture')), 'image/jpeg', .95))));
+    const f = fit(b, `${'ABCD'[q.correct]}. ${q.options[q.correct]}`, WIDE - 72, 190, 60, 36, 800), bh = f.h + 64, head = bh + 48 + 78, w = fit(b, q.why, WIDE, LOW - TOP - head, 54, 28, 500);
+    let z = TOP + Math.max(0, LOW - TOP - head - w.h) / 2;
+    box(b, EDGE, z, WIDE, bh, '#12301b', '#3fb950'); put(b, f, EDGE + 36, z + 32, '#e6edf3'); z += bh + 48;
+    put(b, { lines: ['Why?'], s: 54, weight: 800 }, EDGE, z, '#4fa8e0'); put(b, w, EDGE, z + 78, '#e6edf3');
+    // The question gets the newer time, because phones list the newest picture first.
+    const now = Date.now(), file = (cv, name, time) => new Promise((ok, no) => cv.toBlob(bl => bl ? ok(new File([bl], name, { type: 'image/jpeg', lastModified: time })) : no(new Error('picture')), 'image/jpeg', .95));
+    return Promise.all([file(one, 'mriq-daily-1-question.jpg', now), file(twoC, 'mriq-daily-2-answer.jpg', now - 60000)]);
   }
   L.slides = slides; // lets the checks draw every question's slides
   let urls = [];
@@ -246,18 +254,22 @@
     let files; try { files = await slides(q); } catch (e) { return screen(back('Instagram post'), h('h1', {}, "The picture for this question wouldn't load."), h('p', { class: 'dim' }, `It is No. ${q.id}. Tell Claude in your MR IQ Daily project.`), move); }
     urls = files.map(f => URL.createObjectURL(f));
     const text = L.caption(q), canShare = !!(navigator.canShare && navigator.canShare({ files })), phone = matchMedia('(pointer: coarse)').matches;
-    const say = h('p', { class: 'dim small', 'aria-live': 'polite' }, canShare && phone ? 'This copies the caption and opens your share menu. Tap Instagram, then paste the caption.' : 'Instagram posts are easiest from your iPhone. On a computer, save the pictures and copy the caption.');
+    const say = h('p', { class: 'dim small', 'aria-live': 'polite' }, canShare && phone ? 'This copies the caption and opens your share menu. Tap Instagram, check that the question comes first, then paste the caption.' : 'Instagram posts are easiest from your iPhone. On a computer, save the pictures and copy the caption.');
+    // Seen on Otis's iPhone 2026-12-22: sent question then answer, Instagram showed the answer first. So the answer is sent first.
+    // If Instagram ever changes that, the button under Share turns the order around and the phone remembers it.
+    const sending = () => store.questionSentFirst ? files : [...files].reverse();
+    const turn = btn('Answer came first? Tap here', 'quiet', () => { store.questionSentFirst = !store.questionSentFirst; save(); turn.textContent = 'Order switched. Tap Share again.'; });
     const go = btn('Share to Instagram', 'main', () => {
       const copied = copy(text); // both must start from this one tap
-      navigator.share({ files }).then(() => copied).then(ok => { say.textContent = ok ? 'The caption is copied. Paste it in Instagram.' : 'Tap Copy caption, then paste it in Instagram.'; }).catch(e => { if (e.name !== 'AbortError') say.textContent = 'The share menu did not open. Press and hold each picture to save it.'; });
+      navigator.share({ files: sending() }).then(() => copied).then(ok => { say.textContent = ok ? 'The caption is copied. Paste it in Instagram.' : 'Tap Copy caption, then paste it in Instagram.'; }).catch(e => { if (e.name !== 'AbortError') say.textContent = 'The share menu did not open. Press and hold each picture to save it.'; });
     });
-    const get = btn('Save both pictures', canShare && phone ? 'quiet' : 'main', () => files.forEach((f, i) => setTimeout(() => { const a = h('a', { href: urls[i], download: f.name }); document.body.append(a); a.click(); a.remove(); }, i * 400)));
+    const get = btn('Save both pictures', canShare && phone ? 'quiet' : 'main', () => [1, 0].forEach((n, i) => setTimeout(() => { const f = files[n], a = h('a', { href: urls[n], download: f.name }); document.body.append(a); a.click(); a.remove(); }, i * 400)));
     const cap = btn('Copy caption', 'quiet', async () => { cap.textContent = await copy(text) ? 'Caption copied' : 'Press and hold the caption to copy it'; });
     screen(back(pretty(key)), h('h1', {}, real ? (isToday ? "Today's post is ready" : "Tomorrow's post") : 'This is only a preview'),
       !real && h('p', { class: 'warn' }, 'No questions are in the game yet, so there is no daily question to post. Check some questions and send your choices first.'),
       h('div', { class: 'slides' }, urls.map((u, i) => h('img', { src: u, alt: 'Slide ' + (i + 1) }))),
-      real && canShare && phone && go, real && say, real && !phone && get, real && cap,
-      real && canShare && phone && h('p', { class: 'dim small' }, 'If Instagram only takes one slide, tap Share again and pick Save 2 Images. Then start a new post in Instagram and choose both from your photos.'),
+      real && canShare && phone && go, real && say, real && !phone && get, real && cap, real && canShare && phone && turn,
+      real && canShare && phone && h('p', { class: 'dim small' }, 'If Instagram only takes one slide, tap Share again and pick Save 2 Images. Then start a new post in Instagram and tap the question picture first, then the answer.'),
       h('section', { class: 'card' }, h('p', { class: 'dim small' }, 'Caption'), h('p', { class: 'caption' }, text)), move);
   }
 

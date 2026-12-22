@@ -95,7 +95,8 @@ The checks live in the `checks` folder next to index.html.
 - Otis checks questions inside the game, taps Copy my choices, and pastes the message in the MR IQ Daily project. Save that message to a file and run `node checks/daily-review.cjs file.txt`, then again with `--save`. If the check code does not match, nothing is saved. Reword the "needs a change" ones and leave them as "Needs Otis review" so Otis sees them again.
 - Players only see questions Otis marked "Yes" in Checked?. Only Otis marks a question Yes. Also never show unchecked questions to players.
 - Tapping the MR IQ Daily name five times opens Otis's tools (check questions, Instagram post, add a picture).
+- Instagram slides are 1080 x 1350 (4:5), the shape Instagram opens with, so Otis never has to resize. Keep words at least 84 from the sides (the profile grid trims them). Share sends the answer picture first on purpose: Instagram on Otis's iPhone showed them in reverse (2026-12-22).
 - Pictures must be free to use or added by Otis, with all patient information removed. List the source in `daily/img/CREDITS.txt`.
 - It opens the Practice Console with links like `index.html#practice&preset=T2%20FSE&TE=120`. Keep the preset names, or update `daily/logic.js` too.
-- When a file in `daily` changes, raise the number in `daily/sw.js` (`mriq-daily-3`). Not needed for `questions.json`.
+- When a file in `daily` changes, raise the number in `daily/sw.js` (`mriq-daily-4`). Not needed for `questions.json`.
 - Checks: with the preview running, `node checks/daily-checks.cjs`. Then `node checks/daily-update-check.cjs` (phones move to a new version by themselves).

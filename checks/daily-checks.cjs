@@ -81,15 +81,19 @@ function check(title, expected, saw) { const pass = JSON.stringify(expected) ===
   check('Five taps on the name open Otis tools', true, await p.isVisible('text=Otis tools')); await snap(p, '06-tools');
   await p.click('text=See every question'); check('See every question lists them all', rows.length, await p.locator('.card').count());
   await p.click('text=Back'); await p.click("text=Make today's Instagram post"); await p.waitForSelector('.slides img');
-  await p.waitForFunction(() => [...document.querySelectorAll('.slides img')].every(i => i.naturalWidth)); check('Two square 1080 slides are made', [1080, 1080, 1080, 1080], await p.$$eval('.slides img', a => a.flatMap(i => [i.naturalWidth, i.naturalHeight]))); await snap(p, '08-post');
+  await p.waitForFunction(() => [...document.querySelectorAll('.slides img')].every(i => i.naturalWidth)); check('Two slides are made in the shape Instagram opens with (4:5)', [1080, 1350, 1080, 1350], await p.$$eval('.slides img', a => a.flatMap(i => [i.naturalWidth, i.naturalHeight]))); await snap(p, '08-post');
   check('The caption has the question and hashtags', true, (await p.textContent('.caption')).includes(dq.text) && (await p.textContent('.caption')).includes('#MRI'));
   // Every question must make its two slides without failing.
-  const made = []; for (const q of all) {
+  const made = [], spill = []; for (const q of all) {
+    // The sides, the top and the strip above the bottom bar must hold only background, so no word is cut or covered.
+    const bad = await p.evaluate(async q => { const out = []; for (const f of await window.MRIQDaily.slides(q)) { const i = await createImageBitmap(f), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); for (const [name, ...r] of [['left', 0, 0, 72, 1350], ['right', 1008, 0, 72, 1350], ['top', 0, 0, 1080, 72], ['above the bar', 0, 1138, 1080, 16]]) { const d = x.getImageData(...r).data; for (let n = 0; n < d.length; n += 4) if (Math.abs(d[n] - 15) + Math.abs(d[n + 1] - 23) + Math.abs(d[n + 2] - 32) > 60) { out.push(f.name + ' ' + name); break; } } } return out; }, q);
+    if (bad.length) spill.push(q.id + ': ' + bad);
     const pair = await p.evaluate(async q => Promise.all((await window.MRIQDaily.slides(q)).map(f => new Promise(k => { const r = new FileReader(); r.onload = () => k(r.result); r.readAsDataURL(f); }))), q);
     if (pair.length === 2 && pair.every(x => x.length > 20000)) made.push(q.id);
     if (shots) pair.forEach((x, i) => fs.writeFileSync(path.join(shots, `s${q.id.padStart(3, '0')}${'ab'[i]}.jpg`), Buffer.from(x.split(',')[1], 'base64')));
   }
   check('Every question makes its two slides', rows.length, made.length);
+  check('No words near the edges on any slide, even after the profile grid trims it', [], spill);
   // Add a picture
   await p.click('text=Back'); await p.click('text=Add my own picture'); check('The add picture page warns about patient information', true, (await p.textContent('.warn')).includes('remove all patient information'));
   await p.setInputFiles('#p-file', path.join(__dirname, '../daily/img/seq-t2.jpg')); await p.waitForSelector('#cover');
@@ -126,9 +130,11 @@ function check(title, expected, saw) { const pass = JSON.stringify(expected) ===
   check('Once added, those choices leave the waiting list and the daily question opens', [true, true], [await p.isVisible('text=Send my choices (1)'), await p.isVisible("text=Play today's question")]);
 
   // The Share button, with a stand-in for the iPhone share menu
-  p = await open(phone, yes); await p.evaluate(() => { window.matchMedia = () => ({ matches: true }); navigator.canShare = () => true; navigator.share = async d => { window.shared = d.files.map(f => f.type); }; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.copied = t; } } }); });
+  p = await open(phone, yes); await p.evaluate(() => { window.matchMedia = () => ({ matches: true }); navigator.canShare = () => true; navigator.share = async d => { window.shared = d.files.map(f => f.name); }; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.copied = t; } } }); });
   for (let i = 0; i < 5; i++) await p.click('.logo'); await p.click("text=Make today's Instagram post"); await p.click('text=Share to Instagram'); await p.waitForFunction(() => window.shared);
-  check('One tap on Share sends both slides and copies the caption', [['image/jpeg', 'image/jpeg'], true], [await p.evaluate(() => window.shared), (await p.evaluate(() => window.copied)).includes(dq.text)]);
+  check('One tap on Share sends both slides and copies the caption', [['mriq-daily-2-answer.jpg', 'mriq-daily-1-question.jpg'], true], [await p.evaluate(() => window.shared), (await p.evaluate(() => window.copied)).includes(dq.text)]);
+  await p.click('text=Answer came first? Tap here'); await p.evaluate(() => { window.shared = null; }); await p.click('text=Share to Instagram'); await p.waitForFunction(() => window.shared);
+  check('The order button turns the two slides around', ['mriq-daily-1-question.jpg', 'mriq-daily-2-answer.jpg'], await p.evaluate(() => window.shared));
   // No signal at all
   p = await open(phone, null); check('With the question list unreachable, the game still opens', true, await p.isVisible('.levels'));
 
