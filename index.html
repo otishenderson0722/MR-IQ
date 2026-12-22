@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MR IQ — Scan Time &amp; SNR Trade-off Calculator</title>
+<link rel="icon" href="daily/icon-192.png">
+<link rel="apple-touch-icon" href="daily/icon-180.png">
 <style>
   :root {
     --bg: #0f1720;
@@ -842,6 +844,7 @@
   .acr-seq-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
   .acr-seq-row input[type=text] {
     flex: 1;
+    min-width: 0; /* phone: let the name box shrink so the × stays on screen */
     background: var(--panel-2);
     border: 1px solid var(--border);
     border-radius: 6px;
@@ -5663,6 +5666,20 @@ function prePostWarningHtml(list, esc) {
     document.body.classList.toggle('quick-active', view === 'quick');
     if (view === 'outcomes') renderOutcomeLog();
     if (view === 'quick') renderQuick();
+    revealActiveTab(view);
+  }
+  // Phone (2026-12-22): keep the tab you are on in sight in the sideways tab row,
+  // not hidden under the sticky Learn button or off the right edge (e.g. after
+  // "Load into Calculator" jumps tabs for you).
+  function revealActiveTab(view) {
+    const nav = document.querySelector('.view-nav');
+    const btn = nav && nav.querySelector(`button[data-view="${view}"]`);
+    if (!nav || !btn || nav.scrollWidth <= nav.clientWidth) return;
+    const pill = document.getElementById('learn-toggle');
+    const leftEdge = nav.getBoundingClientRect().left + (pill ? pill.offsetWidth + 8 : 0);
+    const r = btn.getBoundingClientRect(), navR = nav.getBoundingClientRect();
+    if (r.left < leftEdge) nav.scrollLeft -= (leftEdge - r.left) + 8;
+    else if (r.right > navR.right) nav.scrollLeft += (r.right - navR.right) + 8;
   }
   viewNavButtons.forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
 
