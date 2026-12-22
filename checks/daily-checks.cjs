@@ -118,6 +118,10 @@ function check(title, expected, saw) { const pass = JSON.stringify(expected) ===
   check('The pasted message marks only question 1 Yes and only 2 as not used', [0, ['1'], ['2']], [ok, saved.filter(r => r['Checked?'] === 'Yes').map(r => r['No.']), saved.filter(r => r['Checked?'] === "Don't use").map(r => r['No.'])]);
   const [bad, same] = run(rows.map(r => r['No.'] === '1' ? { ...r, Why: 'Different words.' } : r), sent);
   check('If a question was reworded since Otis read it, nothing is approved', [1, 0], [bad, same.filter(r => r['Checked?'] === 'Yes').length]);
+  const reworded = rows.map(r => r['No.'] === '2' ? { ...r, Why: 'New words to check.' } : r);
+  await p.context().unroute('**/questions.json'); await p.context().route('**/questions.json', r => r.fulfill({ json: reworded })); await p.reload(); await p.waitForSelector('.levels');
+  const kept = await p.isVisible('text=Send my choices (2)'); await p.click('text=/Check questions/');
+  check('A reworded question comes back for a new look, and the other choices stay', [true, qs[1].text, true], [kept, await p.textContent('h1'), (await p.textContent('#app')).includes('New words to check.')]);
   await p.context().unroute('**/questions.json'); await p.context().route('**/questions.json', r => r.fulfill({ json: saved })); await p.reload(); await p.waitForSelector('.levels');
   check('Once added, those choices leave the waiting list and the daily question opens', [true, true], [await p.isVisible('text=Send my choices (1)'), await p.isVisible("text=Play today's question")]);
 

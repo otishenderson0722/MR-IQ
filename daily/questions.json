@@ -27,7 +27,7 @@
 "C": "Makes the image more T1-weighted",
 "D": "Gives you more total signal",
 "Correct": "B",
-"Why": "Fluid holds its signal much longer than other tissue. The longer you wait for the echo, the more fluid stands out.",
+"Why": "Fluid holds its signal longer than other tissue, so it stands out more as TE goes up. The trade-off: everything loses signal, so SNR drops and the image gets grainier. A longer TE can also mean fewer slices per TR. Raise it only as much as you need.",
 "Link": "TE guide",
 "Picture": "",
 "Daily date": "",
