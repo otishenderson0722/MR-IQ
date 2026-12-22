@@ -2922,6 +2922,28 @@
           document.body.classList.toggle('practice-active', on);
           if (on) open();
         }));
+        window.addEventListener('load', openFromLink);
+        window.addEventListener('hashchange', openFromLink);
+      }
+
+      // Direct link used by MR IQ Daily (2026-12-22), for example:
+      //   index.html#practice   or   index.html#practice&preset=T2%20FSE&TE=120
+      // Opens this tab, picks the preset, then sets any extra value. Unknown or out-of-range values are ignored.
+      // Undo goes back to the settings that were there before.
+      function openFromLink() {
+        const parts = location.hash.slice(1).split('&');
+        if (parts[0] !== 'practice') return;
+        const btn = document.querySelector('.view-nav button[data-view="practice"]');
+        btn.click();
+        btn.scrollIntoView({ block: 'nearest', inline: 'center' });
+        const q = new URLSearchParams(parts.slice(1).join('&')), name = q.get('preset');
+        const known = name && Object.prototype.hasOwnProperty.call(PRESETS, name);
+        const extra = CTRL.filter(([k, , , mn, mx]) => q.get(k) && +q.get(k) >= mn && +q.get(k) <= mx);
+        if (!known && !extra.length) return;
+        push();
+        if (known) { proto = name; st = Object.assign({ B: st.B }, PRESETS[proto](st.B)); }
+        for (const [k] of extra) st[k] = +q.get(k);
+        upd();
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
     })();

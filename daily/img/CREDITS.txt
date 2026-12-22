@@ -1,0 +1,19 @@
+Pictures used in MR IQ Daily. None of them show a patient.
+
+chem, fatsat, flow, gibbs, metal, motion, wrap, zipper
+  Artifacts simulated on a computer, added to a free public research scan of a
+  healthy volunteer (OpenNeuro ds000224, Midnight Scan Club, CC0 license).
+
+seq-t1, seq-t2, seq-pd, seq-flair, seq-stir, seq-gre
+  Simulated from textbook 1.5T tissue values. The edema and the old bleed are
+  painted in for teaching.
+  Brain anatomy from the MNI ICBM 2009c Nonlinear Asymmetric template (an 
+  average of 152 healthy adults, not a patient), via TemplateFlow. Copyright 
+  (C) 1993-2009 Louis Collins, McConnell Brain Imaging Centre, Montreal 
+  Neurological Institute, McGill University. Permission to use, copy, modify, 
+  and distribute this software and its documentation for any purpose and 
+  without fee is hereby granted, provided that the above copyright notice 
+  appear in all copies. The authors and McGill University make no 
+  representations about the suitability of this software for any purpose. It is 
+  provided "as is" without express or implied warranty. Fonov et al., 
+  NeuroImage 2011;54(1):313-327 and NeuroImage 2009;47:S102.
