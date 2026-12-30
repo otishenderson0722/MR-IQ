@@ -100,7 +100,7 @@ function check(title, expected, saw) { const pass = JSON.stringify(expected) ===
   const b = await p.locator('#cover').boundingBox(); await p.mouse.move(b.x + 20, b.y + 20); await p.mouse.down(); await p.mouse.move(b.x + 160, b.y + 90, { steps: 4 }); await p.mouse.up();
   for (let i = 0; i < 4; i++) await p.fill('#p-o' + i, 'Choice ' + i); await p.fill('#p-why', 'Because.'); await p.click('text=Save on this phone');
   check('It will not save until the patient information box is ticked', true, (await p.textContent('#app')).includes('First check the picture')); await snap(p, '09-add');
-  await p.check('#p-clean'); await p.click('text=Save on this phone'); await p.waitForSelector('text=On this phone');
+  await p.check('#p-clean'); await p.click('text=Save on this phone'); await p.waitForSelector('h2:has-text("On this phone")');
   check('The covered area is really black in the saved picture', true, await p.locator('.card .pic').evaluate(async i => { await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(c.width * .25, c.height * .12, 1, 1).data[0] < 6; }));
   // Computer
   p = await open({ viewport: { width: 1280, height: 800 } }, yes); await snap(p, '10-computer'); await p.click('text=Mixed questions'); await p.locator('.opts button').first().click(); await snap(p, '11-computer-q'); check('Nothing runs off the side on a computer', true, await wide(p) <= 0);
