@@ -122,6 +122,11 @@ function check(title, expected, saw) { const pass = JSON.stringify(expected) ===
   check('The pasted message marks only question 1 Yes and only 2 as not used', [0, ['1'], ['2']], [ok, saved.filter(r => r['Checked?'] === 'Yes').map(r => r['No.']), saved.filter(r => r['Checked?'] === "Don't use").map(r => r['No.'])]);
   const [bad, same] = run(rows.map(r => r['No.'] === '1' ? { ...r, Why: 'Different words.' } : r), sent);
   check('If a question was reworded since Otis read it, nothing is approved', [1, 0], [bad, same.filter(r => r['Checked?'] === 'Yes').length]);
+  // Adding questions in the middle of the day must not change the question players already saw today.
+  const few = rows.map(r => +r['No.'] > 80 ? { ...r, 'Checked?': 'Yes' } : r), many = Object.fromEntries(rows.filter(r => +r['No.'] <= 80).map(r => [r['No.'], { pick: 'yes', note: '' }]));
+  let moved = day; while (L.dailyQuestion(L.toQuestions(few), moved).id === L.dailyQuestion(all, moved).id) moved = L.addDays(moved, 1); // a day the bigger list would change
+  process.env.TODAY = moved; const [okMany, grown] = run(few, L.reviewText(L.toQuestions(few), many)); delete process.env.TODAY;
+  check("Adding approved questions keeps today's daily question", [0, rows.length, L.dailyQuestion(L.toQuestions(few), moved).id], [okMany, L.live(L.toQuestions(grown)).length, L.dailyQuestion(L.toQuestions(grown), moved).id]);
   const reworded = rows.map(r => r['No.'] === '2' ? { ...r, Why: 'New words to check.' } : r);
   await p.context().unroute('**/questions.json'); await p.context().route('**/questions.json', r => r.fulfill({ json: reworded })); await p.reload(); await p.waitForSelector('.levels');
   const kept = await p.isVisible('text=Send my choices (2)'); await p.click('text=/Check questions/');

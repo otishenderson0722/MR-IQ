@@ -11,7 +11,11 @@ for (const id of list(/^\s*DON'T USE:\s*([\d, ]+)/m)) picks[id] = { pick: 'no', 
 for (const m of text.matchAll(/^\s*No\. (\d+): (.+)$/gm)) picks[m[1]] = { pick: 'change', note: m[2].trim() };
 const code = (text.match(/Check code: (\w+)/) || [])[1], mine = (L.reviewText(qs, picks).match(/Check code: (\w+)/) || [])[1];
 if (!code || code !== mine) { console.error(`STOP: check code is ${code}, expected ${mine}. The list changed since Otis read it, or part of the message is missing. Nothing was saved.`); process.exit(1); }
+// New questions can change which one comes up today. Players may have seen today's already, so it stays the same.
+const today = process.env.TODAY || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Phoenix' }).format(new Date()), before = L.dailyQuestion(qs, today);
 const count = { yes: 0, no: 0, change: 0 };
 for (const r of rows) { const p = picks[r['No.']]; if (!p) continue; count[p.pick]++; if (p.pick === 'yes') r['Checked?'] = 'Yes'; if (p.pick === 'no') r['Checked?'] = "Don't use"; if (p.pick === 'change') console.log(`Change No. ${r['No.']}: ${p.note}`); }
+const after = L.dailyQuestion(L.toQuestions(rows), today);
+if (before && after && before.id !== after.id) { const [y, m, d] = today.split('-').map(Number); rows.find(r => r['No.'] === before.id)['Daily date'] = `${m}/${d}/${y}`; console.log(`Question ${before.id} stays as today's daily question (${today}).`); }
 console.log(count);
 if (process.argv.includes('--save')) { fs.writeFileSync(file, JSON.stringify(rows, null, 0).replace(/^\[\{/, '[\n{').replace(/\},\{/g, '},\n{').replace(/\}\]$/, '}\n]\n')); console.log('Saved. Questions that need a change are still hidden from players.'); }
